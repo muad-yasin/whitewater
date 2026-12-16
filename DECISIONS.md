@@ -292,3 +292,9 @@ the owner's scope switches and review notes carried by HANDOFF.md.
   invalid list selectors are refused as unsupported_selector before any
   answer. A "half" coverage mark requires cut_position == floor(total/2);
   other cuts use partial:cut/total.
+
+- **Final audit review state**: all audit commits A-E plus the small Commit B
+  follow-up are approved locally. No further work pending. Optional
+  hardening for empty file:/folder: selector values is deferred (not part of
+  the approved scope). Pushing local audit commits (origin/master remains
+  58ba078) is left to owner/C&C coordination.

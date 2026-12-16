@@ -684,3 +684,13 @@ acceptance-verified while any exit check is unrun/unverified.
   audit test_flash_regressions -> 4 passed; check_coverage_gate.py,
   check_requests.py, check_run_e.py -> all_passed true. `core-only-snapshot-1`
   untouched.
+
+### Final review/status after CandC approval of 39f5eb1
+- CandC approved all audit commits and queued fixes: A (51beeaf + aa07030),
+  B (af794c0), C (b7c6698), D (71910cb + 57dbfe1), E (e983ef7), and the
+  Commit B follow-up (39f5eb1). No further audit work pending.
+- Optional future hardening noted by CandC, not implemented: refusing empty
+  `file:`/`folder:` selector values as unsupported_selector (currently could
+  produce TypeError in startswith). Recorded for a future change.
+- All audit commits are local; origin/master remains at 58ba078 (push left to
+  owner/C&C coordination).

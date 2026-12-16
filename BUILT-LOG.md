@@ -386,3 +386,10 @@ Per commit: milestone, plan sections served, proposal ids served, checks run.
   tests/test_followup_commit_b_notes.py; pytest 77 passed; audit
   test_flash_regressions 4 passed; check_coverage_gate/check_requests/
   check_run_e all_passed true; core-only-snapshot-1 untouched.
+
+- Review status: CandC approved A (51beeaf+aa07030), B (af794c0), C
+  (b7c6698), D (71910cb+57dbfe1), E (e983ef7) and Commit B follow-up
+  (39f5eb1); no further work pending. Optional future hardening recorded:
+  refuse empty file:/folder: selector values as unsupported_selector.
+  origin/master remains 58ba078; local audit commits not pushed (owner/C&C
+  coordination).

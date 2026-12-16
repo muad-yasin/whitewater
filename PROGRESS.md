@@ -105,3 +105,38 @@
   added regression test (legacy import of A answered under withdraw B ->
   does not contain; under withdraw A -> may contain naming fam-A). Own pytest:
   32 passed.
+
+### External testing results: run E fixture (source-partitioned layout)
+- Built `.work/testing/run_e/fixture_store/runE_store.sqlite` from fixture
+  sources/generations/releases + Megatron-preprocessed shards + chosen oracle
+  seeds/caches (tools/build_run_e_store.py). Wrapper position maps for shard1,
+  shard2, shard3 all verified `passed`, label `recovered`, 3 rows; shard3 raw
+  chunk line 2 (empty) dropped at sanitize and not present in tokenization;
+  shard3 spans 0-91, 91-166, 166-227. Replay digest checks vs Megatron oracle
+  cache files: all roles match (seg1 8 roles, seg2 11, segD 8, segY 11).
+- External test driver `PYTHONPATH=src python3 tools/check_run_e.py` ->
+  all_passed true (results at
+  `.work/testing/run_e/fixture_store/check_results.json`):
+  * Check 1 (source-partitioned part): join rows equal Megatron core_v0.20.0
+    oracle log for 21 steps / 114 rows across seg1, seg2, segD, segY; step 8
+    last sample clipped at cut 16 (first 16 tokens equal oracle, uncovered
+    range 16-33, coverage_mark half, consumed_samples 4); skipped sanitizer
+    line drop confirmed; step 8 untraced while ck9 keeps contains. Round-robin
+    rebuild diff still pending.
+  * Check 2: (i) caches withheld only -> replay byte-identical to recorded
+    digests for all roles and replayed traces equal historical traces; ck6/ck9/
+    D/Y match Check 8; (ii) caches withheld + seed changed -> replay rejected
+    with replay digest mismatch, all checkpoints may contain naming
+    data-order trace missing, mixtures stand; (iii) caches/settings/digests
+    withheld -> replay not attempted (no recorded digest), checkpoints as (ii),
+    mixtures stand.
+  * Check 8: ck6 does not contain; ck9 contains (basis whole-sample read
+    assumed (F9, L9); untraced step 8 beside chain); D contains same basis;
+    Y does not contain; ck9 summary first_exposure 7, no count.
+  * Check 7 basic: answers for R1/R2/R1_swapped/A/B/C/Z match hand table;
+    R1 actions x=re-source, p/t/s=retire, u=keep; b-x promoted; report no
+    unresolved (after dropped-line fix below).
+- External Check 7 found a tool defect: build_report counted a
+  sanitizer-skipped raw line (recorded as a drop) as an unresolved record.
+  Fixed build_report to skip dropped occurrences, added regression test; own
+  pytest 32 passed.

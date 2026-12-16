@@ -101,3 +101,11 @@ Per commit: milestone, plan sections served, proposal ids served, checks run.
   Check10 legacy import cases) and added regression test. Plan sections 2.2,
   3.2, L1, Check 6. Proposal ids SONNET55-1 (proof walk). Commands/results:
   PYTHONPATH=src:tests python3 -m pytest tests -q -> 32 passed.
+
+- External-check fix commit: rebuild.build_report skips occurrences recorded
+  as drops (sanitizer skip/filter/dedup loser) so a dropped line is not listed
+  as an unresolved surviving record (4.1; Check 5/7/9 fixture run). Plan
+  sections 3.1, 4.1, 5.5 Check 7/9. Proposal ids SONNET55-3 /
+  DEEPSEEKV41FLASH-3 (rebuild actions). Commands/results:
+  `PYTHONPATH=src python3 tools/check_run_e.py` found unresolved raw chunk
+  shard3_raw.jsonl:2; after fix report unresolved 0; own pytest 32 passed.

@@ -328,6 +328,12 @@ def build_report(store: Store, request: WithdrawRequest,
     unresolved = []
     counts = Counter()
     bytes_removed = 0
+    # An occurrence a step removed (sanitizer skip, filter, dedup loser) is
+    # recorded as a drop, not a surviving record awaiting an action (3.1, 4.1).
+    drop_occ_keys = {
+        d["occurrence_key"] for d in store.get_drops()
+        if d.get("occurrence_key")
+    }
     for art in store.all_artifacts():
         aid = art["artifact_id"]
         kind = art["kind"]
@@ -335,7 +341,8 @@ def build_report(store: Store, request: WithdrawRequest,
             continue
         if kind == "legacy_import":
             pass
-        occs = store.get_occurrences(aid)
+        occs = [o for o in store.get_occurrences(aid)
+                if o["occurrence_key"] not in drop_occ_keys]
         if kind == "mixture":
             md = json.loads(art.get("metadata") or "{}")
             shard_ids = md.get("shard_ids", [])

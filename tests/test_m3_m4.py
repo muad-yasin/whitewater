@@ -279,6 +279,38 @@ def test_check5_map_label_fault_listing_and_harness_refusal():
     assert harness.refused_attempts == ["outside-record"]
 
 
+def test_m4_report_skips_dropped_sanitizer_line():
+    """Check 7 fixture run external check: a sanitizer-skipped line is a drop,
+    not an unresolved surviving record in the rebuild report."""
+    from waterwhite.recovery import recover_copy_records, recover_sanitize_step
+    store, rep, ids, work = fixture_store("m4_drop_report")
+    raw_path = work / "raw.jsonl"
+    raw_id = recover_copy_records(
+        store, input_artifact_ids=[ids["Z"]], output_path=raw_path,
+        records=[{"id": "skip-me", "text": ""},
+                 {"id": "z-u", "text": json.loads(
+                     (ROOT / "fixture/sources/Z.jsonl").read_text().splitlines()[0])["text"]}],
+        step_name="chunk_raw",
+    )
+    san_path = work / "san.jsonl"
+    write_jsonl(san_path, [{"id": "z-u", "text": json.loads(
+        (ROOT / "fixture/sources/Z.jsonl").read_text().splitlines()[0])["text"]}])
+    log_path = work / "san.log"
+    write_jsonl(log_path, [{"line": 1, "reason": "empty", "record_id": "skip-me"}])
+    san_id = recover_sanitize_step(
+        store, input_artifact_id=raw_id, output_path=san_path,
+        sanitizer_log_path=log_path, step_name="sanitize_raw",
+    )
+    req = make_withdraw_request(store, "A")
+    report = build_report(store, req, ExtensionConfig())
+    assert report["unresolved"] == [], report["unresolved"]
+    dropped_occ = store.find_occurrence(raw_id, "raw.jsonl:1")
+    assert dropped_occ is not None
+    assert not any(r["occurrence"] == dropped_occ["occurrence_key"]
+                   for r in report["record_actions"])
+    assert store.get_drops(raw_id)
+
+
 def test_m4_report_actions_swapped_release_and_promote():
     store, rep, ids, work = fixture_store("m4_report")
     req = make_withdraw_request(store, "A")

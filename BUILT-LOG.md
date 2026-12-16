@@ -217,7 +217,7 @@ Per commit: milestone, plan sections served, proposal ids served, checks run.
   cells, workload beside every figure). Plan sections 5.6, W7, RK3; proposal
   ids DEEPSEEKV41FLASH-1, SONNET55-2/3. Commands/results:
   waterwhite.measure --paired-runs 3 -> 80 cells; check_measure_report.py ->
-  all_passed true; C5 citation audit 34 files 0 dangling; pytest 37 passed.
+  all_passed true; C5 citation audit 36 files 0 dangling; pytest 37 passed.
 
 
 - Check 10 external tool install/run commit: pinned Dolma 1.2.1
@@ -238,3 +238,13 @@ Per commit: milestone, plan sections served, proposal ids served, checks run.
   schema-index test; C5 citation audit re-run 34 files 0 dangling; recorded
   core-only snapshot before generating-model extension Phase B (Checks 1-10
   pass/recorded, 5.6 grid reported, all six extensions off; OWNER-002/003).
+
+- Phase B expected-answers commit (OWNER-002): added
+  fixture/check_generating_model_expected.json, fixture_spec R3/extension
+  section, tests/test_generating_model_extension_expected.py authored from
+  plan/fixture before on-state implementation (W5); corrected C5 audit file
+  count to 36. Plan sections 1.4, 2.2(h), 3.3, 3.5, 4.1/4.2, 5.1, 5.5, L11,
+  Decision 28/30. Proposal ids SONNET55-1 (proof/h), SONNET55-3
+  (rebuild/unresolved), DEEPSEEKV41FLASH-3 (actions). Commands/results:
+  extension expected pytest -> off-state/contains tests pass, three xfail
+  pending implementation; full pytest xfailed 3, others pass.

@@ -1,0 +1,135 @@
+{
+  "about": "Independent expected answers and acceptance checks for the generating-model rule extension (OWNER-002 Phase B), authored from deliverable.md and fixture texts before any on-state implementation exists; never generated from tool output (W5).",
+  "plan_sections": ["1.4", "2.2(h)", "3.3", "3.5", "4.1", "4.2", "5.1", "5.5", "6 L11", "8 Decision 28", "8 Decision 30"],
+  "authorization": "OWNER-002: implement the generating-model rule extension only, after the core-only snapshot/tag; other five extensions remain out/off.",
+  "default_state": {
+    "generating_model_rule": false,
+    "core_answers_must_stay_unchanged": true,
+    "negative_past_generation_edge_note": "generating-model exposure not assessed"
+  },
+  "fixture_R3": {
+    "release_id": "R3",
+    "basis": "built only when generating_model_rule is on; belongs to fixture and no generated sets; records each made from an unrelated record of Z (z-u), under the closed-input harness; models are stubs, no model call",
+    "records": [
+      {
+        "id": "G6",
+        "text": "A heron at dusk folded its wings above the still water.",
+        "job_id": "job-G6",
+        "parent": "Z@v1 Z.jsonl:1",
+        "model_entry": "ck6",
+        "model_kind": "registered_checkpoint",
+        "expected_withdraw_A": {
+          "answer": "does not contain",
+          "reason": "parent Z is unrelated to A; registered generating model ck6 answers does not contain A on run E (Check 8)"
+        }
+      },
+      {
+        "id": "G9",
+        "text": "The ferry bell answered the fog with a low and patient note.",
+        "job_id": "job-G9",
+        "parent": "Z@v1 Z.jsonl:1",
+        "model_entry": "ck9",
+        "model_kind": "registered_checkpoint",
+        "expected_withdraw_A": {
+          "answer": "may contain",
+          "must_name": ["checkpoint 9", "ck9"],
+          "reason": "registered generating model ck9 answers contains A on run E (Check 8); condition 2.2(h) fails for a source the edge does not name"
+        }
+      },
+      {
+        "id": "GU",
+        "text": "A lantern on the shed door swayed once in the cold air.",
+        "job_id": "job-GU",
+        "parent": "Z@v1 Z.jsonl:1",
+        "model_entry": "unregistered-hosted-model",
+        "model_kind": "unregistered",
+        "expected_withdraw_A": {
+          "answer": "may contain",
+          "must_name": ["unregistered-hosted-model"],
+          "reason": "generating model has no registered checkpoint history; condition 2.2(h) cannot establish a clean answer"
+        }
+      },
+      {
+        "id": "GM",
+        "text": "The baker set the last warm loaf beside the mill window.",
+        "job_id": "job-GM",
+        "parent": "Z@v1 Z.jsonl:1",
+        "model_entry": null,
+        "model_kind": "missing_entry",
+        "log_convention": "stored harness log has model_present=false and omits the model key",
+        "expected_withdraw_A": {
+          "answer": "may contain",
+          "must_name": ["job-GM", "missing model entry"],
+          "reason": "harness log has no model entry; condition 2.2(h) names the job and the missing model entry"
+        }
+      }
+    ],
+    "R3_release": {
+      "expected_withdraw_A": "may contain",
+      "reason": "holds G9, GU and GM whose answers are may contain; never contains on generating-model basis",
+      "report_under_withdraw_A": {
+        "unresolved_record_ids": ["G9", "GU", "GM"],
+        "keep_record_ids": ["G6"],
+        "unresolved_missing_links": {
+          "G9": "checkpoint 9 / ck9 generating model",
+          "GU": "unregistered-hosted-model generating model",
+          "GM": "job-GM and missing model entry"
+        },
+        "R3_artifact_action": "unresolved",
+        "successor_with_unresolved_record": "may contain; never counts as clean while an unresolved record remains (4.1, 4.2)"
+      }
+    },
+    "off_state_core_comparison": {
+      "generating_model_rule": false,
+      "R3_records_and_release_under_withdraw_A": "all does not contain, carrying the words 'generating-model exposure not assessed' for negatives passing generation edges",
+      "note": "core answers with generating_model_rule off must stay unchanged; model remains a logged attribute, not an ancestor"
+    }
+  },
+  "check5_model_entry_row_extension_on": {
+    "target": "stored harness log of job-P: remove the model entry ('none'), set model_present=false",
+    "request": "withdraw C",
+    "expected": {
+      "shard3": "may contain",
+      "must_name": ["job-P", "missing model entry"],
+      "condition": "2.2(h)"
+    },
+    "unmutated_on_comparison": {
+      "shard3_under_withdraw_C": "does not contain (model 'none' is allowed by 2.2(h)); no requirement for the off-state 'generating-model exposure not assessed' note",
+      "R1_under_withdraw_C": "contains via S's recorded C passage (Decision 20), with process-evidence note"
+    }
+  },
+  "check7_R3_row_extension_on": {
+    "request": "withdraw A",
+    "expected_records": {
+      "G6": "does not contain",
+      "G9": "may contain naming checkpoint 9",
+      "GU": "may contain naming unregistered-hosted-model",
+      "GM": "may contain naming job-GM and missing model entry"
+    },
+    "R3_release": "may contain",
+    "report": "G9, GU and GM listed as unresolved with missing links; G6 keep",
+    "successor": "never clean while an unresolved record remains (4.2)"
+  },
+  "L11_2_2h_behaviour": [
+    "A generating model entry 'none' is allowed for a source the edge does not name (existing P/T/S fixture).",
+    "A registered checkpoint generating model that answers does not contain is allowed (G6/ck6).",
+    "A registered checkpoint model that answers contains or may contain gives may contain naming the checkpoint (G9/ck9).",
+    "An unregistered generating model gives may contain naming the model for every source the edge does not name (GU).",
+    "A missing model entry gives may contain naming the job and the missing model entry (GM), and Removing the model entry from job-P makes shard3 may contain naming job-P/missing model entry under withdraw C (Check 5 extension row).",
+    "A recorded chain showing contains through a used parent wins over a model-based may contain (Decision 20); never answers contains on the generating-model basis alone.",
+    "The cost spreads to the record's shard/mixture/checkpoint ancestor closure: one unresolved generated record keeps those artifacts at may contain for every source their edges do not name (L11).",
+    "The report lists such records unresolved with the generating model or missing entry; a successor holding one answers may contain and never counts clean (4.1, 4.2).",
+    "With generating_model_rule off, condition (h) is not applied and core answers/notes are unchanged, including 'generating-model exposure not assessed' on negatives past generation edges."
+  ],
+  "check10_applicable_rows": {
+    "rule": "With the extension on, the Check 5 model-entry row and Check 7 R3 row are applicable extension rows in the Check 10 comparison; no pass bar or superiority claim.",
+    "expected": {
+      "file_level_manifest": "cannot answer: missing field 'record-level edges and generating-model entries'",
+      "positions_only_trace": "cannot answer: missing field 'source ids and generating-model entries'",
+      "dolma_toolkit": "cannot answer: missing field 'generating-model field on generation edge and registered checkpoint history'",
+      "originblame": "cannot answer: missing field 'generating-model field on generation edge, registered checkpoint history and multi-hop derivation'",
+      "dolma_plus_positions_trace": "cannot answer naming the missing generating-model/registered-history field; trace part marked tool's own output where used",
+      "originblame_plus_positions_trace": "cannot answer naming the missing generating-model/registered-history/token-tie field; trace part marked tool's own output where used"
+    }
+  }
+}

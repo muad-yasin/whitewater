@@ -391,7 +391,22 @@ acceptance-verified while any exit check is unrun/unverified.
   fixture/check10_tool_versions.txt.
 - C5 citation audit re-run after final Check 10 files: 34 files (src, tools,
   README, DECISIONS, PROGRESS, fixture_spec), 0 dangling Section/Decision/
-  Check/L/F/RK references. Log pytest counts corrected to 37 after the
+  Check/L/F/RK references (36 files including tools/check_check10.py). Log pytest counts corrected to 37 after the
   schema-index test.
 - Core-only snapshot/tag created after Check 10 completion and before any
   generating-model extension code (tag `core-only-snapshot-1`).
+
+### Phase B (generating-model rule extension, OWNER-002): expected answers before implementation
+- Authorized extension only; other five extensions out/off. Core-only snapshot
+  tag `core-only-snapshot-1` on f00b9a8 remains before any extension code.
+- Committed independent expected answers authored from plan/fixture only
+  (W5, no tool output): `fixture/check_generating_model_expected.json` and
+  fixture_spec R3 section (G6/G9/GU/GM texts/jobs/models, expected answers,
+  report unresolved rows/successor rule, Check5 model-entry row, Check7 R3
+  row, L11/2.2(h) behaviours, Check10 applicable extension rows; off-state
+  core answers/notes unchanged).
+- Added independent acceptance checks
+  `tests/test_generating_model_extension_expected.py`: off-state tests and
+  recorded-contains-wins test green now; R3 answers/report, Check5 model-entry
+  row and downstream unresolved tests marked xfail pending on-state
+  implementation; markers to be removed when extension lands.

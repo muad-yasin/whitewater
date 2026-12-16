@@ -183,3 +183,41 @@ No restricted corpus text is in the vocabulary (W3).
   10k and 100k generated sets. It shares no code with the Waterwhite tool and
   derives expected counts and kept-shard lists from the plant list and the ids
   the replica's chunk files carry after chunking.
+
+
+## Generating-model extension fixture and expected answers (Phase B, authored before implementation)
+
+OWNER-002 authorizes the generating-model rule extension only, after the
+core-only snapshot/tag.  Expected answers and acceptance checks were authored
+from the plan and this fixture before any on-state implementation exists; they
+are kept in `fixture/check_generating_model_expected.json` and
+`tests/test_generating_model_extension_expected.py`.
+
+- Release R3 exists only when the generating-model rule is on and belongs to the
+  fixture, not the generated sets.  It holds four records, each made from the
+  unrelated Z record `z-u` in the closed-input harness with no model call:
+  - `G6` (`job-G6`, model entry `ck6`, a registered checkpoint whose run E
+    answer for A is does not contain): text "A heron at dusk folded its wings
+    above the still water."; under withdraw A with the rule on it answers
+    does not contain.
+  - `G9` (`job-G9`, model entry `ck9`, a registered checkpoint whose run E
+    answer for A is contains): text "The ferry bell answered the fog with a low
+    and patient note."; under withdraw A it answers may contain naming
+    checkpoint 9.
+  - `GU` (`job-GU`, model entry `unregistered-hosted-model`, no registered
+    checkpoint history): text "A lantern on the shed door swayed once in the
+    cold air."; under withdraw A it answers may contain naming the model.
+  - `GM` (`job-GM`, harness log omits the model entry, model_present=false):
+    text "The baker set the last warm loaf beside the mill window."; under
+    withdraw A it answers may contain naming job-GM and the missing model entry.
+  R3 as a whole answers may contain under withdraw A; the report lists G9, GU
+  and GM as unresolved with their missing links and keeps G6; a successor
+  holding an unresolved record never counts clean (4.1, 4.2).
+- Check 5 extension row (on): remove the model entry from stored job-P's
+  harness log (set model_present=false) under withdraw C -> shard 3 answers
+  may contain naming job-P and the missing model entry.  Unmutated with the
+  rule on, model `none` is allowed (shard 3 does not contain C); with the rule
+  off, core answers and the words "generating-model exposure not assessed" are
+  unchanged.
+- Check 7 R3 row and L11/2.2(h) behaviour and Check 10 applicable extension
+  rows follow the expected-answer JSON.

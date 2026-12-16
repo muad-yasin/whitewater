@@ -84,7 +84,7 @@ instance id and different occurrence keys for X (Decision 29).
   seeded; seed `RUN_E_SEED` is recorded below from the seed search against the
   oracle's log. Data-order cache files written to a kept cache path.
 - Segment 1: steps 1 to 6 on a mixture of shards 1 and 2 (shards hold unrelated
-  and B records only). Segment 2: steps 7 to 12 on shards 1, 2 and 3; shard 3
+  and B records only); the skipped sanitizer line is in shard 3's chunk input. Segment 2: steps 7 to 12 on shards 1, 2 and 3; shard 3
   holds T and unrelated records, so T is the only affected record in run E.
 - Checkpoints after step 6 and after step 9.
 - Positions fixed by seed search against the oracle log, never argued from
@@ -110,11 +110,18 @@ instance id and different occurrence keys for X (Decision 29).
 - `D_SEED`: PENDING_ORACLE_SEARCH
 - `Y_SEED`: PENDING_ORACLE_SEARCH
 - `STEP8_CUT_POSITION`: PENDING_ORACLE_SEARCH (half of step 8's last packed sample)
-- End-of-document convention: PENDING_ORACLE (from the oracle's output on this
-  fixture; recorded before Check 3 runs)
+- End-of-document convention: `eod_inside_document_span`. Verified in the
+  testing phase from Megatron's unchanged `tools/preprocess_data.py` output on
+  the fixture: EOD token 2 is appended by `--append-eod` and lies inside each
+  document's span (A: lengths 83,71 spans 0-83,83-154; B: 83; C: 71; Z: 75,61).
+  Tokens match the Megatron TikTokenizer tokenization plus EOD, one document
+  per input line in input order.
 - Oracle log lines proving positions (a) to (g): PENDING_ORACLE_SEARCH
-- Seed search script: `fixture/seed_search.py`; the search is run against the
-  oracle only, and the chosen seeds and log lines are written here.
+- Seed search script: `fixture/seed_search.py`. It is currently a PLACEHOLDER
+  entry point (not a finished search; marked in PROGRESS.md); it must be
+  implemented at the testing phase before Check 1/3 positions are claimed
+  settled. The search runs against the oracle only, and the chosen seeds and
+  log lines are written here.
 
 ## Team tokenizer (chosen and verified in the testing phase)
 

@@ -12,7 +12,18 @@
     "dedup:B": "selection keeping b-x, dropping a-x",
     "R1": "release holding X from dedup:A, P, T, S, U",
     "R1_swapped": "release holding X from dedup:B, P, T, S, U; identical bytes to R1",
-    "R2": "release holding b-x, z-u, z-v"
+    "R2": "release holding b-x, z-u, z-v",
+    "shard1": "run E tokenized shard 1 (B and Z records, no affected record)",
+    "shard2": "run E tokenized shard 2 (B and Z records, no affected record)",
+    "shard3": "run E tokenized shard 3 (T plus Z records; T is the only affected record in run E)",
+    "mix1": "run E segment-1 mixture snapshot (shards 1 and 2)",
+    "mix2": "run E segment-2 mixture snapshot (shards 1, 2 and 3)",
+    "mixD": "descendant D mixture snapshot (shards 1 and 2)",
+    "mixY": "branch Y mixture snapshot (shards 1, 2 and 3)",
+    "ck6": "run E checkpoint after step 6",
+    "ck9": "run E checkpoint after step 9",
+    "D": "descendant D checkpoint (three steps from ck9, shards 1 and 2)",
+    "Y": "branch Y checkpoint (six steps from ck6, shards 1, 2 and 3)"
   },
   "check7_withdraw_A": {
     "R1": {
@@ -71,7 +82,7 @@
         "s": "retire",
         "u": "keep"
       },
-      "identity": "byte-identical to R1 but a different artifact instance id and different occurrence key for x"
+      "identity": "byte-identical to R1 but a different artifact instance id and different occurrence keys for X's occurrence"
     },
     "A@v1": {
       "answer": "contains"
@@ -111,68 +122,155 @@
     }
   },
   "check5_fault_targets": {
-    "note": "Targets for single faults on a copy of the store under 'withdraw A'; expected answers follow the rules of 5.5 Check 5 and the hand table. M2/M3 rows for shards/checkpoints are completed here before the tool answers them.",
+    "about": "Exact targets and expected outcomes authored from fixture_spec.md and the plan's rules, before any tool output was used. Artifact aliases are registered in the fixture builder; run E shards use wrapper-written position maps unless a fault names the map. Under 'withdraw A' the unmutated answers are: R1 contains, R1_swapped contains, R2 does not contain, A@v1 contains, B@v1/C@v1/Z@v1 do not contain, gen:P/gen:T/gen:S/dedup:A/shard3/mix2/mixY contains, dedup:B/shard1/shard2/mix1/mixD/ck6/Y do not contain, ck9/D contains, gen:T/T etc. as recorded in check7/check8.",
     "delete_trace_step3_segment1": {
-      "target": "run E, segment 1, step 3 trace",
-      "checkpoint 6": "may contain naming missing trace of step 3",
-      "checkpoint 9": "contains (T consumed at step 7, basis whole-sample read assumed (F9, L9); untraced step 3 listed beside chain)",
-      "D": "contains (inherits checkpoint 9)",
-      "Y": "may contain (ancestor checkpoint 6 has untraced step 3)"
+      "target": "run E, segment 1, step 3 step_traces row and its step_trace_rows (run_id runE, segment seg1, step 3)",
+      "expected": {
+        "ck6": "may contain, naming missing trace of step 3",
+        "ck9": "contains (T consumed at step 7, basis whole-sample read assumed (F9, L9); untraced step 3 listed beside chain)",
+        "D": "contains (history includes step 7 exposure; untraced step 3 listed beside chain)",
+        "Y": "may contain (ancestor ck6 has untraced step 3)",
+        "shards/mixtures/releases": "unchanged"
+      }
     },
     "half_coverage_step4_segment1": {
-      "target": "run E, segment 1, step 4 trace coverage mark of a packed sample",
-      "checkpoint 6": "may contain naming uncovered range of step 4",
-      "checkpoint 9": "contains (fault in segment 1 does not undo step 7 exposure)",
-      "D": "contains",
-      "Y": "may contain"
+      "target": "run E, segment 1, step 4 step_traces for step 4: set coverage_mark to half for its last packed sample (sample_index 3) and set uncovered_range_json to that sample's second half; consumed_samples remains 4 and batch_size remains 4",
+      "expected": {
+        "ck6": "may contain, naming uncovered range in step 4",
+        "ck9": "contains (fault in segment 1 does not undo step 7 exposure; untraced step 4 listed beside chain)",
+        "D": "contains (inherits step 7 exposure; untraced step 4 listed beside chain)",
+        "Y": "may contain (ancestor ck6 has untraced step 4)",
+        "shards/mixtures/releases": "unchanged"
+      }
     },
     "delete_one_edge": {
-      "target": "edge in R1 (P or T or S as named in test setup)",
-      "rule": "the artifact whose ancestor closure holds the fault answers may contain naming the faulted link; an artifact that contains on consumed evidence the fault does not touch keeps contains"
+      "target": "edge on occurrence R2.jsonl:2 (record id u) in release R2: delete its observed release_merge copy edge from Z@v1 Z.jsonl:1 and its edge_parents rows (edge_id chosen by child_key of that occurrence)",
+      "expected": {
+        "R2": "may contain, naming occurrence R2.jsonl:2 with no recorded chain back to an ingested source revision (condition 2.2(a)); never does not contain",
+        "R1": "contains (unchanged)",
+        "R1_swapped": "contains (unchanged)",
+        "A@v1": "contains (unchanged)",
+        "B@v1/C@v1/Z@v1": "do not contain (unchanged)",
+        "gen:P/gen:T/gen:S/dedup:A/dedup:B/shards/mixtures": "unchanged"
+      }
     },
     "delete_one_tokenization_map": {
-      "target": "shard whose own map is deleted",
-      "shard": "not covered (record missing)",
-      "downstream": "may contain naming the missing record"
+      "target": "shard1 wrapper position map: delete the shard_maps row (map_namespace wrapper) and its shard_map_rows for artifact alias shard1; shard1 artifact and its occurrences remain",
+      "expected": {
+        "shard1": "not covered, reason record missing (shard occurrence map missing)",
+        "shard2": "does not contain under withdraw A (unchanged)",
+        "shard3": "contains under withdraw A (unchanged)",
+        "mix1": "may contain, naming missing record shard1 (no containing shard in mix1)",
+        "mixD": "may contain, naming missing record shard1",
+        "mix2": "contains (shard3 has T; a recorded contains chain wins over failed condition elsewhere, Decision 20)",
+        "mixY": "contains (shard3 has T; Decision 20)",
+        "ck6": "may contain, naming missing record shard1 (segment-1 history consumes shard1 records)",
+        "ck9": "contains (T consumed at step 7)",
+        "D": "contains (inherits step 7 exposure)",
+        "Y": "may contain, naming missing record shard1 (Y consumes shard1 records)",
+        "R1/R1_swapped/R2/sources": "unchanged (do not depend on shard1)",
+        "listing under withdraw A": "covers runs runE/runD/runY, mixtures mix1/mix2/mixD/mixY, shards shard2/shard3, checkpoints ck6/ck9/D/Y; lists shard1 in not_covered with reason record missing (not omitted)"
+      }
     },
     "downgrade_one_edge_file_level": {
-      "target": "an observed edge to A downgraded to file-level under withdraw A",
-      "rule": "may contain for every artifact whose ancestor closure holds the fault, naming the faulted link"
+      "target": "edge on occurrence gen_T.jsonl:1 in artifact gen:T (alias gen:T, transform translate version 1 from parent gen:P gen_P.jsonl:1): change label from observed to file-level and leave its parent and log intact",
+      "expected": {
+        "gen:T": "may contain, naming its file-level link on gen_T.jsonl:1 (condition 2.2(b), record-level request)",
+        "R1": "contains (contains via X/P chain does not rest on the T edge; Decision 20)",
+        "R1_swapped": "contains (same)",
+        "R2": "does not contain (unchanged)",
+        "shard3": "may contain, naming the file-level link on T's chain (no other containing record in shard3)",
+        "mix2": "may contain (through shard3)",
+        "mixY": "may contain (through shard3)",
+        "ck9": "may contain, condition 2.2(b) on consumed T record at step 7",
+        "D": "may contain (inherits consumed T failure)",
+        "ck6": "does not contain (segment-1 history unaffected)",
+        "Y": "does not contain (never consumes T; consumed unrelated records clean)",
+        "A@v1/B@v1/C@v1/Z@v1/shard1/shard2/mix1/mixD/dedup artifacts": "unchanged"
+      }
     },
     "corrupt_one_digest": {
-      "target": "artifact digest no longer matches its file",
-      "outcome": "loud stop: nonzero exit, mismatch named, no answer printed"
+      "target": "artifact alias R2: set artifacts.content_digest for R2 to 64 zero hex characters ('0'*64) directly in the store while R2.jsonl on disk is unchanged (stored digest and file digest disagree)",
+      "expected": {
+        "query on R2": "loud stop of Section 3.4: nonzero exit, named error loud_artifact_digest naming R2 and the digest mismatch, no answer printed to stdout",
+        "queries on artifacts not in R2's closure (R1, R1_swapped, sources, gen/selection, shards/mixtures/checkpoints)": "unchanged"
+      }
     },
     "label_only_position_map_observed": {
-      "target": "position-derived shard map with a skipped line, label changed to observed leaving derivation mode and verification intact",
-      "outcome": "may contain naming the faulted map/link for every artifact whose closure holds it; condition 2.2(f) fails"
+      "target": "shard3 wrapper position-derived map: change only shard_maps.label for artifact alias shard3 and map_namespace wrapper to observed; leave derivation_mode=position, verification=passed, and all shard_map_rows labels intact; shard3's input has one sanitizer-skipped line",
+      "expected": {
+        "shard3": "may contain, naming condition 2.2(f) and map_id of shard3's wrapper map",
+        "mix2": "may contain (holds shard3; no containing chain remains)",
+        "mixY": "may contain (holds shard3)",
+        "ck9": "may contain, condition 2.2(f) for consumed T record's shard map",
+        "D": "may contain (inherits consumed T failure)",
+        "Y": "may contain, condition 2.2(f) for its consumed shard3 non-T record",
+        "ck6": "does not contain (segment-1 history reads shard1/shard2 only)",
+        "R1/R1_swapped/R2/sources/gen/selection/shard1/shard2": "unchanged"
+      }
     },
     "record_level_B_with_A_observed_and_B_file_level": {
-      "answer": "may contain"
+      "target": "constructed record artifact: one occurrence with two edges, one observed/recovered link to A@v1 A.jsonl:1 (a-x) and one file-level link naming source B file family B.jsonl; request withdraw B",
+      "expected": "may contain, naming the file-level link to B (one observed link to A never masks a file-level link to B; Decision 3, 2.2(b))"
     },
     "withdraw_C_shard3_unmutated": {
-      "answer": "does not contain",
-      "must_carry": "generating-model exposure not assessed"
+      "target": "run E shard3 under withdraw C (no fault)",
+      "expected": "does not contain, carrying the words 'generating-model exposure not assessed' (T runs through P to A's copy of X; no edge names C; each generation edge bound established)"
     },
     "withdraw_C_R1_unmutated": {
-      "answer": "contains",
-      "must_carry": "process-evidence note of 2.1 for S using C's passage"
+      "target": "release R1 under withdraw C (no fault)",
+      "expected": "contains, carrying the process-evidence note of 2.1 (summary S uses C's passage C@v1 C.jsonl:1)"
     },
     "withdraw_C_P_bound_unestablished": {
-      "shard3": "may contain naming P's job"
+      "target": "gen:P generation edge: occurrence gen_P.jsonl:1, transform paraphrase version 1 from A@v1 A.jsonl:1; set edges.bound_established=0 and leave harness_log job-P intact",
+      "expected": {
+        "shard3": "may contain, naming job-P (condition 2.2(g))",
+        "mix2/mixY": "may contain (hold shard3)",
+        "ck9/D": "may contain naming job-P for consumed T record",
+        "ck6/Y": "does not contain C (no consumed record passes the fault)",
+        "R1/R1_swapped": "contains C via S (unaffected by P's bound)",
+        "R2": "does not contain C (unaffected)"
+      }
     },
     "withdraw_C_P_log_read_outside_handoff": {
-      "shard3": "may contain naming P's job"
+      "target": "stored harness_logs row for job-P (the log linked to gen:P's generation edge): append the occurrence key of B@v1 B.jsonl:1 to entries.reads so it lies outside input_scope",
+      "expected": {
+        "shard3": "may contain, naming job-P (condition 2.2(g), L8)",
+        "mix2/mixY": "may contain (hold shard3)",
+        "ck9/D": "may contain naming job-P for consumed T record",
+        "ck6/Y": "does not contain C",
+        "R1/R1_swapped": "contains C via S",
+        "R2": "does not contain C"
+      }
     },
     "withdraw_C_P_bound_established_field_without_log": {
-      "shard3": "may contain naming P's job"
+      "target": "gen:P generation edge: set edges.bound_established=1 and edges.harness_log_id=NULL while the harness log row is left unlinked/removed for this edge",
+      "expected": {
+        "shard3": "may contain, naming job-P or the missing harness log (condition 2.2(g))",
+        "mix2/mixY": "may contain (hold shard3)",
+        "ck9/D": "may contain naming job-P/condition 2.2(g)",
+        "ck6/Y": "does not contain C",
+        "R1/R1_swapped": "contains C via S",
+        "R2": "does not contain C"
+      }
+    },
+    "withdraw_C_model_entry_row_extension_off": {
+      "target": "stored harness log of job-P: remove model entry ('none')",
+      "extension_row": "generating-model extension off; this row is not run and not a failure (5.5, 1.4)"
     },
     "withdraw_C_S_passage_in_scope_only": {
-      "R1": "may contain for C and not contains"
+      "target": "gen:S summary edge: occurrence gen_S.jsonl:1, parents A@v1 A.jsonl:2 and C@v1 C.jsonl:1; change C@v1 C.jsonl:1 role from used to in_scope_only",
+      "expected": {
+        "R1 under withdraw C": "may contain, naming gen:S/job-S and Decision 25 in-scope-only link; not contains",
+        "R1_swapped under withdraw C": "may contain, same",
+        "gen:S under withdraw C": "may contain, naming job-S/in-scope-only C passage",
+        "R2 under withdraw C": "does not contain C (unaffected)",
+        "shard1/shard2/shard3/mix1/mix2/mixD/mixY/checkpoints": "unchanged (S is not in run E shards)"
+      }
     },
     "unregistered_checkpoint_query": {
-      "answer": "not covered",
-      "reason": "not registered"
+      "target": "query checkpoint id 'ck-unregistered' (never registered)",
+      "expected": "not covered, reason not registered (2.1, 2.4)"
     }
   },
   "check8_checkpoints_withdraw_A": {

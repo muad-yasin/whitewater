@@ -50,3 +50,16 @@ Per commit: milestone, plan sections served, proposal ids served, checks run.
   fixture/sources/A.jsonl ... --tokenizer-type TikTokenizer ...` -> exit 0,
   produced `.bin` (308 B) and `.idx` (82 B); `setup.py build_ext --inplace` ->
   failed: missing Python.h (logged, not hidden).
+
+- Review-fix commit (C&C findings on f4d4b56): hand_table.json Check 5 exact
+  fault targets/outcomes; plant_list.py derives expected counts and pair
+  placement from plant_list.json/chunk ids and generates exact set sizes
+  (10k=10000, 100k=100000 verified); fixture_spec.md records EOD convention
+  `eod_inside_document_span` from Megatron preprocess and flags seed_search.py
+  as placeholder. Plan sections: 5.1, 5.5 Check 5/Check 3, W5, F1, 1.4.
+  Proposal ids: SONNET55-1 (Check 5 fault table), SONNET55-2 (run E), SONNET55-3
+  / DEEPSEEKV41FLASH-3 (Check 9 expected counts). Commands/results:
+  `python3 fixture/plant_list.py generate --n 10000/100000` -> exact totals
+  10000/100000, pairs 20/200; `counts` -> source_A_records_retired 2511,
+  derived_records_retired 3, release_action_counts {re-source:1, promote:1,
+  retire:3, keep:4}; own pytest 27 passed.

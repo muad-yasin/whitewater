@@ -34,3 +34,23 @@
   `.work/testing/megatron/A_text_document.bin` (308 bytes) and `.idx` (82 bytes).
   F1 preliminary: one document per input line and index boundaries recorded;
   full F1/F5/F6 check still pending dataset/sampler oracle run.
+
+### Testing phase updates after CandC review of f4d4b56
+- Fixed hand_table.json Check 5 fault targets: exact edges/maps/digests/artifacts and
+  per-artifact expected outcomes now named (no generic "test setup" targets; no
+  post-hoc answer source). Added shard/mixture/checkpoint aliases.
+- Fixed fixture/plant_list.py: exact source record totals (10000/100000 verified),
+  release rows recorded in the plant list, counts() now derives release/action
+  counts, source-A retire counts, derived retire ids and promote ids from the
+  plant list; added pair classification (same-shard vs split) and kept-shard
+  derivation from chunk ids; O(n^2) ordinary-record generation bug fixed.
+- Filled fixture_spec.md end-of-document convention from Megatron preprocess
+  output: `eod_inside_document_span` (EOD token 2 inside span; A lengths 83,71;
+  B 83; C 71; Z 75,61; tokens match Megatron TikTokenizer+EOD; one document per
+  input line in input order). F1 preliminary confirmed on fixture.
+- Explicitly flagged fixture/seed_search.py as a PLACEHOLDER (not yet a finished
+  search) in fixture_spec.md and PROGRESS.md.
+- Added fixture_spec run E read-position requirements for the Check 5 fault
+  expectations: shard 3 chunk input has the skipped sanitizer line; segment 1
+  reads at least one shard 1 record; branch Y reads at least one shard 1 record
+  and one non-T shard 3 record.

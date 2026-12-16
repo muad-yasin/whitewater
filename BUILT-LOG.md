@@ -183,3 +183,12 @@ Per commit: milestone, plan sections served, proposal ids served, checks run.
   all_passed true (10k both layouts counts/kept shards/byte digests/multisets/
   wrong report; runE ck6 restart, exact-rerun step 7 oracle match, stale
   cache detected/rebuilt matches corrected oracle); own pytest 33 passed.
+
+- Measurement/Check10-prep commit: measure layout/workers/cleanup/normalise
+  fast path; BaselineCombinationSubject checkpoint combination implementation;
+  explicit Check10 reading-rule rows for the two project reference points
+  before baseline runs. Plan sections 5.5 Check 10, 5.6, W7, 1.2, L1/L3.
+  Proposal ids DEEPSEEKV41FLASH-1 (measurement harness), SONNET55-1/2/3
+  (reference-point records). Commands/results: pytest 33 passed; measure cell
+  probe n=100000 L=2000 partitioned ~19.7s, n=10000 L=8000 d=2 s=10 ~7.4s;
+  full grid running in background.

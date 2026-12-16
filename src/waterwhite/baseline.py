@@ -158,25 +158,79 @@ class BaselineCombinationSubject:
     is named as the missing field with answer cannot answer.
     """
     def __init__(self, name: str, trace_subject: PositionsOnlyTraceSubject,
-                 baseline_name: str):
+                 baseline_name: str, store: Store | None = None):
         self.name = name
         self.trace = trace_subject
         self.baseline_name = baseline_name
+        self.store = store if store is not None else getattr(trace_subject, "store", None)
 
     def answer_checkpoint_exposure(self, checkpoint_id: str,
                                    request: WithdrawRequest,
-                                   baseline_lookup) -> SubjectOutcome:
+                                   baseline_lookup,
+                                   expected: str | None = None) -> SubjectOutcome:
         """baseline_lookup(shard_id, ordinal, token_span) -> dict with
         'sources' or {'missing_field': ...} or None."""
         from .checkpoints import checkpoint_history
-
-        hist = checkpoint_history(self.store, checkpoint_id) if hasattr(self, "store") else []
-        # Without a store the caller supplies the lookup; the rule still marks
-        # the trace part as the tool's own output.
+        mark = "trace (step-to-ordinal) part is the tool's own output"
+        if self.store is None:
+            return SubjectOutcome(
+                self.name, "check8_checkpoints", "cannot_answer",
+                missing_field="baseline tie not supplied",
+                own_output_mark=mark,
+            )
+        hist = checkpoint_history(self.store, checkpoint_id)
+        if not hist:
+            return SubjectOutcome(
+                self.name, "check8_checkpoints", "cannot_answer",
+                missing_field="checkpoint history and step trace",
+                own_output_mark=mark,
+            )
+        consumed = []
+        for h in hist:
+            tr = self.store.get_trace(h["run_id"], h["step"])
+            if tr is None:
+                return SubjectOutcome(
+                    self.name, "check8_checkpoints", "cannot_answer",
+                    missing_field="step-to-sample data-order trace",
+                    own_output_mark=mark,
+                )
+            for r in tr.get("rows", []):
+                if int(r["token_end"]) <= int(r["token_start"]):
+                    continue
+                span = (int(r["token_start"]), int(r["token_end"]))
+                tie = baseline_lookup(r["shard_id"], int(r["ordinal"]), span)
+                if tie is None:
+                    return SubjectOutcome(
+                        self.name, "check8_checkpoints", "cannot_answer",
+                        missing_field="baseline tie to shard ordinal",
+                        own_output_mark=mark,
+                        evidence={"step": h["step"], "shard": r["shard_id"],
+                                  "ordinal": r["ordinal"], "token_span": span},
+                    )
+                if tie.get("missing_field"):
+                    return SubjectOutcome(
+                        self.name, "check8_checkpoints", "cannot_answer",
+                        missing_field=tie["missing_field"],
+                        own_output_mark=mark,
+                        evidence={"step": h["step"], "shard": r["shard_id"],
+                                  "ordinal": r["ordinal"], "token_span": span},
+                    )
+                consumed.append((h["step"], r["shard_id"], r["ordinal"],
+                                 tie.get("sources", [])))
+        sources = {str(x) for _, _, _, ss in consumed for x in ss}
+        got = "contains" if request.source_name in sources else "does not contain"
+        if expected is None:
+            return SubjectOutcome(
+                self.name, "check8_checkpoints", "cannot_answer",
+                missing_field="expected answer for this checkpoint",
+                own_output_mark=mark, evidence={"answer": got},
+            )
+        outcome = "right" if got == expected else "wrong"
         return SubjectOutcome(
-            self.name, "check8_checkpoints", "cannot_answer",
-            missing_field="baseline tie not supplied",
-            own_output_mark="trace (step-to-ordinal) part is the tool's own output",
+            self.name, "check8_checkpoints", outcome,
+            own_output_mark=mark,
+            evidence={"answer": got, "consumed_rows": len(consumed),
+                      "sources": sorted(sources)},
         )
 
 

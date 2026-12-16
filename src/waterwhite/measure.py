@@ -72,18 +72,26 @@ def default_grid(quick: bool = False) -> list[Cell]:
     return cells
 
 
+_MEASURE_WORDS = ("river stone heron bend moss fog ferry bell mill wheel "
+                  "baker loaf sill").split()
+_MEASURE_PATTERNS = []
+
+
 def _make_text(i: int, length_chars: int) -> str:
     base = f"measurement record {i}: "
-    words = "river stone heron bend moss fog ferry bell mill wheel baker loaf sill ".split()
-    parts = [base]
-    k = 0
-    total = len(base)
-    while total < length_chars:
-        w = words[(i * 7 + k * 13) % len(words)]
-        parts.append(w + " ")
-        total += len(w) + 1
-        k += 1
-    return "".join(parts)[:length_chars]
+    if not _MEASURE_PATTERNS:
+        n = len(_MEASURE_WORDS)
+        for shift in range(n):
+            _MEASURE_PATTERNS.append(
+                "".join(_MEASURE_WORDS[(shift + k * 13) % n] + " "
+                        for k in range(n))
+            )
+    pattern = _MEASURE_PATTERNS[(i * 7) % len(_MEASURE_WORDS)]
+    need = max(0, length_chars - len(base))
+    if need == 0:
+        return base[:length_chars]
+    reps = (need + len(pattern) - 1) // len(pattern)
+    return (base + pattern * reps)[:length_chars]
 
 
 def _dir_bytes(path: Path) -> int:
@@ -113,12 +121,20 @@ def _run_cell_once(cell: Cell, workroot: Path, run_tag: str) -> dict:
                                        "text": _make_text(idx, cell.record_length_chars)})
             idx += 1
     source_paths = {}
-    for s in names:
+    def write_source_file(s):
         p = work / f"{s}.jsonl"
         write_jsonl(p, texts_by_source[s])
-        source_paths[s] = p
+        return s, p
+    if cell.workers > 1:
+        with ThreadPoolExecutor(max_workers=cell.workers) as pool:
+            for s, p in pool.map(write_source_file, names):
+                source_paths[s] = p
+    else:
+        for s in names:
+            _, source_paths[s] = write_source_file(s)
 
-    # Fingerprint computation uses the requested worker count.
+    # Fingerprint computation (and file writes above) use the requested
+    # worker count; the store writes stay on the SQLite connection thread.
     all_records = [r for s in names for r in texts_by_source[s]]
     if cell.workers > 1:
         with ThreadPoolExecutor(max_workers=cell.workers) as pool:
@@ -162,42 +178,54 @@ def _run_cell_once(cell: Cell, workroot: Path, run_tag: str) -> dict:
             input_ids=[source_ids["A"]], edge_specs=edges,
         )
 
-    # A shard and tokenization map + stored step trace for per-step metrics.
-    shard_chunk = work / "chunk.jsonl"
+    # Layout-specific chunks/shards: partitioned layout has one shard per
+    # source; round-robin layout has the 20 chunks of 5.2.  Every cell uses its
+    # own layout (so the round-robin cell measures a round-robin workload).
+    shard_count = 20 if cell.layout == "round_robin" else len(names)
     rows = [{"id": "x", "text": X}, {"id": "u", "text": _make_text(2, cell.record_length_chars)}]
-    write_jsonl(shard_chunk, rows)
-    chunk_id = store.write_source_revision(str(shard_chunk), member_name="chunk@v1",
-                                          source_name="CHUNK")
 
-    # Tokenizer stand-in deterministic for the measurement fixture.
     def toks(text):
         return [ord(c) % 251 + 1 for c in text] + [0]
-    binp, idxp = work / "shard.bin", work / "shard.idx"
-    write_megatron_indexed(binp, idxp, [toks(r["text"]) for r in rows])
-    occs = store.get_occurrences(chunk_id)
-    shard_id = store.write_shard_artifact(
-        path=str(binp), idx_path=str(idxp), input_ids=[chunk_id],
-        occurrences=[{"ordinal": i, "fingerprint": o["fingerprint"]}
-                     for i, o in enumerate(occs)],
-        param_digest="measure-tok", metadata={"tokenizer_version": "measure"},
-    )
     from .tokenization import capture_tokenization_map
-    capture_tokenization_map(store, shard_id=shard_id, chunk_artifact_id=chunk_id,
-                             tokenizer_fn=toks, derivation_mode="position")
+    shard_ids = []
+    for ci in range(shard_count):
+        shard_chunk = work / f"chunk_{ci:02d}.jsonl"
+        write_jsonl(shard_chunk, rows)
+        chunk_id = store.write_source_revision(
+            str(shard_chunk), member_name=f"chunk_{ci:02d}@v1", source_name="CHUNK")
+        binp = work / f"shard_{ci:02d}.bin"
+        idxp = work / f"shard_{ci:02d}.idx"
+        write_megatron_indexed(binp, idxp, [toks(r["text"]) for r in rows])
+        occs = store.get_occurrences(chunk_id)
+        sid = store.write_shard_artifact(
+            path=str(binp), idx_path=str(idxp), input_ids=[chunk_id],
+            occurrences=[{"ordinal": i, "fingerprint": o["fingerprint"]}
+                         for i, o in enumerate(occs)],
+            param_digest=f"measure-tok-{ci}",
+            metadata={"tokenizer_version": "measure",
+                      "layout": cell.layout, "chunk_index": ci},
+        )
+        capture_tokenization_map(store, shard_id=sid, chunk_artifact_id=chunk_id,
+                                 tokenizer_fn=toks, derivation_mode="position")
+        shard_ids.append(sid)
+    shard_id = shard_ids[0]
     mix_art = store.write_mixture(
         mixture_id="mixM", directory=str(work / "mix"),
-        shard_ids=[shard_id], settings={"seq": 32},
+        shard_ids=shard_ids, settings={"seq": 32, "layout": cell.layout},
         snapshot_path=str(work / "mix.json"),
     )
     store.write_run_segment(segment_id="segM", run_id="runM", mixture_id="mixM",
                             megatron_version="measure-v", seed=cell.seed,
-                            settings={"sequence_length": 32},
+                            settings={"sequence_length": 32,
+                                      "layout": cell.layout},
                             batch_size=4, step_start=1, step_end=4)
     for st in range(1, 5):
         store.write_step_trace(
             segment_id="segM", run_id="runM", step=st, batch_size=4,
-            samples=[{"sample_index": b, "shard_id": shard_id, "ordinal": 0,
-                      "token_start": 0, "token_end": 10} for b in range(4)],
+            samples=[{"sample_index": b,
+                      "shard_id": shard_ids[(st * 4 + b) % len(shard_ids)],
+                      "ordinal": 0, "token_start": 0, "token_end": 10}
+                     for b in range(4)],
             coverage_mark="whole",
         )
     store.mark_version_verified("measure-v")
@@ -222,7 +250,8 @@ def _run_cell_once(cell: Cell, workroot: Path, run_tag: str) -> dict:
             "child_locator": "R1.jsonl:1", "transform_name": "copy",
             "transform_version": "1", "param_digest": "m", "parent_mode": "all",
             "label": "recovered", "generation": False,
-            "parents": [{"artifact_id": chunk_id, "locator": "chunk.jsonl:1",
+            "parents": [{"artifact_id": chunk_id,
+                         "locator": f"chunk_{shard_count-1:02d}.jsonl:1",
                          "role": "used"}],
         }],
     )
@@ -248,6 +277,9 @@ def _run_cell_once(cell: Cell, workroot: Path, run_tag: str) -> dict:
     )
     rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     store.close()
+    # The report carries the workload and measured figures; per-run scratch
+    # directories are removed so a full 5.6 grid does not accumulate tens of GB.
+    shutil.rmtree(work, ignore_errors=True)
     return {
         "workload": asdict(cell),
         "metrics": {
@@ -264,6 +296,7 @@ def _run_cell_once(cell: Cell, workroot: Path, run_tag: str) -> dict:
             "repair_bytes_rewritten": repaired_bytes,
             "stored_trace_rows": n_trace_rows,
             "stored_parent_links": n_links,
+            "shard_count": len(shard_ids),
             "checkpoint_answer": ck_ans.kind.value,
             "answer": ans.kind.value,
         },

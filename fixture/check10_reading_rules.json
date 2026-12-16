@@ -48,7 +48,16 @@
         "contains_source_question": "answers 'contains' if the withdrawn source's file is in the artifact's file set, else 'does not contain' from the manifest; graded against the check's expected answer",
         "record_action_or_reverse_map_question": "cannot answer: missing field 'record-level edges and occurrence locators'",
         "fault_question": "cannot answer: missing field 'mutable per-record/store records for fault injection'",
-        "checkpoint_question": "cannot answer: missing field 'step-to-sample data-order trace'"
+        "checkpoint_question": "cannot answer: missing field 'step-to-sample data-order trace'",
+        "check1_exposure_join": "cannot answer: missing field 'step-to-sample data-order trace'",
+        "check2_cache_states": "cannot answer: missing field 'step-to-sample data-order trace and cache replay'",
+        "check3_tokenization_links": "cannot answer: missing field 'ordinal-to-record token map'",
+        "check4_store_integrity": "cannot answer: missing field 'mutable per-record/store records for fault injection'",
+        "check5_coverage_gate": "unmutated contains-source questions answer 'contains' if the withdrawn source file is in the manifest else 'does not contain', graded against the hand table; record-level actions and fault questions: cannot answer naming 'record-level edges and mutable store records'",
+        "check6_missing_evidence": "cannot answer: missing field 'record-level edges and candidate sets'",
+        "check7_requests": "contains-source questions answer 'contains' if the withdrawn source file is in the manifest else 'does not contain'; record actions/identity questions: cannot answer naming 'record-level edges and occurrence locators'",
+        "check8_checkpoints": "cannot answer: missing field 'step-to-sample data-order trace'",
+        "check9_repair": "cannot answer: missing field 'record-level actions and restart comparison'"
       },
       "failed_run": "not applicable (project-built reference point); missing implementation is a failed subject"
     },
@@ -57,10 +66,17 @@
       "own_records": "the join's own step traces (step, shard, ordinal, token range) with source ids removed",
       "label": "Check 1 and Check 2 rows are the join's own output by construction: marked 'tool's own output; not an independent baseline', count toward completeness, excluded from any tally or comparison of the design against an existing tool (Check 10, 5.5)",
       "reading_rules": {
-        "check1_exposure_join": "answers from the stored trace positions; marked tool's own output; excluded from tally",
-        "check2_cache_states": "answers from replay/stored trace positions; marked tool's own output; excluded from tally",
+        "check1_exposure_join": "when the oracle-diff result is supplied, outcome right/wrong from the stored trace positions; marked tool's own output; excluded from tally; otherwise cannot answer naming 'independent expected-answer source'",
+        "check2_cache_states": "when withheld-file/replay results are supplied, outcome right/wrong from positions; marked tool's own output; excluded from tally; otherwise cannot answer naming 'independent expected-answer source'",
         "source_or_derivation_question": "cannot answer: missing field 'source ids' (positions only)",
-        "tokenization_link_question": "cannot answer: missing field 'record occurrences and source ids'"
+        "tokenization_link_question": "cannot answer: missing field 'record occurrences and source ids'",
+        "check3_tokenization_links": "cannot answer: missing field 'record occurrences and source ids'",
+        "check4_store_integrity": "cannot answer: missing field 'mutable store records and loud checks'",
+        "check5_coverage_gate": "cannot answer: missing field 'record-level edges and coverage proof'",
+        "check6_missing_evidence": "cannot answer: missing field 'source ids and derived-from edges'",
+        "check7_requests": "cannot answer: missing field 'source ids and derived-from edges'",
+        "check8_checkpoints": "cannot answer: missing field 'source ids'",
+        "check9_repair": "cannot answer: missing field 'source ids, derived-from edges and rebuild action policy'"
       }
     },
     "dolma_toolkit": {

@@ -15,6 +15,12 @@ from dataclasses import dataclass
 SANITIZER_VERSION = "ww-sanitize-1"
 
 
+_ASCII_CONTROL_TABLE = str.maketrans({
+    **{i: (" " if i in (9, 10) else None) for i in range(32)},
+    127: None,
+})
+
+
 def normalise_text(text: str) -> str:
     """The fixed normalisation used before fingerprinting.
 
@@ -24,6 +30,11 @@ def normalise_text(text: str) -> str:
     """
     if not isinstance(text, str):
         raise TypeError("text must be a str")
+    if text.isascii():
+        # Fast path with identical semantics for ASCII: \n and \t become
+        # spaces, other C0 controls and DEL are removed, whitespace collapses.
+        joined = text.translate(_ASCII_CONTROL_TABLE)
+        return " ".join(joined.split())
     out = []
     for ch in text:
         if ch in ("\n", "\t"):

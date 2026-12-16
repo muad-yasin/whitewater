@@ -288,3 +288,21 @@ acceptance-verified while any exit check is unrun/unverified.
   settings/seed); stale cache detected for corrected mixture (not for
   historical), rebuilt cache roles changed 3 and match corrected oracle cache
   byte-for-byte.
+
+### Testing-phase local work while Check 10 dependency approval is pending
+- Check 10 reading rules file updated before any baseline run with explicit
+  per-question rows for file_level_manifest and positions_only_trace (CandC
+  suggestion), retaining category rules; no result assumed.
+- baseline.BaselineCombinationSubject now takes the store, reads the
+  positions-only trace rows for a checkpoint via checkpoint_history, calls the
+  supplied baseline tie lookup per consumed (shard, ordinal, token span), names
+  missing tie/field as cannot_answer, and grades checkpoint exposure against
+  the supplied expected answer while marking the trace part as the tool's own
+  output.
+- measure.py: each cell now builds its declared layout (partitioned = one
+  shard per source; round_robin = 20 chunks of 5.2) and records shard_count;
+  worker count also parallelizes source-file writes and fingerprinting; per-run
+  scratch dirs are removed after metrics; normalise_text gains an ASCII fast
+  path with identical semantics (tested equivalence) and _make_text uses
+  precomputed repeating patterns. 5.6 full grid (3 paired runs) launched in
+  background; result pending.

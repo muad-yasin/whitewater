@@ -147,13 +147,16 @@ def counts(plant_doc: dict) -> dict:
                     affected.add(r["id"])
             elif df in affected or by_id.get(df, {}).get("source") == "A":
                 affected.add(r["id"])
-    # Fixture release rows: R1 x re-source, R2 keep; P,T,S retire; U keep.
+    # Fixture release rows (5.1, Check 7/9): R1 holds X from A's copy
+    # (re-source), P/T/S derived from A (retire), U unrelated (keep); B's copy
+    # of X is promoted; R2 holds X from B, U and V (keep three).
+    roles = {r["role"] for r in recs}
+    derived_count = len([r for r in recs if r.get("derived_from") is not None])
     actions = {
         "re-source": 1,   # R1 x -> B's copy
         "promote": 1,     # B's copy of X
-        "retire": 3,      # P, T, S
-        "keep": 6,        # R1 u + R2 x,u,v + unaffected ordinary? fixture rows only
-        "rewrite": 0,
+        "retire": derived_count,  # P, T, S (3)
+        "keep": 4,        # R1 u + R2 x,u,v
     }
     return {
         "source_records": plant_doc["total_source_records"],
@@ -161,7 +164,30 @@ def counts(plant_doc: dict) -> dict:
         "A_derived_records": len([i for i in affected if by_id.get(i, {}).get("derived_from") is not None]),
         "fixture_release_action_counts": actions,
         "pair_count": len(plant_doc["pair_ids"]),
+        "expected_answers": {
+            "withdraw_A_R1_actions": {
+                "x": "re-source", "p": "retire", "t": "retire",
+                "s": "retire", "u": "keep",
+            },
+            "withdraw_A_R2_actions": {"x": "keep", "u": "keep", "v": "keep"},
+            "promote": "b-x",
+            "round_robin_20_all_chunks_rewrite": True,
+        },
     }
+
+
+def expected_for_generated(plant_doc: dict, chunk_dir: Path | None = None) -> dict:
+    """Expected answers for the generated set from the plant list (and, for
+    kept shards, from the ids the replica's chunk files carry after chunking)."""
+    base = counts(plant_doc)
+    if chunk_dir is not None:
+        chunks = _chunk_ids(chunk_dir)
+        base["chunk_count"] = len(chunks)
+        base["kept_shards"] = derive_kept_shards(plant_doc, chunk_dir)
+        base["all_chunks_touched_by_A_derived"] = (
+            len(derive_kept_shards(plant_doc, chunk_dir)) == 0
+        )
+    return base
 
 
 def _chunk_ids(chunk_dir: Path) -> dict:
@@ -206,6 +232,9 @@ def main():
     k = sub.add_parser("kept-shards")
     k.add_argument("--plant-list", required=True)
     k.add_argument("--chunk-dir", required=True)
+    e = sub.add_parser("answers")
+    e.add_argument("--plant-list", required=True)
+    e.add_argument("--chunk-dir", default=None)
     a = ap.parse_args()
     if a.cmd == "generate":
         doc = generate(a.n, Path(a.out), a.seed)
@@ -214,6 +243,10 @@ def main():
         print(json.dumps(counts(json.loads(Path(a.plant_list).read_text())), indent=2, sort_keys=True))
     elif a.cmd == "kept-shards":
         print(json.dumps(derive_kept_shards(json.loads(Path(a.plant_list).read_text()), Path(a.chunk_dir)), indent=2))
+    elif a.cmd == "answers":
+        doc = json.loads(Path(a.plant_list).read_text())
+        cd = Path(a.chunk_dir) if a.chunk_dir else None
+        print(json.dumps(expected_for_generated(doc, cd), indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":

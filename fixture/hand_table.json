@@ -17,8 +17,15 @@
   "check7_withdraw_A": {
     "R1": {
       "answer": "contains",
-      "affected_records": ["x", "p", "t", "s"],
-      "unaffected_records": ["u"],
+      "affected_records": [
+        "x",
+        "p",
+        "t",
+        "s"
+      ],
+      "unaffected_records": [
+        "u"
+      ],
       "actions": {
         "x": "re-source to B's copy",
         "p": "retire",
@@ -34,7 +41,11 @@
       "answer": "does not contain",
       "proof_scope": "source A, all occurrences of R2",
       "affected_records": [],
-      "unaffected_records": ["x", "u", "v"],
+      "unaffected_records": [
+        "x",
+        "u",
+        "v"
+      ],
       "actions": {
         "x": "keep",
         "u": "keep",
@@ -43,8 +54,15 @@
     },
     "R1_swapped": {
       "answer": "contains",
-      "affected_records": ["p", "t", "s"],
-      "unaffected_records": ["x", "u"],
+      "affected_records": [
+        "p",
+        "t",
+        "s"
+      ],
+      "unaffected_records": [
+        "x",
+        "u"
+      ],
       "attribution_of_x": "B's copy b-x",
       "actions": {
         "x": "keep",
@@ -55,17 +73,42 @@
       },
       "identity": "byte-identical to R1 but a different artifact instance id and different occurrence key for x"
     },
-    "A@v1": {"answer": "contains"},
-    "B@v1": {"answer": "does not contain"},
-    "C@v1": {"answer": "does not contain"},
-    "Z@v1": {"answer": "does not contain"}
+    "A@v1": {
+      "answer": "contains"
+    },
+    "B@v1": {
+      "answer": "does not contain"
+    },
+    "C@v1": {
+      "answer": "does not contain"
+    },
+    "Z@v1": {
+      "answer": "does not contain"
+    }
   },
   "check7_off_state_requests": {
-    "ban X": {"outcome": "refused", "named_error": "extension_off", "extension": "content_ban"},
-    "start from flagged records": {"outcome": "refused", "named_error": "extension_off", "extension": "flagged_records"},
-    "query published model": {"answer": "not covered", "reason": "not registered"},
-    "exposure counts": {"outcome": "not reported", "note": "report gives each checkpoint's steps and first exposure and no count"},
-    "read baseline tool output as evidence": {"outcome": "not read", "note": "adapters extension off"}
+    "ban X": {
+      "outcome": "refused",
+      "named_error": "extension_off",
+      "extension": "content_ban"
+    },
+    "start from flagged records": {
+      "outcome": "refused",
+      "named_error": "extension_off",
+      "extension": "flagged_records"
+    },
+    "query published model": {
+      "answer": "not covered",
+      "reason": "not registered"
+    },
+    "exposure counts": {
+      "outcome": "not reported",
+      "note": "report gives each checkpoint's steps and first exposure and no count"
+    },
+    "read baseline tool output as evidence": {
+      "outcome": "not read",
+      "note": "adapters extension off"
+    }
   },
   "check5_fault_targets": {
     "note": "Targets for single faults on a copy of the store under 'withdraw A'; expected answers follow the rules of 5.5 Check 5 and the hand table. M2/M3 rows for shards/checkpoints are completed here before the tool answers them.",
@@ -170,5 +213,6 @@
   "check1_step8": {
     "step8": "reported untraced (uncovered range starting at fixture spec cut position)",
     "checkpoint 9": "keeps contains"
-  }
+  },
+  "check10_reading_rules_file": "fixture/check10_reading_rules.json"
 }

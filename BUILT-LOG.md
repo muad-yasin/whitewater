@@ -122,3 +122,12 @@ Per commit: milestone, plan sections served, proposal ids served, checks run.
   recovered 3 rows each, replay digests match all 38 roles; tools/check_run_e.py
   -> all_passed true (Check 1 source-partitioned 21 steps/114 rows equal
   oracle; Check 2 i/ii/iii; Check 8; Check 7 basic); own pytest 32 passed.
+
+- External Check 5 fix commit: checkpoints._history_answer now reports a
+  consumed-record failure (2.2(b)/(f)/(g)) before the fixture's untraced step
+  when no contains chain is recorded, so ck9/D name the faulted link as
+  hand_table requires. Plan sections 2.2, 2.4, 5.5 Check 5/8. Proposal ids
+  SONNET55-1 / SONNET55-2 (checkpoint proofs). Commands/results:
+  PYTHONPATH=src python3 tools/check_coverage_gate.py before fix failed
+  ck9 expected file-level got uncovered range step 8; after fix all Check 5
+  rows pass; own pytest 33 passed.

@@ -140,3 +140,32 @@
   sanitizer-skipped raw line (recorded as a drop) as an unresolved record.
   Fixed build_report to skip dropped occurrences, added regression test; own
   pytest 32 passed.
+
+### External testing results: round-robin Check 1, Check 4, Check 5
+- Round-robin Check 1 second part: `PYTHONPATH=src:tests:tools:tools/megatron_shim
+  CUDA_VISIBLE_DEVICES="" .venv/bin/python tools/check_run_e_round_robin.py`
+  -> all_passed true: 3 chunks dealt round-robin from the same 9 record
+  occurrences ([X,X,T], [U,U,U], [V,V,V]), same run E settings/seed 27; 12
+  steps / 65 rows equal Megatron core_v0.20.0 oracle log; all steps fully
+  traced (coverage_mark whole, no uncovered range).
+- Check 4: `PYTHONPATH=src python3 tools/check_store_integrity.py` ->
+  all_passed true: declaring 499 rows for a 500-row shard refused with named
+  map count mismatch, no map left, query not covered; child writer killed
+  (returncode 77) after 100 map rows, reopened DB map absent; complete 500-row
+  map copies with each injected fault (map count 499, map digest, artifact
+  digest, edge parent absent, trace consumed_samples 3 vs batch 4) all exit 3
+  with named loud error and empty stdout.
+- Check 5: `PYTHONPATH=src python3 tools/check_coverage_gate.py` ->
+  all_passed true: unmutated withdraw A/C answers and checkpoint answers match
+  hand table; all fault rows checked (delete trace step3, half coverage step4,
+  delete R2 edge, delete shard1 map + listing, downgrade gen:T file-level,
+  corrupt R2 digest loud stop, shard3 label-only observed condition f, mixed
+  A/B record file-level B, withdraw C unmutated/P bound/P log outside scope/P
+  missing log/S in scope only, unregistered checkpoint); extension row
+  withdraw_C_model_entry_row_extension_off not run (extension off per 5.5).
+- Check 5 found a tool defect: a checkpoint with both a fault affecting a
+  consumed record and the fixture's untraced step 8 returned the untraced
+  step's "uncovered range" link instead of naming the faulted consumed link
+  (hand table expects ck9/D may contain naming 2.2(b)/(g)/(f) fault). Fixed
+  checkpoints._history_answer to report consumed_failures before untraced when
+  no contains chain exists; added regression test; own pytest 33 passed.

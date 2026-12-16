@@ -75,6 +75,27 @@ def test_file_level_clean_of_other_source_answers_does_not_contain():
     assert ans_a.failing_link.get("scope_needing_review") == "fam-A"
 
 
+def test_checkpoint_names_consumed_failure_before_untraced_step():
+    """Check 5 hand table: under a fault on consumed T at step 7 (ck9 also has
+    the fixture's half-covered step 8), ck9/D name the faulted consumed link."""
+    from test_m2_checkpoints import build_synthetic_run
+    store, rep, reqA, ids = build_synthetic_run("m3_ck_failure_order")
+    gen_t = rep.ids["gen:T"]
+    occ = store.get_occurrences(gen_t)[0]
+    with store.conn:
+        store.conn.execute("UPDATE edges SET label='file-level' WHERE child_key=?",
+                           (occ["occurrence_key"],))
+    ext = ExtensionConfig()
+    ck9 = answer_checkpoint(store, "ck9", reqA, ext)
+    assert ck9.kind == AnswerKind.MAY_CONTAIN
+    assert ck9.failing_link.get("label") == "file-level", ck9.failing_link
+    d = answer_checkpoint(store, "D", reqA, ext)
+    assert d.kind == AnswerKind.MAY_CONTAIN
+    assert d.failing_link.get("label") == "file-level", d.failing_link
+    assert answer_checkpoint(store, "ck6", reqA, ext).kind == AnswerKind.DOES_NOT_CONTAIN
+    assert answer_checkpoint(store, "Y", reqA, ext).kind == AnswerKind.DOES_NOT_CONTAIN
+
+
 def test_check5_fault_delete_edge_and_unaffected_keep_answer():
     store, rep, ids, work = fixture_store("m3_delete_edge")
     req = make_withdraw_request(store, "A")

@@ -332,7 +332,18 @@ def _history_answer(store: Store, checkpoint_id: str, request: WithdrawRequest,
         ans._first_exposure = first_exposure
         return ans
 
-    # No recorded chain shows contains.
+    # No recorded chain shows contains.  A failure on a consumed record (the
+    # faulted link, e.g. 2.2(b)/(f)/(g)) is reported before an untraced step,
+    # so the answer names the fault that touched the consumed evidence.
+    if consumed_failures:
+        first = consumed_failures[0]
+        ans = Answer.may_contain(
+            checkpoint_id, failing_link=first,
+            reason=first.get("reason", "consumed record fails a proof condition"),
+            scope=scope,
+        )
+        ans._first_exposure = None
+        return ans
     if untraced:
         first = untraced[0]
         link = {"condition": "e", "step": first["step"], "run": first["run"],
@@ -342,15 +353,6 @@ def _history_answer(store: Store, checkpoint_id: str, request: WithdrawRequest,
         ans = Answer.may_contain(
             checkpoint_id, failing_link=link,
             reason=first["reason"], scope=scope,
-        )
-        ans._first_exposure = None
-        return ans
-    if consumed_failures:
-        first = consumed_failures[0]
-        ans = Answer.may_contain(
-            checkpoint_id, failing_link=first,
-            reason=first.get("reason", "consumed record fails a proof condition"),
-            scope=scope,
         )
         ans._first_exposure = None
         return ans

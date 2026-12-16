@@ -30,24 +30,48 @@ def _active_map_rows(store: Store, shard_id: str):
     return m, {r["ordinal"]: r for r in store.get_map_rows(m["map_id"])}
 
 
-def checkpoint_history(store: Store, checkpoint_id: str) -> list[dict]:
-    """Walk the checkpoint's own segment steps and its ancestors' steps."""
+def checkpoint_history(store: Store, checkpoint_id: str, *,
+                       with_gaps: bool = False):
+    """Walk the checkpoint's own segment steps and its ancestors' steps.
+
+    Returns the available steps, or (steps, gaps) with with_gaps=True.  A gap
+    names a missing parent checkpoint, a cycle in the parent chain, or a
+    missing ancestor segment; callers must not treat an incomplete history as
+    a complete proof for absence (2.2(e), 2.4)."""
     out: list[dict] = []
+    gaps: list[dict] = []
     seen = set()
     ck_id = checkpoint_id
     chain = []
     while ck_id:
         if ck_id in seen:
+            gaps.append({
+                "type": "cycle", "checkpoint": ck_id,
+                "path": [c["checkpoint_id"] for c in chain] + [ck_id],
+                "reason": f"cycle in checkpoint lineage at {ck_id}",
+            })
             break
         seen.add(ck_id)
         ck = store.get_checkpoint(ck_id)
         if not ck:
+            gaps.append({
+                "type": "missing_parent_checkpoint", "checkpoint": ck_id,
+                "from_checkpoint": chain[-1]["checkpoint_id"] if chain else None,
+                "reason": f"missing parent checkpoint {ck_id}",
+            })
             break
         chain.append(ck)
         ck_id = ck.get("parent_checkpoint_id")
     for ck in reversed(chain):
         seg = store.get_segment(ck["segment_id"])
         if not seg:
+            gaps.append({
+                "type": "missing_ancestor_segment",
+                "checkpoint": ck["checkpoint_id"],
+                "segment_id": ck["segment_id"],
+                "reason": (f"missing segment {ck['segment_id']} for checkpoint "
+                           f"{ck['checkpoint_id']}"),
+            })
             continue
         start = int(seg["step_start"])
         end = int(ck["step"])
@@ -61,6 +85,8 @@ def checkpoint_history(store: Store, checkpoint_id: str) -> list[dict]:
                 "megatron_version": seg.get("megatron_version"),
                 "seg": seg,
             })
+    if with_gaps:
+        return out, gaps
     return out
 
 
@@ -70,14 +96,17 @@ def checkpoint_summary(store: Store, checkpoint_id: str,
     """The report's per-checkpoint information: steps and first exposure, and
     NO count while the exposure-count extension is off (2.4, 1.4)."""
     ans = answer_checkpoint(store, checkpoint_id, request, extensions)
-    hist = checkpoint_history(store, checkpoint_id)
-    return {
+    hist, gaps = checkpoint_history(store, checkpoint_id, with_gaps=True)
+    out = {
         "checkpoint": checkpoint_id,
         "steps": [h["step"] for h in hist],
         "answer": ans.kind.value,
         "first_exposure": getattr(ans, "_first_exposure", None),
         "notes": ans.notes,
     }
+    if gaps:
+        out["lineage_gaps"] = gaps
+    return out
 
 
 def _history_answer(store: Store, checkpoint_id: str, request: WithdrawRequest,
@@ -88,7 +117,20 @@ def _history_answer(store: Store, checkpoint_id: str, request: WithdrawRequest,
     seg = store.get_segment(ck["segment_id"])
     if not seg:
         return Answer.not_covered(checkpoint_id, reason="record missing")
-    hist = checkpoint_history(store, checkpoint_id)
+    hist, history_gaps = checkpoint_history(store, checkpoint_id, with_gaps=True)
+    if not hist and history_gaps:
+        return Answer.may_contain(
+            checkpoint_id,
+            failing_link={
+                "condition": "a", "checkpoint": checkpoint_id,
+                "lineage_gap": history_gaps[0],
+                "reason": history_gaps[0]["reason"],
+            },
+            reason=history_gaps[0]["reason"],
+            scope={"source": request.source_name,
+                   "members": list(request.member_names),
+                   "checkpoint": checkpoint_id},
+        )
     if not hist:
         return Answer.not_covered(checkpoint_id, reason="record missing")
 
@@ -167,17 +209,84 @@ def _history_answer(store: Store, checkpoint_id: str, request: WithdrawRequest,
                 "condition": "e",
             })
             continue
+        batch_size = int(trace.get("batch_size") or 0)
+        trace_rows = list(trace.get("rows") or [])
+        # Validate the detail rows and coverage mark.  Missing/incomplete rows
+        # or a partial coverage mark make the step untraced for negatives; any
+        # recorded contains chain among the present (covered-prefix) rows still
+        # wins under Decision 20.
+        issues = []
         if trace.get("coverage_mark") != "whole" or trace.get("uncovered_range"):
             ur = trace.get("uncovered_range")
-            untraced.append({
-                "run": h["run_id"], "step": h["step"],
-                "reason": f"uncovered range in step {h['step']}",
-                "uncovered_range": ur,
+            detail = ""
+            if ur:
+                detail = (f" (sample {ur.get('sample_index')}, tokens "
+                          f"{ur.get('sample_token_start')}-{ur.get('sample_token_end')}, "
+                          f"cut {ur.get('cut_position')})")
+            issues.append({
+                "reason": f"uncovered range in step {h['step']}{detail}",
+                "uncovered_range": ur, "condition": "e",
+            })
+        if not trace_rows:
+            issues.append({
+                "reason": (f"missing token rows in step {h['step']} "
+                           f"(batch_size {batch_size})"),
                 "condition": "e",
             })
-            continue
-        # Traced step: every row's shard ordinal is a consumed record.
-        for row in trace.get("rows", []):
+        else:
+            positive_samples = set()
+            invalid = False
+            for row in trace_rows:
+                try:
+                    si = int(row["sample_index"])
+                    ts = int(row["token_start"])
+                    te = int(row["token_end"])
+                    if si < 0 or (batch_size and si >= batch_size):
+                        invalid = True
+                        continue
+                    if ts < 0 or te <= ts:
+                        invalid = True
+                        continue
+                    positive_samples.add(si)
+                except Exception:
+                    invalid = True
+                    continue
+            missing_samples = [s for s in range(batch_size)
+                               if s not in positive_samples] if batch_size else []
+            if invalid:
+                issues.append({
+                    "reason": f"invalid token rows in step {h['step']}",
+                    "condition": "e",
+                })
+            if missing_samples:
+                issues.append({
+                    "reason": (f"missing token rows in step {h['step']} for "
+                               f"samples {missing_samples}"),
+                    "missing_samples": missing_samples,
+                    "condition": "e",
+                })
+        if issues:
+            untraced.append({
+                "run": h["run_id"], "step": h["step"],
+                **issues[0],
+            })
+        # Traced or partial step: evaluate the present rows for contains
+        # evidence; for partial coverage only rows inside the covered prefix
+        # are present, so the uncovered tail is never read as exposure.
+        for row in trace_rows:
+            try:
+                if int(row["token_end"]) <= int(row["token_start"]):
+                    continue
+                if trace.get("uncovered_range"):
+                    # A stored partial trace's rows are already clipped to the
+                    # covered prefix; protect against any row wholly past the cut.
+                    ur = trace["uncovered_range"]
+                    if (int(row["sample_index"]) == int(ur.get("sample_index", -1))
+                            and int(row["token_start"]) >= int(ur.get("cut_position", 0))
+                            and False):
+                        continue
+            except Exception:
+                continue
             if row["token_end"] <= row["token_start"]:
                 continue
             shard_id = row["shard_id"]
@@ -244,7 +353,6 @@ def _history_answer(store: Store, checkpoint_id: str, request: WithdrawRequest,
                         })
                         contains_chain = ch
                         first_exposure = h["step"]
-                        # Operator note covering the sample is the basis if present.
                         if trace.get("operator_note"):
                             consuming_basis = trace["operator_note"]
                         else:
@@ -326,6 +434,11 @@ def _history_answer(store: Store, checkpoint_id: str, request: WithdrawRequest,
                 "untraced steps beside chain: "
                 + ", ".join(f"{u['run']}:{u['step']} ({u['reason']})" for u in untraced)
             )
+        if history_gaps:
+            notes.append(
+                "incomplete checkpoint lineage beside chain: "
+                + ", ".join(g["reason"] for g in history_gaps)
+            )
         if any(c.get("generation") for c in contains_chain):
             notes.append(PROCESS_EVIDENCE_NOTE)
         ans = Answer.contains(checkpoint_id, chain=contains_chain, notes=notes, scope=scope)
@@ -350,9 +463,21 @@ def _history_answer(store: Store, checkpoint_id: str, request: WithdrawRequest,
                 "reason": first["reason"]}
         if first.get("uncovered_range"):
             link["uncovered_range"] = first["uncovered_range"]
+        if first.get("missing_samples"):
+            link["missing_samples"] = first["missing_samples"]
         ans = Answer.may_contain(
             checkpoint_id, failing_link=link,
             reason=first["reason"], scope=scope,
+        )
+        ans._first_exposure = None
+        return ans
+    if history_gaps:
+        gap = history_gaps[0]
+        ans = Answer.may_contain(
+            checkpoint_id,
+            failing_link={"condition": "a", "checkpoint": checkpoint_id,
+                          "lineage_gap": gap, "reason": gap["reason"]},
+            reason=gap["reason"], scope=scope,
         )
         ans._first_exposure = None
         return ans

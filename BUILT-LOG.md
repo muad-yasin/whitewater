@@ -295,3 +295,13 @@ Per commit: milestone, plan sections served, proposal ids served, checks run.
   sections 1.4, 2.2(h), 5.5, OWNER-002. Proposal ids SONNET55-1/3,
   DEEPSEEKV41FLASH-3. Commands/results: 43 pytest passed (last code state);
   no code changes.
+
+- Astra audit Commit A: checkpoints checkpoint_history gaps (missing parent/
+  cycle/missing ancestor segment), contains-wins-with-gap vs may-contain gap,
+  restart_points incomplete-history guard, trace detail row validation and
+  partial covered-prefix contains evidence; added
+  tests/test_lineage_trace_regressions.py. Plan sections 2.2(e), 2.4, 3.4,
+  3.5, 4.3, 5.5 Checks 1/4/5/8, Decision 20, F9/L9. Proposal ids SONNET55-1/2/3,
+  DEEPSEEKV41FLASH-3. Commands/results: audit test_flash_regressions.py 4
+  passed; own pytest 50 passed; check_run_e/check_coverage_gate/
+  check_requests all_passed true. core-only-snapshot-1 untouched.

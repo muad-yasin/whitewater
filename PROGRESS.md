@@ -455,3 +455,29 @@ acceptance-verified while any exit check is unrun/unverified.
   default; other five extensions out/off; core-only snapshot tag
   `core-only-snapshot-1` remains on f00b9a8). CLI flag for generating_model_rule
   remains a documented future option only if the owner requests it.
+
+### Astra audit fixes — Commit A (checkpoint lineage, trace detail, partial coverage)
+- checkpoint_history now returns (hist, gaps) with with_gaps=True and names
+  gaps explicitly: missing parent checkpoint, cycle in lineage, missing
+  ancestor segment. _history_answer evaluates available history for a recorded
+  contains chain: contains wins with the gap noted beside the chain (Decision
+  20); without a contains chain, gaps yield may contain naming the gap (never
+  does-not-contain/proof). checkpoint_summary includes lineage_gaps when
+  present.
+- restart_points exposure-free selection uses complete history (gaps skip
+  candidates) and returns from_scratch proven false when no complete clean
+  checkpoint remains (e.g. D after ck9 removed).
+- Step trace validation in checkpoints: present trace detail rows checked
+  against batch/sample positions and positive valid token spans; missing
+  token rows, invalid rows/spans, or partial coverage mark make the step
+  untraced for negatives; consumed_samples mismatch loud stop preserved.
+- Partial-step branch evaluates present covered-prefix rows for positive
+  contains evidence (affected tokens in covered prefix -> contains with the
+  untraced/uncovered range in notes); clean covered prefix stays may contain
+  with uncovered range; uncovered tail is never read as exposure.
+- Regressions added in tests/test_lineage_trace_regressions.py (longer chain,
+  cycle clean/contains, missing ancestor segment, missing rows, invalid rows,
+  partial affected/clean prefix, loud trace count). Audit
+  .work/astra_audit/audit/test_flash_regressions.py now 4 passed; own pytest
+  50 passed; external check_run_e/check_coverage_gate/check_requests still
+  all_passed true (core off fixture unaffected).

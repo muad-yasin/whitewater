@@ -611,11 +611,11 @@ def restart_points(store: Store, request: WithdrawRequest,
     clean_candidates = []
     lineage_steps = []
     for cid in checkpoint_ids:
-        hist = checkpoint_history(store, cid)
+        hist, gaps = checkpoint_history(store, cid, with_gaps=True)
         if hist:
             lineage_steps.append((min(h["step"] for h in hist), cid))
         ans = answer_checkpoint(store, cid, request, ext)
-        if ans.kind == AnswerKind.DOES_NOT_CONTAIN:
+        if ans.kind == AnswerKind.DOES_NOT_CONTAIN and not gaps:
             clean_candidates.append((len(hist), hist[-1]["step"] if hist else 0, cid))
     if clean_candidates:
         clean_candidates.sort()

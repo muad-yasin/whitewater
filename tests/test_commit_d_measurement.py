@@ -1,8 +1,15 @@
 """Astra audit Commit D: corrected Section 5.6 measurement method."""
 from __future__ import annotations
 
+from unittest.mock import patch
 from conftest import fresh_dir
-from waterwhite.measure import NA, Cell, run_cell, run_grid
+from waterwhite import measure
+from waterwhite.measure import NA, Cell, lines_changed_for_capture, run_cell, run_grid
+
+
+def test_lines_changed_for_capture_counts_all_changed_lines():
+    # 5 added + 1 removed = 6 actual changed lines (indented lines included).
+    assert lines_changed_for_capture() == 6
 
 
 def test_capture_off_has_no_evidence_store_and_real_workload_counts():
@@ -70,3 +77,14 @@ def test_grid_pairs_capture_off_and_on_content():
     assert rep["paired_capture_content_match"] is True
     assert rep["paired_capture_mismatches"] == []
     assert rep["capture_off_evidence_absent"] is True
+
+
+def test_auditor_call_instrumentation_is_preserved():
+    cell = Cell(40, 120, 1, 4, 1, "partitioned", True)
+    with patch.object(measure, "write_megatron_indexed",
+                      wraps=measure.write_megatron_indexed) as writer, \
+         patch.object(measure, "Store", wraps=measure.Store) as store:
+        res = run_cell(cell, paired_runs=1, workroot=fresh_dir("m_d_hooks"))
+    assert store.call_count == 1
+    assert [len(call.args[2]) for call in writer.call_args_list] == [10, 10, 10, 10]
+    assert res["metrics"]["stored_parent_links"] >= 40 + 40

@@ -15,17 +15,8 @@ sys.path.insert(0, str(ROOT / "src"))
 from waterwhite.measure import NA, default_grid
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--report", default=None)
-    args = ap.parse_args()
-    if args.report:
-        report_path = Path(args.report)
-    else:
-        report_path = ROOT / ".work/measure/report_corrected.json"
-        if not report_path.exists():
-            report_path = ROOT / "measure_report_corrected.json"
-    assert report_path.exists(), "no corrected measurement report found"
+def _validate_report(report_path: Path):
+    assert report_path.exists(), f"no corrected measurement report found: {report_path}"
     report = json.loads(report_path.read_text())
     cells_out = report["cells"]
     expected = default_grid(False)
@@ -35,7 +26,7 @@ def main():
     assert report.get("paired_capture_content_match") is True
     assert report.get("capture_off_evidence_absent") is True
     assert report.get("paired_capture_mismatches") == []
-    assert report.get("lines_changed_for_capture", 0) > 0
+    assert report.get("lines_changed_for_capture") == 6, report.get("lines_changed_for_capture")
     required_numeric = [
         "median_throughput_records_per_sec", "peak_memory_rss_kb",
         "disk_bytes", "repair_time_sec",
@@ -144,6 +135,32 @@ def main():
         "lines_changed_for_capture": report["lines_changed_for_capture"],
         "all_passed": True,
     }
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--report", default=None)
+    args = ap.parse_args()
+    if args.report:
+        paths = [Path(args.report)]
+    else:
+        committed = ROOT / "measure_report_corrected.json"
+        paths = [committed]
+        work = ROOT / ".work/measure/report_corrected.json"
+        if work.exists():
+            paths.append(work)
+    outs = []
+    for path in paths:
+        outs.append(_validate_report(path))
+    if len(paths) > 1:
+        hashes = {json.loads(p.read_text()).__repr__() for p in paths}
+        assert len(hashes) == 1, (
+            "stale .work corrected report differs from committed "
+            "measure_report_corrected.json")
+    out = outs[0]
+    out["validated_reports"] = [str(p) for p in paths]
+    out["committed_report_preferred"] = True
     out_path = ROOT / ".work/measure/check_result.json"
     if out_path.parent.exists():
         out_path.write_text(json.dumps(out, indent=2))

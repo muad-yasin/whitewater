@@ -266,3 +266,12 @@ the owner's scope switches and review notes carried by HANDOFF.md.
   separate actual file I/O byte counts. Paired capture-off/on cells must match
   source/derived/shard hashes, counts and repair bytes. Supporting normalise/
   store performance changes preserve semantics and all tests.
+
+- **Audit D fix (peak RSS and changed-line count)**: per-cell peak memory is
+  measured in a fresh child process per run using VmHWM, with per-cell median
+  of the three isolated runs; cached parent-process maxima are not per-cell
+  figures. lines_changed_for_capture counts all added/removed diff lines,
+  including indented lines (=6). Auditor wrappers on measurement hooks run
+  in-process so their call instrumentation remains observable; normal report
+  runs remain child-isolated. Corrected report regenerated and checked against
+  both committed and .work copies.

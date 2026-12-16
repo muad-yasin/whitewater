@@ -353,3 +353,15 @@ Per commit: milestone, plan sections served, proposal ids served, checks run.
   passed; check_run_e/check_missing_evidence/check_store_integrity/
   check_coverage_gate/check_requests all_passed true; core-only-snapshot-1
   untouched.
+
+- Astra audit Commit D fix (CandC review of 71910cb): lines_changed_for_capture
+  now counts all diff +/- lines = 6 (test+validator asserted); per-run peak
+  RSS isolated in fresh child process using VmHWM, regenerated full 80-cell x3
+  report with 80 distinct genuine peak values (no cumulative plateaus);
+  auditor hooks preserved in-process when wrapped; check_measure_report
+  validates committed and .work reports and requires match. Commands/results:
+  measure grid -> paired match true/off evidence absent true/lines 6;
+  check_measure_report.py all_passed true (both reports); pytest 70 passed;
+  audit test_flash_regressions 4 passed; audit check_grid capture False
+  stores0 [2500x4] links0 traces0, True stores1 [2500x4] links20040 traces16.
+  Original measure_report.json unchanged; core-only-snapshot-1 untouched.

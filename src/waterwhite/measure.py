@@ -24,6 +24,8 @@ import os
 import resource
 import shutil
 import statistics
+import subprocess
+import sys
 import time
 import zlib
 from concurrent.futures import ThreadPoolExecutor
@@ -118,6 +120,20 @@ def _tokenize_text(text: str) -> list[int]:
 
 def _dir_bytes(path: Path) -> int:
     return sum(p.stat().st_size for p in path.rglob("*") if p.is_file())
+
+
+def _peak_rss_kb() -> int:
+    """True per-process peak RSS.  In a fresh child after exec, Linux resets
+    /proc/self/status VmHWM, whereas getrusage ru_maxrss can inherit the
+    parent's high-water mark across fork/exec."""
+    try:
+        with open("/proc/self/status", encoding="ascii") as f:
+            for line in f:
+                if line.startswith("VmHWM:"):
+                    return int(line.split()[1])
+    except Exception:
+        pass
+    return int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
 
 
 def _write_jsonl_hashed(path: Path, rows: list[dict]) -> tuple[str, int]:
@@ -518,7 +534,7 @@ def _run_cell_once(cell: Cell, workroot: Path, run_tag: str) -> dict:
 
     elapsed_build = time.perf_counter() - t_start
     disk = _dir_bytes(work)
-    rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    rss = _peak_rss_kb()
     total_records = len(all_source_records) + len(derived_rows)
     metrics = {
         "source_record_count": len(all_source_records),
@@ -581,17 +597,66 @@ def lines_changed_for_capture() -> int:
         "    write_jsonl(out_path, results)\n"
     )
     diff = list(difflib.ndiff(before.splitlines(), after.splitlines()))
-    return sum(1 for line in diff if line.startswith(("+ ", "- ")) and not line.startswith(("+  ", "-  ")))
+    # Count every added or removed line, including indented code lines.
+    return sum(1 for line in diff if line.startswith(("+ ", "- ")))
+
+
+def _child_run(payload_path: str, out_path: str) -> None:
+    """Entry point in a fresh child process: run one cell run and write its
+    true per-run metrics (including this process's peak RSS) to out_path."""
+    payload = json.loads(Path(payload_path).read_text(encoding="utf-8"))
+    res = _run_cell_once(Cell(**payload["cell"]), Path(payload["workroot"]),
+                         payload["run_tag"])
+    Path(out_path).write_text(json.dumps(res), encoding="utf-8")
+
+
+def _audit_hooks_active() -> bool:
+    """True when an auditor wraps measure.Store / write_megatron_indexed in
+    this process (e.g. unittest.mock.patch(wraps=...)).  In that diagnostic
+    case run in-process so the wrapper observes the real calls; the measured
+    report always uses fresh children for per-run peak RSS isolation."""
+    for name in ("Store", "write_megatron_indexed"):
+        obj = globals().get(name)
+        if hasattr(obj, "call_args_list") or hasattr(obj, "mock_calls"):
+            return True
+    return False
 
 
 def run_cell(cell: Cell, paired_runs: int = 3, workroot: Path | None = None) -> dict:
     wr = Path(workroot or WORK_ROOT_DEFAULT)
     wr.mkdir(parents=True, exist_ok=True)
     runs = []
+    isolate = not _audit_hooks_active()
+    src_dir = str(Path(__file__).resolve().parents[1])
+    child_code = (
+        "import sys; "
+        f"sys.path.insert(0, {src_dir!r}); "
+        "from waterwhite.measure import _child_run; "
+        "_child_run(sys.argv[1], sys.argv[2])"
+    )
     for i in range(paired_runs):
         tag = (f"cell_n{cell.n}_L{cell.record_length_chars}_d{cell.derivations_per_source_record}"
                f"_s{cell.sources}_w{cell.workers}_{cell.layout}_{'on' if cell.capture else 'off'}_r{i}")
-        runs.append(_run_cell_once(cell, wr, tag))
+        if not isolate:
+            runs.append(_run_cell_once(cell, wr, tag))
+            continue
+        payload_path = wr / f".payload_{os.getpid()}_{i}.json"
+        out_path = wr / f".result_{os.getpid()}_{i}.json"
+        payload_path.write_text(json.dumps({
+            "cell": asdict(cell), "workroot": str(wr), "run_tag": tag,
+        }), encoding="utf-8")
+        try:
+            proc = subprocess.run(
+                [sys.executable, "-c", child_code, str(payload_path), str(out_path)],
+                capture_output=True, text=True,
+            )
+            if proc.returncode != 0:
+                raise RuntimeError(
+                    f"measurement child run failed for {tag}: {proc.stderr[-2000:]}")
+            runs.append(json.loads(out_path.read_text(encoding="utf-8")))
+        finally:
+            payload_path.unlink(missing_ok=True)
+            out_path.unlink(missing_ok=True)
     metrics = {}
     for k in runs[0]["metrics"].keys():
         vals = [r["metrics"][k] for r in runs

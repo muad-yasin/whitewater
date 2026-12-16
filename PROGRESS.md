@@ -600,3 +600,30 @@ acceptance-verified while any exit check is unrun/unverified.
   `check_coverage_gate.py`, `check_requests.py` all_passed true; check_wheel -> all_passed true. README updated to label original report
   experimental evidence and corrected report/method. `core-only-snapshot-1`
   untouched.
+
+### Astra audit Commit D — FIX after CandC review of 71910cb
+- Fixed `lines_changed_for_capture`: counts every ndiff added/removed line
+  including indented code lines -> **6** (5 added + 1 removed). Added test
+  asserting 6 and validator assertion; regenerated corrected report carries 6.
+- Fixed per-cell peak memory: `run_cell` now executes every measurement run in
+  a fresh child process (subprocess exec) and records that run's own peak from
+  `/proc/self/status VmHWM` (fresh after exec; getrusage can inherit parent
+  high-water). Per-cell report figure is median of the three isolated run
+  peaks. Regenerated full corrected report: 80 cells x3 paired runs, all 80
+  peak values distinct (min 53028 KB, max 1361516 KB; e.g. 10k L2000 d0 s4
+  74172 vs s10 74020; 10k L8000 d0 s4 150668 vs s10 150576; 100k capture on
+  1361424; 10k round-robin capture on 180824), no cumulative plateaus.
+  Auditor call instrumentation (unittest.mock wrappers on measure.Store /
+  write_megatron_indexed) is preserved via in-process execution when hooks are
+  wrapped; report runs use fresh children. Added test for hook preservation.
+- Non-blocking validator note fixed: `tools/check_measure_report.py` now
+  validates committed `measure_report_corrected.json` first and also validates
+  `.work/measure/report_corrected.json` when present, requiring matching
+  content. Updated report copied to committed file; original
+  `measure_report.json` unchanged.
+- Commands/results: full corrected grid -> paired_capture_content_match true,
+  capture_off_evidence_absent true, lines_changed_for_capture 6;
+  check_measure_report.py -> all_passed true validating both reports; pytest
+  70 passed; audit test_flash_regressions.py 4 passed; audit check_grid.py ->
+  capture False stores0/docs [2500x4]/links0/traces0; capture True stores1/
+  docs [2500x4]/links20040/traces16. `core-only-snapshot-1` untouched.

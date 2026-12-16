@@ -221,14 +221,27 @@ def _shard_action(store: Store, planner: Planner, shard_id: str) -> dict:
     (record missing)."""
     maps = store.get_maps(shard_id)
     if not maps:
-        return {"action": "unresolved", "reason": "record missing (map missing)"}
+        return {
+            "action": "unresolved", "reason": "record missing (map missing)",
+            "failing_link": {"condition": "record_missing", "artifact": shard_id,
+                             "reason": "shard occurrence map missing"},
+        }
     m = ([x for x in maps if x["map_namespace"] == "wrapper"] or maps)[0]
     rows = store.get_map_rows(m["map_id"])
     affected = False
     unresolved = False
+    unresolved_reason = None
+    unresolved_link = None
     for r in rows:
         if m["verification"] != "passed" or r["label"] == "unknown":
             unresolved = True
+            if unresolved_link is None:
+                unresolved_reason = "unresolved record in shard"
+                unresolved_link = {
+                    "condition": "b", "artifact": shard_id,
+                    "map_id": m["map_id"], "ordinal": r["ordinal"],
+                    "reason": "tokenization link is unknown/not verified (3.3, 3.2)",
+                }
             continue
         if r["label"] == "recovered" and r["occurrence_key"]:
             if r["occurrence_key"] in planner.promotions:
@@ -238,20 +251,61 @@ def _shard_action(store: Store, planner: Planner, shard_id: str) -> dict:
                 affected = True
             elif act["action"] == "unresolved":
                 unresolved = True
+                if unresolved_link is None:
+                    unresolved_reason = act.get("reason") or "unresolved record in shard"
+                    unresolved_link = act.get("failing_link")
         elif r["label"] == "candidates":
             cands = json.loads(r["candidate_keys"]) if r.get("candidate_keys") else []
+            if not cands:
+                unresolved = True
+                if unresolved_link is None:
+                    unresolved_reason = "candidate row has no candidate set"
+                    unresolved_link = {
+                        "condition": "b", "artifact": shard_id,
+                        "map_id": m["map_id"], "ordinal": r["ordinal"],
+                        "reason": "candidates map row has no candidate set",
+                    }
+                continue
+            cand_affected = False
+            cand_keep = False
+            cand_unresolved = False
             for c in cands:
                 if c in planner.promotions:
-                    affected = True
+                    cand_affected = True
                 act = planner.action(c)
                 if act["action"] in ("retire", "re-source"):
-                    affected = True
+                    cand_affected = True
                 elif act["action"] == "unresolved":
-                    unresolved = True
+                    cand_unresolved = True
+                else:
+                    cand_keep = True
+            # A candidate row is one record's evidence with several possible
+            # parents.  Only when every candidate is affected (or clean) does
+            # the row have a single action; a mixed set answers "may contain"
+            # and has no action (4.1): list it unresolved with the missing link.
+            if cand_unresolved or (cand_affected and cand_keep):
+                unresolved = True
+                if unresolved_link is None:
+                    unresolved_reason = (
+                        "candidate parents include another source: may contain "
+                        "for the requested source"
+                    )
+                    unresolved_link = {
+                        "condition": "b", "artifact": shard_id,
+                        "map_id": m["map_id"], "ordinal": r["ordinal"],
+                        "label": "candidates",
+                        "reason": unresolved_reason,
+                    }
+            elif cand_affected:
+                affected = True
     if affected:
         return {"action": "rewrite", "reason": "affected or promoted record in shard"}
     if unresolved:
-        return {"action": "unresolved", "reason": "unresolved record in shard"}
+        return {"action": "unresolved",
+                "reason": unresolved_reason or "unresolved record in shard",
+                "failing_link": unresolved_link,
+                "map_id": m["map_id"],
+                "ordinal": (unresolved_link or {}).get("ordinal")}
     return {"action": "keep", "reason": "no affected record in shard"}
 
 
@@ -307,6 +361,15 @@ def build_report(store: Store, request: WithdrawRequest,
                 "action": sa["action"], "reason": sa.get("reason"),
                 "layout": json.loads(art.get("metadata") or "{}").get("layout"),
             })
+            if sa["action"] == "unresolved":
+                unresolved.append({
+                    "artifact": aid, "alias": aliases.get(aid), "kind": kind,
+                    "locator": (f"ordinal:{sa['ordinal']}"
+                                if sa.get("ordinal") is not None else None),
+                    "occurrence": None, "action": "unresolved",
+                    "reason": sa.get("reason"),
+                    "failing_link": sa.get("failing_link"),
+                })
             continue
         if not occs:
             continue

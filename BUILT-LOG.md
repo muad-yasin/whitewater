@@ -75,3 +75,13 @@ Per commit: milestone, plan sections served, proposal ids served, checks run.
   doc per line in order, EOD token 2 inside span; dataset/sampler import/run
   with helpers shim CPU-only; replay arrays byte-identical to Megatron cache on
   two-shard fixture; oracle vs join spans equal after fix; pytest 28 passed.
+
+- Review-fix commit (C&C blocking defects on 38cdcd2): fixed store.write_map
+  artifact-count/ordinal completeness and loud check (Check 4; Decision 2/3.4),
+  rebuild mixed candidate shard -> unresolved with failing_link (4.1),
+  Answer proof gate and private proof sealing (2.2/B-004), coverage proof
+  metadata merge across clean generation edges (L8/2.2/Check5 withdraw C).
+  Plan sections: 2.2, 3.4, 4.1, 5.5 Checks 4/5/8, B-004. Proposal ids:
+  DEEPSEEKV41FLASH-1 (map count), SONNET55-3 / DEEPSEEKV41FLASH-3
+  (rebuild actions), SONNET55-1 (proof type/metadata). Commands/results:
+  PYTHONPATH=src:tests python3 -m pytest tests -q -> 31 passed.

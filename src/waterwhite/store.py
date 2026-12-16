@@ -708,6 +708,31 @@ class Store:
             raise StoreWriteError(
                 f"map count mismatch: declared {declared_count}, got {len(rows)} rows"
             )
+        # A shard map must cover every record of the shard artifact (3.4,
+        # Check 4): its declared count and ordinal set must equal the
+        # artifact's own record count/occurrence ordinals.  Refuse before the
+        # write transaction so a refused map leaves no map row behind.
+        art_count = art.get("declared_count")
+        if art_count is None:
+            art_count = len(self.get_occurrences(artifact_id))
+        if int(declared_count) != int(art_count):
+            raise StoreWriteError(
+                f"map count mismatch: declared {declared_count}, artifact has "
+                f"{art_count} records for {artifact_id}"
+            )
+        art_occ_ordinals = {
+            int(o["ordinal"]) for o in self.get_occurrences(artifact_id)
+            if o.get("ordinal") is not None
+        }
+        if not art_occ_ordinals:
+            art_occ_ordinals = set(range(int(art_count)))
+        row_ordinals = [int(r["ordinal"]) for r in rows]
+        if len(set(row_ordinals)) != len(row_ordinals) or set(row_ordinals) != art_occ_ordinals:
+            raise StoreWriteError(
+                f"map count/ordinal mismatch: rows for {artifact_id} must cover "
+                f"each shard occurrence ordinal exactly once (expected "
+                f"{sorted(art_occ_ordinals)}, got {sorted(row_ordinals)})"
+            )
         # Check artifact on disk and stored artifact digest.
         p = art.get("path")
         if not p or not os.path.exists(p):
@@ -841,6 +866,14 @@ class Store:
                 raise LoudCheckError(
                     f"map count mismatch for {artifact_id}: declared {m['declared_count']}, "
                     f"stored {nrows}",
+                    code="loud_map_count",
+                    details={"artifact": artifact_id, "map_id": m["map_id"]},
+                )
+            if (art.get("declared_count") is not None
+                    and int(m["declared_count"]) != int(art["declared_count"])):
+                raise LoudCheckError(
+                    f"map count mismatch for {artifact_id}: map declares "
+                    f"{m['declared_count']}, artifact has {art['declared_count']}",
                     code="loud_map_count",
                     details={"artifact": artifact_id, "map_id": m["map_id"]},
                 )

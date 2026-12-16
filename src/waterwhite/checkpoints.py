@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import json
 
-from .answers import Answer, AnswerKind, CoverageProof
+from .answers import Answer, AnswerKind, _seal_proof
 from .coverage import Analyzer, GEN_NOT_ASSESSED_NOTE, PROCESS_EVIDENCE_NOTE
 from .requests import ExtensionConfig, WithdrawRequest
 from .store import Store
@@ -359,7 +359,7 @@ def _history_answer(store: Store, checkpoint_id: str, request: WithdrawRequest,
     notes = []
     if gen_edges:
         notes.append(GEN_NOT_ASSESSED_NOTE)
-    proof = CoverageProof._make(
+    proof = _seal_proof(
         artifact_id=checkpoint_id,
         request=request.to_dict(),
         scope=scope,

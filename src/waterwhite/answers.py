@@ -16,41 +16,68 @@ class AnswerKind(str, Enum):
     NOT_COVERED = "not covered"
 
 
-@dataclass
+_PROOF_SEAL = object()
+
+
+def _seal_proof(*, artifact_id: str, request: dict, scope: dict,
+               conditions_checked: list[str],
+               harness_log_entries: list[dict] | None = None,
+               generation_edges: list[str] | None = None,
+               notes: list[str] | None = None) -> "CoverageProof":
+    """Internal constructor used only by coverage.prove() and checkpoints.
+
+    Kept module-private (leading underscore in the module, not a public class
+    method) so callers cannot mint a CoverageProof through the class API.
+    """
+    obj = object.__new__(CoverageProof)
+    obj.artifact_id = artifact_id
+    obj.request = request
+    obj.scope = scope
+    obj.conditions_checked = conditions_checked
+    obj.harness_log_entries = harness_log_entries or []
+    obj.generation_edges = generation_edges or []
+    obj.notes = notes or []
+    obj._token = _PROOF_SEAL
+    obj._sealed = True
+    return obj
+
+
 class CoverageProof:
     """A successful coverage proof returned only by coverage.prove()."""
     artifact_id: str
     request: dict
     scope: dict
     conditions_checked: list[str]
-    harness_log_entries: list[dict] = field(default_factory=list)
-    generation_edges: list[str] = field(default_factory=list)
-    notes: list[str] = field(default_factory=list)
-    _sealed: bool = True
+    harness_log_entries: list[dict]
+    generation_edges: list[str]
+    notes: list[str]
+    _sealed: bool
+    _token: object
 
-    def __post_init__(self):
+    def __init__(self, *, artifact_id: str, request: dict, scope: dict,
+                 conditions_checked: list[str],
+                 harness_log_entries: list[dict] | None = None,
+                 generation_edges: list[str] | None = None,
+                 notes: list[str] | None = None,
+                 _token: object = None):
         if type(self) is not CoverageProof:
             raise TypeError("CoverageProof cannot be subclassed")
-        # _make below is the only intended constructor path; a direct
-        # constructor is prevented by requiring the private token.
-        if not getattr(self, "_token", None):
+        if _token is not _PROOF_SEAL:
             raise TypeError("CoverageProof must be built by coverage.prove()")
+        self.artifact_id = artifact_id
+        self.request = request
+        self.scope = scope
+        self.conditions_checked = conditions_checked
+        self.harness_log_entries = harness_log_entries or []
+        self.generation_edges = generation_edges or []
+        self.notes = notes or []
+        self._token = _token
+        self._sealed = True
 
-    @classmethod
-    def _make(cls, *, artifact_id: str, request: dict, scope: dict,
-              conditions_checked: list[str], harness_log_entries: list[dict] | None = None,
-              generation_edges: list[str] | None = None, notes: list[str] | None = None) -> "CoverageProof":
-        obj = object.__new__(cls)
-        obj.artifact_id = artifact_id
-        obj.request = request
-        obj.scope = scope
-        obj.conditions_checked = conditions_checked
-        obj.harness_log_entries = harness_log_entries or []
-        obj.generation_edges = generation_edges or []
-        obj.notes = notes or []
-        obj._token = object()
-        obj._sealed = True
-        return obj
+
+def _is_sealed_proof(proof: object) -> bool:
+    return (isinstance(proof, CoverageProof)
+            and getattr(proof, "_token", None) is _PROOF_SEAL)
 
 
 @dataclass
@@ -65,6 +92,17 @@ class Answer:
     proof: CoverageProof | None = None
     message: str | None = None
     rows: list[dict] | None = None
+
+    def __post_init__(self):
+        if self.kind == AnswerKind.DOES_NOT_CONTAIN:
+            if not _is_sealed_proof(self.proof):
+                raise TypeError(
+                    "does not contain can be built only from a coverage proof (2.2)"
+                )
+        elif self.proof is not None:
+            raise TypeError(
+                "only a does-not-contain answer carries a coverage proof"
+            )
 
     @classmethod
     def contains(cls, artifact_id: str, chain: list[dict] | None = None,
@@ -87,7 +125,7 @@ class Answer:
     @classmethod
     def does_not_contain(cls, proof: CoverageProof,
                          notes: list[str] | None = None) -> "Answer":
-        if not isinstance(proof, CoverageProof) or not getattr(proof, "_token", None):
+        if not _is_sealed_proof(proof):
             raise TypeError(
                 "does not contain can be built only from a coverage proof (2.2)"
             )

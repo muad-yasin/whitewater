@@ -38,6 +38,12 @@ def test_does_not_contain_only_from_proof():
         Answer.does_not_contain(None)
     with pytest.raises(TypeError):
         CoverageProof(artifact_id="x", request={}, scope={}, conditions_checked=[])
+    # Direct Answer construction cannot bypass the proof type gate (2.2).
+    with pytest.raises(TypeError):
+        Answer(AnswerKind.DOES_NOT_CONTAIN, "x")
+    with pytest.raises(TypeError):
+        Answer(AnswerKind.DOES_NOT_CONTAIN, "x", proof=None)
+    assert not hasattr(CoverageProof, "_make")
     store, rep, ids, work = fixture_store("m3_proof_type")
     req = make_withdraw_request(store, "A")
     # prove returns failing link or contains note rather than a proof here
@@ -112,6 +118,12 @@ def test_withdraw_c_shard3_and_generation_bound_faults_and_in_scope_only():
     ans = answer(store, shard3, reqC, ext)
     assert ans.kind == AnswerKind.DOES_NOT_CONTAIN
     assert any("generating-model exposure not assessed" in n for n in ans.notes)
+    proof = prove(store, shard3, reqC, ext)
+    assert isinstance(proof, CoverageProof)
+    proof_jobs = {g.get("job") for g in proof.generation_edges}
+    assert {"job-P", "job-T"} <= proof_jobs, proof.generation_edges
+    log_jobs = {e.get("job_id") for e in proof.harness_log_entries}
+    assert {"job-P", "job-T"} <= log_jobs, proof.harness_log_entries
     # R1 under withdraw C contains through S using C's passage; process note.
     r1 = store.resolve("R1")
     ans_r1 = answer(store, r1, reqC, ext)
@@ -365,3 +377,31 @@ def test_m4_restart_points_exposure_free_exact_rerun_and_unseeded():
                               segment_id_for_exact="segU")
     assert unseeded["exact_rerun_restart"]["kind"] == "phase_start"
     assert unseeded["exact_rerun_restart"]["assumed"] is True
+
+
+def test_rebuild_mixed_candidate_shard_is_unresolved_not_rewrite():
+    """C&C defect 2: a shard whose candidate row mixes A/B twins answers may
+    contain and must be unresolved (4.1), not rewrite."""
+    from test_m2_checkpoints import make_shard
+    store, rep, ids, work = fixture_store("m3_mixed_candidates")
+    req = make_withdraw_request(store, "A")
+    ext = ExtensionConfig()
+    X = json.loads((ROOT / "fixture/sources/A.jsonl").read_text().splitlines()[0])["text"]
+    twin, _ = make_shard(store, work, "twin_mixed", [ids["A"], ids["B"]],
+                         [{"id": "a", "text": X}, {"id": "b", "text": X}])
+    store.register_alias("twin_mixed", twin)
+    ans = answer(store, twin, req, ext)
+    assert ans.kind == AnswerKind.MAY_CONTAIN
+    report = build_report(store, req, ext)
+    twin_row = next(a for a in report["artifacts"] if a["artifact"] == twin)
+    assert twin_row["action"] == "unresolved", twin_row
+    assert any(u["artifact"] == twin and u.get("failing_link")
+               for u in report["unresolved"])
+    # All twins from the withdrawn source: contains and rewrite.
+    twin_a, _ = make_shard(store, work, "twin_a", [ids["A"]],
+                           [{"id": "a1", "text": X}, {"id": "a2", "text": X}])
+    ans_a = answer(store, twin_a, req, ext)
+    assert ans_a.kind == AnswerKind.CONTAINS, ans_a.to_dict()
+    report_a = build_report(store, req, ext)
+    twin_a_row = next(a for a in report_a["artifacts"] if a["artifact"] == twin_a)
+    assert twin_a_row["action"] == "rewrite", twin_a_row

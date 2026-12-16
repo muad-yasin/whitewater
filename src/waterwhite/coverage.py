@@ -14,7 +14,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field
 
-from .answers import Answer, CoverageProof
+from .answers import Answer, CoverageProof, _seal_proof
 from .errors import LoudCheckError
 from .requests import ExtensionConfig, WithdrawRequest
 from .store import Store
@@ -264,9 +264,12 @@ class Analyzer:
                     "reason": reason,
                 }, generation_edges=meta.generation_edges,
                     harness_log_entries=meta.harness_log_entries)
-            return _Result("clean", origins=[],
-                           generation_edges=meta.generation_edges,
-                           harness_log_entries=meta.harness_log_entries)
+            res = _Result("clean", origins=[],
+                          generation_edges=list(meta.generation_edges),
+                          harness_log_entries=list(meta.harness_log_entries))
+            for _p, pr in parent_results:
+                res.merge_meta(pr)
+            return res
 
         if label == "candidates":
             # Candidates: may contain for each candidate's source; for
@@ -278,23 +281,31 @@ class Analyzer:
                 if pr.kind == "contains":
                     contains.append((p, pr))
                 elif pr.kind == "weak":
-                    return _merge_meta(_Result("weak", failing_link=pr.failing_link), meta)
+                    res = _merge_meta(_Result("weak", failing_link=pr.failing_link), meta)
+                    res.merge_meta(pr)
+                    return res
                 elif pr.kind == "failure":
                     return _merge_meta(pr, meta)
                 else:
-                    clean.append(p)
+                    clean.append((p, pr))
             if contains and not clean:
                 chain = []
+                res = _merge_meta(_Result("contains", chain=[]), meta)
                 for p, pr in contains:
                     chain.extend(pr.chain)
-                return _merge_meta(_Result("contains", chain=chain), meta)
+                    res.merge_meta(pr)
+                res.chain = chain
+                return res
             if contains and clean:
                 return _Result("weak", failing_link={
                     "condition": "b", "edge": edge["edge_id"], "label": "candidates",
                     "reason": "candidate parents include another source: may contain for the requested source",
                 }, generation_edges=meta.generation_edges,
                     harness_log_entries=meta.harness_log_entries)
-            return _merge_meta(_Result("clean"), meta)
+            res = _merge_meta(_Result("clean"), meta)
+            for p, pr in clean:
+                res.merge_meta(pr)
+            return res
 
         # observed / mapped / recovered
         parent_results: list[tuple[dict, _Result]] = []
@@ -362,9 +373,12 @@ class Analyzer:
                 return _Result("weak", failing_link=link,
                                generation_edges=meta.generation_edges,
                                harness_log_entries=meta.harness_log_entries)
-            return _Result("clean", origins=[],
-                           generation_edges=meta.generation_edges,
-                           harness_log_entries=meta.harness_log_entries)
+            res = _Result("clean", origins=[],
+                          generation_edges=list(meta.generation_edges),
+                          harness_log_entries=list(meta.harness_log_entries))
+            for _p, pr in parent_results:
+                res.merge_meta(pr)
+            return res
 
         # Mapped edge: a publisher's pointer never establishes a bound for a
         # source it does not name (Decision 13, Section 12 change 9).
@@ -670,7 +684,7 @@ def _make_proof(store: Store, analyzer: Analyzer, artifact_id: str,
     notes = []
     if gen_edges and not analyzer.extensions.generating_model_rule:
         notes.append(GEN_NOT_ASSESSED_NOTE)
-    return CoverageProof._make(
+    return _seal_proof(
         artifact_id=artifact_id,
         request=request.to_dict(),
         scope=_scope(request, artifact_id),

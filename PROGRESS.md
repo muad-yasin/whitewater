@@ -71,3 +71,23 @@
 - Prepared run E tokenized shards (shard1/2: X,U,V lengths 83,75,61; shard3:
   T,U,V lengths 91,75,61) via Megatron preprocess_data.py; seed search and
   run E store assembly are next (not yet run).
+
+### Review fixes requested by C&C on 38cdcd2 (before testing continues)
+- store.write_map: now requires declared_count to equal the shard artifact's
+  record count and rows to cover each shard occurrence ordinal exactly once,
+  validated before the write transaction; a refused map leaves no map rows.
+  Loud map-count check also compares map declared_count to artifact count.
+  Regression test added (2-record shard, 1-row map refused, query not covered;
+  duplicate/partial ordinal set refused).
+- rebuild._shard_action: mixed candidate sets (some candidates affected, some
+  clean, or unresolved candidates) now return unresolved with the missing
+  link; build_report lists unresolved shard entries with failing_link. All
+  twins affected -> contains/rewrite; test added.
+- answers: Answer.__post_init__ rejects direct does-not-contain answers
+  without a sealed CoverageProof; CoverageProof._make removed in favour of
+  module-private _seal_proof used only by coverage/checkpoints; regression
+  test for direct Answer(...) construction added.
+- coverage: clean generation edge now merges parent_results generation_edges
+  and harness_log_entries, so shard3 under withdraw C proof lists both job-P
+  and job-T; assertion added to withdraw-C test.
+- Own pytest: 31 passed.

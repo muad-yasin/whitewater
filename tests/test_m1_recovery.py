@@ -258,6 +258,48 @@ def test_legacy_import_file_family_reported():
     assert ans.failing_link["file_family"] == "qa-base-de-paraphrase-folders"
 
 
+def test_store_write_map_requires_artifact_count_and_complete_ordinals():
+    """C&C defect 1 / Check 4: refusing an under-declared map leaves no map
+    and the query answers not covered; an incomplete ordinal set is refused."""
+    work = fresh_dir("m1_write_map_count")
+    store, rep = setup_sources(work)
+    chunk = work / "two.jsonl"
+    write_jsonl(chunk, [{"id": "1", "text": "one"}, {"id": "2", "text": "two"}])
+    cid = store.write_source_revision(str(chunk), member_name="two@v1", source_name="C2T")
+    occs = store.get_occurrences(cid)
+    binp, idxp = work / "two.bin", work / "two.idx"
+    write_megatron_indexed(binp, idxp,
+                           [simple_tokenizer("one"), simple_tokenizer("two")])
+    sid = store.write_shard_artifact(
+        path=str(binp), idx_path=str(idxp), input_ids=[cid],
+        occurrences=[{"ordinal": i, "fingerprint": occ["fingerprint"]}
+                     for i, occ in enumerate(occs)],
+    )
+    digest = sha256_file(binp)
+    row0 = {"ordinal": 0, "occurrence_key": occs[0]["occurrence_key"],
+            "fingerprint": occs[0]["fingerprint"], "token_start": 0,
+            "token_end": 4, "label": "recovered"}
+    row1 = {"ordinal": 1, "occurrence_key": occs[1]["occurrence_key"],
+            "fingerprint": occs[1]["fingerprint"], "token_start": 4,
+            "token_end": 8, "label": "recovered"}
+    with pytest.raises(StoreWriteError):
+        store.write_map(artifact_id=sid, map_namespace="wrapper",
+                        derivation_mode="position", verification="passed",
+                        label="recovered", rows=[row0], declared_count=1,
+                        artifact_digest=digest)
+    assert store.get_maps(sid) == []
+    with pytest.raises(StoreWriteError):
+        store.write_map(artifact_id=sid, map_namespace="wrapper",
+                        derivation_mode="position", verification="passed",
+                        label="recovered", rows=[row0, row0], declared_count=2,
+                        artifact_digest=digest)
+    assert store.get_maps(sid) == []
+    req = make_withdraw_request(store, "A")
+    ans = answer(store, sid, req, ExtensionConfig())
+    assert ans.kind == AnswerKind.NOT_COVERED
+    assert ans.reason == "record missing"
+
+
 def test_generating_model_off_logged_attribute_and_note():
     work = fresh_dir("m1_gen_off")
     store, rep = setup_sources(work)

@@ -37,3 +37,16 @@ Per commit: milestone, plan sections served, proposal ids served, checks run.
     Check 1-10, L1-L12, F1-F10, RK1-RK4 exists in deliverable.md.
   - `python3 -m py_compile src/waterwhite/*.py fixture/plant_list.py` -> ok.
   - No Megatron/Dolma/OriginBlame external test executed yet (OWNER-001).
+
+- Testing-phase setup commit: added `fixture/tokenizer/vocab.json` and
+  `fixture/tokenizer/README.md` (chosen team tokenizer, self-authored),
+  `tools/run_megatron_preprocess.py`, `tools/megatron_shim/sitecustomize.py`
+  (Python 3.14 compatibility shim only; no Megatron source modified), and
+  recorded the first Megatron `preprocess_data.py` run (exit 0, CPU-only) in
+  PROGRESS.md/fixture_spec.md. Plan sections: F1, F5, F6, 5.2, 5.3, W3.
+  Proposal ids: DEEPSEEKV41FLASH-2 (tokenizer companion map team tokenizer).
+  Commands/results: `CUDA_VISIBLE_DEVICES="" PYTHONPATH=tools/megatron_shim
+  .venv/bin/python tools/run_megatron_preprocess.py --input
+  fixture/sources/A.jsonl ... --tokenizer-type TikTokenizer ...` -> exit 0,
+  produced `.bin` (308 B) and `.idx` (82 B); `setup.py build_ext --inplace` ->
+  failed: missing Python.h (logged, not hidden).

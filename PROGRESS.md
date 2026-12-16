@@ -9,3 +9,28 @@
 - Licence: MIT (decided by owner, Section 7).
 - Open external items (not yet run, never reported as passed): F1-F10, Check 1-10 external runs, fixture spec PENDING_ORACLE values (seeds, step-8 cut position, end-of-document convention, oracle log lines), Section 5.6 full grid, baseline Check 10 six subjects.
 - Checks completed by hand/code review: C5 citation audit against deliverable sections 1.1-13, Decisions 1-30, Checks 1-10, L1-L12, F1-F10, RK1-RK4 (no dangling section pointer); C8 README/LICENCE say MIT and owner decides name/scope; C9 no extension on-state path built; C6 each architecture choice is a plan Decision or DECISIONS.md entry (B-001 to B-008) with options/choice/what changes it; M6 re-read Sections 11 and 12 against built tool: plan unchanged, every Part 4 id has its Section 11 row, change list matches built core/off-state.
+
+## Testing phase log (OWNER-001 lifted; C&C not yet connected)
+
+- Megatron-LM `core_v0.20.0` checked out in `.deps/Megatron-LM` (commit
+  `685fb8bd970185e9ac3283fe32a5d6667bf4b268`). Licence files read: `LICENSE`
+  BSD-style with Apache-2.0 parts in source headers; `pyproject.toml` says
+  `license = { text = "Apache 2.0" }`; inconsistency recorded (Section 13).
+- Installed `megatron-core==0.20.0` and `triton` in `.venv` (inside project);
+  verified `megatron.core.tokenizers.utils.build_tokenizer` imports after the
+  Python 3.14 `torch.compile` identity shim.
+- Megatron's C++ `helpers_cpp` extension failed to compile from
+  `.deps/Megatron-LM/setup.py` because Python development headers
+  (`/usr/include/python3.14/Python.h`) are absent on this machine; logged as a
+  test-environment blocker for the C++ helper only (not Megatron's source).
+- Chosen team tokenizer: Megatron `TikTokenizer` with self-authored
+  `fixture/tokenizer/vocab.json` (256 byte tokens + 1000 special, vocab-size
+  1256, pattern v2), recorded in fixture_spec.md.
+- Ran Megatron-LM `tools/preprocess_data.py` unchanged as an external
+  subprocess (CPU-only, `CUDA_VISIBLE_DEVICES=""`, via
+  `tools/run_megatron_preprocess.py` and `tools/megatron_shim/sitecustomize.py`
+  for Python 3.14 multiprocessing/torch.compile compatibility) on
+  `fixture/sources/A.jsonl`; exit 0; produced
+  `.work/testing/megatron/A_text_document.bin` (308 bytes) and `.idx` (82 bytes).
+  F1 preliminary: one document per input line and index boundaries recorded;
+  full F1/F5/F6 check still pending dataset/sampler oracle run.

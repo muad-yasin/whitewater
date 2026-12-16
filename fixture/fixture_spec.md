@@ -116,6 +116,17 @@ instance id and different occurrence keys for X (Decision 29).
 - Seed search script: `fixture/seed_search.py`; the search is run against the
   oracle only, and the chosen seeds and log lines are written here.
 
+## Team tokenizer (chosen and verified in the testing phase)
+
+The team tokenizer is Megatron-LM `core_v0.20.0`'s `TikTokenizer` with the
+self-authored 256-byte vocabulary in `fixture/tokenizer/vocab.json`
+(vocabulary size 1256 = 256 byte tokens + 1000 special tokens, pattern `v2`).
+It was run through Megatron's unchanged `tools/preprocess_data.py` as an
+external subprocess under CPU-only settings (`CUDA_VISIBLE_DEVICES=""`), on
+`fixture/sources/A.jsonl` (2 documents), producing
+`A_text_document.bin` and `A_text_document.idx` and exiting 0 (testing log).
+No restricted corpus text is in the vocabulary (W3).
+
 ## Where the expected answers live
 
 - `fixture/hand_table.json`: hand-written expected answers for the hand-checked

@@ -207,7 +207,7 @@ Per commit: milestone, plan sections served, proposal ids served, checks run.
   step_trace_rows(trace_id) to remove O(n^2) closure/report scans found by 5.6
   measurement (Decision 2, 3.4, 5.6, RK3). Proposal id DEEPSEEKV41FLASH-1.
   Commands/results: cProfile/faulthandler showed build_report stuck at
-  get_edges_for_child; 100k probe report >60s before, 7.6s after; pytest 36
+  get_edges_for_child; 100k probe report >60s before, 7.6s after; pytest 37
   passed.
 
 
@@ -217,4 +217,24 @@ Per commit: milestone, plan sections served, proposal ids served, checks run.
   cells, workload beside every figure). Plan sections 5.6, W7, RK3; proposal
   ids DEEPSEEKV41FLASH-1, SONNET55-2/3. Commands/results:
   waterwhite.measure --paired-runs 3 -> 80 cells; check_measure_report.py ->
-  all_passed true; C5 citation audit 34 files 0 dangling; pytest 36 passed.
+  all_passed true; C5 citation audit 34 files 0 dangling; pytest 37 passed.
+
+
+- Check 10 external tool install/run commit: pinned Dolma 1.2.1
+  (project-local Python 3.12 uv venv) and OriginBlame 0.2.2 (project-local
+  Python 3.14 venv), recorded OWNER-003 and freezes in
+  fixture/check10_tool_versions.txt; ran Dolma tokens/mixer on replica chunks
+  (100k and runE), OriginBlame native API on copied runE chunk output; recorded
+  all 54 Check 10 records in check10_report.json (check10_complete true).
+  Plan sections 5.5 Check 10, 13 Existing tools, 1.2/W7, Section 7 owner
+  approval. Proposal ids DEEPSEEKV41FLASH-2 / SONNET55-2 (baselines/trace),
+  SONNET55-1/3 (reference points). Commands/results: dolma tokens 20 chunks
+  exit 0 (100000 rows, order/loc preserved, spans differ 100000/100000);
+  Dolma mixer 100k exit 0 (20 files, 100000 provenance matches); OriginBlame
+  track 9 docs + native clean/blame/show exit 0; check_check10.py -> 54
+  records, complete true/open false; pytest 37 passed.
+
+- Core-only snapshot log/tag commit: corrected pytest count to 37 after
+  schema-index test; C5 citation audit re-run 34 files 0 dangling; recorded
+  core-only snapshot before generating-model extension Phase B (Checks 1-10
+  pass/recorded, 5.6 grid reported, all six extensions off; OWNER-002/003).

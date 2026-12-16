@@ -1,0 +1,1948 @@
+{
+  "reading_rules_file": "fixture/check10_reading_rules.json",
+  "subjects": [
+    "file_level_manifest",
+    "positions_only_trace",
+    "dolma_toolkit",
+    "originblame",
+    "dolma_plus_positions_trace",
+    "originblame_plus_positions_trace"
+  ],
+  "records": [
+    {
+      "subject": "file_level_manifest",
+      "question": "check1_exposure_join",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "own_record": "file-level manifest"
+      },
+      "missing_field": "step-to-sample data-order trace"
+    },
+    {
+      "subject": "file_level_manifest",
+      "question": "check2_cache_states",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "own_record": "file-level manifest"
+      },
+      "missing_field": "step-to-sample data-order trace and cache replay"
+    },
+    {
+      "subject": "file_level_manifest",
+      "question": "check3_tokenization_links",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "own_record": "file-level manifest"
+      },
+      "missing_field": "ordinal-to-record token map"
+    },
+    {
+      "subject": "file_level_manifest",
+      "question": "check4_store_integrity",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "own_record": "file-level manifest"
+      },
+      "missing_field": "mutable per-record/store records for fault injection"
+    },
+    {
+      "subject": "file_level_manifest",
+      "question": "check5_coverage_gate",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "unmutated_source_questions": {
+          "R1": {
+            "manifest_answer": "contains",
+            "expected": "contains",
+            "right": true
+          },
+          "R2": {
+            "manifest_answer": "does not contain",
+            "expected": "does not contain",
+            "right": true
+          }
+        },
+        "own_record": "file-level manifest"
+      },
+      "missing_field": "record-level edges and mutable store records for fault injection"
+    },
+    {
+      "subject": "file_level_manifest",
+      "question": "check6_missing_evidence",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "own_record": "file-level manifest"
+      },
+      "missing_field": "record-level edges and candidate sets"
+    },
+    {
+      "subject": "file_level_manifest",
+      "question": "check7_requests",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "contains_source_questions": {
+          "R1": {
+            "manifest_answer": "contains",
+            "expected": "contains",
+            "right": true
+          },
+          "R1_swapped": {
+            "manifest_answer": "contains",
+            "expected": "contains",
+            "right": true
+          },
+          "R2": {
+            "manifest_answer": "does not contain",
+            "expected": "does not contain",
+            "right": true
+          }
+        },
+        "own_record": "file-level manifest"
+      },
+      "missing_field": "record-level edges and occurrence locators"
+    },
+    {
+      "subject": "file_level_manifest",
+      "question": "check8_checkpoints",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "own_record": "file-level manifest"
+      },
+      "missing_field": "step-to-sample data-order trace"
+    },
+    {
+      "subject": "file_level_manifest",
+      "question": "check9_repair",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "own_record": "file-level manifest"
+      },
+      "missing_field": "record-level actions and restart comparison"
+    },
+    {
+      "subject": "positions_only_trace",
+      "question": "check1_exposure_join",
+      "outcome": "right",
+      "evidence": {
+        "stored_trace_rows": [
+          {
+            "run": "runE",
+            "step": 1,
+            "coverage_mark": "whole",
+            "rows": [
+              {
+                "sample_index": 0,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 1,
+                "token_start": 91,
+                "token_end": 124
+              },
+              {
+                "sample_index": 1,
+                "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+                "ordinal": 1,
+                "token_start": 91,
+                "token_end": 124
+              },
+              {
+                "sample_index": 2,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 1,
+                "token_start": 98,
+                "token_end": 131
+              },
+              {
+                "sample_index": 3,
+                "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+                "ordinal": 1,
+                "token_start": 98,
+                "token_end": 131
+              }
+            ]
+          },
+          {
+            "run": "runE",
+            "step": 2,
+            "coverage_mark": "whole",
+            "rows": [
+              {
+                "sample_index": 0,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 0,
+                "token_start": 21,
+                "token_end": 54
+              },
+              {
+                "sample_index": 1,
+                "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+                "ordinal": 0,
+                "token_start": 21,
+                "token_end": 54
+              },
+              {
+                "sample_index": 2,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 0,
+                "token_start": 0,
+                "token_end": 8
+              },
+              {
+                "sample_index": 2,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 2,
+                "token_start": 194,
+                "token_end": 219
+              },
+              {
+                "sample_index": 3,
+                "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+                "ordinal": 0,
+                "token_start": 0,
+                "token_end": 8
+              },
+              {
+                "sample_index": 3,
+                "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+                "ordinal": 2,
+                "token_start": 194,
+                "token_end": 219
+              }
+            ]
+          },
+          {
+            "run": "runE",
+            "step": 3,
+            "coverage_mark": "whole",
+            "rows": [
+              {
+                "sample_index": 0,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 1,
+                "token_start": 130,
+                "token_end": 158
+              },
+              {
+                "sample_index": 0,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 2,
+                "token_start": 158,
+                "token_end": 163
+              },
+              {
+                "sample_index": 1,
+                "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+                "ordinal": 1,
+                "token_start": 130,
+                "token_end": 158
+              },
+              {
+                "sample_index": 1,
+                "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+                "ordinal": 2,
+                "token_start": 158,
+                "token_end": 163
+              },
+              {
+                "sample_index": 2,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 0,
+                "token_start": 2,
+                "token_end": 35
+              },
+              {
+                "sample_index": 3,
+                "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+                "ordinal": 0,
+                "token_start": 2,
+                "token_end": 35
+              }
+            ]
+          },
+          {
+            "run": "runE",
+            "step": 4,
+            "coverage_mark": "whole",
+            "rows": [
+              {
+                "sample_index": 0,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 0,
+                "token_start": 7,
+                "token_end": 40
+              },
+              {
+                "sample_index": 1,
+                "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+                "ordinal": 0,
+                "token_start": 7,
+                "token_end": 40
+              },
+              {
+                "sample_index": 2,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 2,
+                "token_start": 174,
+                "token_end": 207
+              },
+              {
+                "sample_index": 3,
+                "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+                "ordinal": 2,
+                "token_start": 174,
+                "token_end": 207
+              }
+            ]
+          },
+          {
+            "run": "runE",
+            "step": 5,
+            "coverage_mark": "whole",
+            "rows": [
+              {
+                "sample_index": 0,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 1,
+                "token_start": 83,
+                "token_end": 92
+              },
+              {
+                "sample_index": 0,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 1,
+                "token_start": 134,
+                "token_end": 158
+              },
+              {
+                "sample_index": 1,
+                "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+                "ordinal": 1,
+                "token_start": 83,
+                "token_end": 92
+              },
+              {
+                "sample_index": 1,
+                "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+                "ordinal": 1,
+                "token_start": 134,
+                "token_end": 158
+              },
+              {
+                "sample_index": 2,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 1,
+                "token_start": 83,
+                "token_end": 113
+              },
+              {
+                "sample_index": 2,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 1,
+                "token_start": 155,
+                "token_end": 158
+              },
+              {
+                "sample_index": 3,
+                "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+                "ordinal": 1,
+                "token_start": 83,
+                "token_end": 113
+              },
+              {
+                "sample_index": 3,
+                "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+                "ordinal": 1,
+                "token_start": 155,
+                "token_end": 158
+              }
+            ]
+          },
+          {
+            "run": "runE",
+            "step": 6,
+            "coverage_mark": "whole",
+            "rows": [
+              {
+                "sample_index": 0,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 0,
+                "token_start": 3,
+                "token_end": 36
+              },
+              {
+                "sample_index": 1,
+                "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+                "ordinal": 0,
+                "token_start": 3,
+                "token_end": 36
+              },
+              {
+                "sample_index": 2,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 1,
+                "token_start": 102,
+                "token_end": 135
+              },
+              {
+                "sample_index": 3,
+                "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+                "ordinal": 1,
+                "token_start": 102,
+                "token_end": 135
+              }
+            ]
+          },
+          {
+            "run": "runE",
+            "step": 7,
+            "coverage_mark": "whole",
+            "rows": [
+              {
+                "sample_index": 0,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 1,
+                "token_start": 91,
+                "token_end": 124
+              },
+              {
+                "sample_index": 1,
+                "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+                "ordinal": 1,
+                "token_start": 91,
+                "token_end": 124
+              },
+              {
+                "sample_index": 2,
+                "shard_id": "bdaf79da3eabe6ab1640b7b7509de148e916a157f6c913669c4ee0e35fcc42e6",
+                "ordinal": 0,
+                "token_start": 0,
+                "token_end": 14
+              },
+              {
+                "sample_index": 2,
+                "shard_id": "bdaf79da3eabe6ab1640b7b7509de148e916a157f6c913669c4ee0e35fcc42e6",
+                "ordinal": 1,
+                "token_start": 147,
+                "token_end": 166
+              },
+              {
+                "sample_index": 3,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 1,
+                "token_start": 98,
+                "token_end": 131
+              }
+            ]
+          },
+          {
+            "run": "runE",
+            "step": 8,
+            "coverage_mark": "half",
+            "rows": [
+              {
+                "sample_index": 0,
+                "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+                "ordinal": 1,
+                "token_start": 98,
+                "token_end": 131
+              },
+              {
+                "sample_index": 1,
+                "shard_id": "bdaf79da3eabe6ab1640b7b7509de148e916a157f6c913669c4ee0e35fcc42e6",
+                "ordinal": 2,
+                "token_start": 182,
+                "token_end": 215
+              },
+              {
+                "sample_index": 2,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 0,
+                "token_start": 21,
+                "token_end": 54
+              },
+              {
+                "sample_index": 3,
+                "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+                "ordinal": 0,
+                "token_start": 21,
+                "token_end": 37
+              }
+            ]
+          },
+          {
+            "run": "runE",
+            "step": 9,
+            "coverage_mark": "whole",
+            "rows": [
+              {
+                "sample_index": 0,
+                "shard_id": "bdaf79da3eabe6ab1640b7b7509de148e916a157f6c913669c4ee0e35fcc42e6",
+                "ordinal": 0,
+                "token_start": 83,
+                "token_end": 91
+              },
+              {
+                "sample_index": 0,
+                "shard_id": "bdaf79da3eabe6ab1640b7b7509de148e916a157f6c913669c4ee0e35fcc42e6",
+                "ordinal": 1,
+                "token_start": 91,
+                "token_end": 116
+              },
+              {
+                "sample_index": 1,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 0,
+                "token_start": 0,
+                "token_end": 8
+              },
+              {
+                "sample_index": 1,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 2,
+                "token_start": 194,
+                "token_end": 219
+              },
+              {
+                "sample_index": 2,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 1,
+                "token_start": 130,
+                "token_end": 158
+              },
+              {
+                "sample_index": 2,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 2,
+                "token_start": 158,
+                "token_end": 163
+              },
+              {
+                "sample_index": 3,
+                "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+                "ordinal": 0,
+                "token_start": 0,
+                "token_end": 8
+              },
+              {
+                "sample_index": 3,
+                "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+                "ordinal": 2,
+                "token_start": 194,
+                "token_end": 219
+              }
+            ]
+          },
+          {
+            "run": "runE",
+            "step": 10,
+            "coverage_mark": "whole",
+            "rows": [
+              {
+                "sample_index": 0,
+                "shard_id": "bdaf79da3eabe6ab1640b7b7509de148e916a157f6c913669c4ee0e35fcc42e6",
+                "ordinal": 0,
+                "token_start": 50,
+                "token_end": 83
+              },
+              {
+                "sample_index": 1,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 0,
+                "token_start": 2,
+                "token_end": 35
+              },
+              {
+                "sample_index": 2,
+                "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+                "ordinal": 1,
+                "token_start": 130,
+                "token_end": 158
+              },
+              {
+                "sample_index": 2,
+                "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+                "ordinal": 2,
+                "token_start": 158,
+                "token_end": 163
+              },
+              {
+                "sample_index": 3,
+                "shard_id": "bdaf79da3eabe6ab1640b7b7509de148e916a157f6c913669c4ee0e35fcc42e6",
+                "ordinal": 1,
+                "token_start": 118,
+                "token_end": 151
+              }
+            ]
+          },
+          {
+            "run": "runE",
+            "step": 11,
+            "coverage_mark": "whole",
+            "rows": [
+              {
+                "sample_index": 0,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 0,
+                "token_start": 7,
+                "token_end": 40
+              },
+              {
+                "sample_index": 1,
+                "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+                "ordinal": 0,
+                "token_start": 2,
+                "token_end": 35
+              },
+              {
+                "sample_index": 2,
+                "shard_id": "bdaf79da3eabe6ab1640b7b7509de148e916a157f6c913669c4ee0e35fcc42e6",
+                "ordinal": 1,
+                "token_start": 150,
+                "token_end": 166
+              },
+              {
+                "sample_index": 2,
+                "shard_id": "bdaf79da3eabe6ab1640b7b7509de148e916a157f6c913669c4ee0e35fcc42e6",
+                "ordinal": 2,
+                "token_start": 166,
+                "token_end": 183
+              },
+              {
+                "sample_index": 3,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 2,
+                "token_start": 174,
+                "token_end": 207
+              }
+            ]
+          },
+          {
+            "run": "runE",
+            "step": 12,
+            "coverage_mark": "whole",
+            "rows": [
+              {
+                "sample_index": 0,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 1,
+                "token_start": 83,
+                "token_end": 92
+              },
+              {
+                "sample_index": 0,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 1,
+                "token_start": 134,
+                "token_end": 158
+              },
+              {
+                "sample_index": 1,
+                "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+                "ordinal": 0,
+                "token_start": 7,
+                "token_end": 40
+              },
+              {
+                "sample_index": 2,
+                "shard_id": "bdaf79da3eabe6ab1640b7b7509de148e916a157f6c913669c4ee0e35fcc42e6",
+                "ordinal": 0,
+                "token_start": 45,
+                "token_end": 78
+              },
+              {
+                "sample_index": 3,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 1,
+                "token_start": 83,
+                "token_end": 113
+              },
+              {
+                "sample_index": 3,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 1,
+                "token_start": 155,
+                "token_end": 158
+              }
+            ]
+          },
+          {
+            "run": "runD",
+            "step": 10,
+            "coverage_mark": "whole",
+            "rows": [
+              {
+                "sample_index": 0,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 1,
+                "token_start": 118,
+                "token_end": 151
+              },
+              {
+                "sample_index": 1,
+                "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+                "ordinal": 1,
+                "token_start": 118,
+                "token_end": 151
+              },
+              {
+                "sample_index": 2,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 0,
+                "token_start": 45,
+                "token_end": 78
+              },
+              {
+                "sample_index": 3,
+                "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+                "ordinal": 0,
+                "token_start": 45,
+                "token_end": 78
+              }
+            ]
+          },
+          {
+            "run": "runD",
+            "step": 11,
+            "coverage_mark": "whole",
+            "rows": [
+              {
+                "sample_index": 0,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 0,
+                "token_start": 13,
+                "token_end": 46
+              },
+              {
+                "sample_index": 1,
+                "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+                "ordinal": 0,
+                "token_start": 13,
+                "token_end": 46
+              },
+              {
+                "sample_index": 2,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 1,
+                "token_start": 86,
+                "token_end": 119
+              },
+              {
+                "sample_index": 3,
+                "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+                "ordinal": 1,
+                "token_start": 86,
+                "token_end": 119
+              }
+            ]
+          },
+          {
+            "run": "runD",
+            "step": 12,
+            "coverage_mark": "whole",
+            "rows": [
+              {
+                "sample_index": 0,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 0,
+                "token_start": 0,
+                "token_end": 14
+              },
+              {
+                "sample_index": 0,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 1,
+                "token_start": 139,
+                "token_end": 158
+              },
+              {
+                "sample_index": 1,
+                "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+                "ordinal": 0,
+                "token_start": 0,
+                "token_end": 14
+              },
+              {
+                "sample_index": 1,
+                "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+                "ordinal": 1,
+                "token_start": 139,
+                "token_end": 158
+              },
+              {
+                "sample_index": 2,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 0,
+                "token_start": 26,
+                "token_end": 59
+              },
+              {
+                "sample_index": 3,
+                "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+                "ordinal": 0,
+                "token_start": 26,
+                "token_end": 59
+              }
+            ]
+          },
+          {
+            "run": "runY",
+            "step": 7,
+            "coverage_mark": "whole",
+            "rows": [
+              {
+                "sample_index": 0,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 0,
+                "token_start": 79,
+                "token_end": 83
+              },
+              {
+                "sample_index": 0,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 1,
+                "token_start": 83,
+                "token_end": 112
+              },
+              {
+                "sample_index": 1,
+                "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+                "ordinal": 0,
+                "token_start": 79,
+                "token_end": 83
+              },
+              {
+                "sample_index": 1,
+                "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+                "ordinal": 1,
+                "token_start": 83,
+                "token_end": 112
+              },
+              {
+                "sample_index": 2,
+                "shard_id": "bdaf79da3eabe6ab1640b7b7509de148e916a157f6c913669c4ee0e35fcc42e6",
+                "ordinal": 2,
+                "token_start": 166,
+                "token_end": 174
+              },
+              {
+                "sample_index": 2,
+                "shard_id": "bdaf79da3eabe6ab1640b7b7509de148e916a157f6c913669c4ee0e35fcc42e6",
+                "ordinal": 2,
+                "token_start": 202,
+                "token_end": 227
+              },
+              {
+                "sample_index": 3,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 2,
+                "token_start": 184,
+                "token_end": 217
+              }
+            ]
+          },
+          {
+            "run": "runY",
+            "step": 8,
+            "coverage_mark": "whole",
+            "rows": [
+              {
+                "sample_index": 0,
+                "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+                "ordinal": 2,
+                "token_start": 184,
+                "token_end": 217
+              },
+              {
+                "sample_index": 1,
+                "shard_id": "bdaf79da3eabe6ab1640b7b7509de148e916a157f6c913669c4ee0e35fcc42e6",
+                "ordinal": 1,
+                "token_start": 165,
+                "token_end": 166
+              },
+              {
+                "sample_index": 1,
+                "shard_id": "bdaf79da3eabe6ab1640b7b7509de148e916a157f6c913669c4ee0e35fcc42e6",
+                "ordinal": 2,
+                "token_start": 166,
+                "token_end": 198
+              },
+              {
+                "sample_index": 2,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 0,
+                "token_start": 0,
+                "token_end": 19
+              },
+              {
+                "sample_index": 2,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 1,
+                "token_start": 144,
+                "token_end": 158
+              },
+              {
+                "sample_index": 3,
+                "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+                "ordinal": 0,
+                "token_start": 0,
+                "token_end": 19
+              },
+              {
+                "sample_index": 3,
+                "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+                "ordinal": 1,
+                "token_start": 144,
+                "token_end": 158
+              }
+            ]
+          },
+          {
+            "run": "runY",
+            "step": 9,
+            "coverage_mark": "whole",
+            "rows": [
+              {
+                "sample_index": 0,
+                "shard_id": "bdaf79da3eabe6ab1640b7b7509de148e916a157f6c913669c4ee0e35fcc42e6",
+                "ordinal": 1,
+                "token_start": 93,
+                "token_end": 126
+              },
+              {
+                "sample_index": 1,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 2,
+                "token_start": 158,
+                "token_end": 185
+              },
+              {
+                "sample_index": 1,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 2,
+                "token_start": 213,
+                "token_end": 219
+              },
+              {
+                "sample_index": 2,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 0,
+                "token_start": 50,
+                "token_end": 83
+              },
+              {
+                "sample_index": 3,
+                "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+                "ordinal": 2,
+                "token_start": 158,
+                "token_end": 185
+              },
+              {
+                "sample_index": 3,
+                "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+                "ordinal": 2,
+                "token_start": 213,
+                "token_end": 219
+              }
+            ]
+          },
+          {
+            "run": "runY",
+            "step": 10,
+            "coverage_mark": "whole",
+            "rows": [
+              {
+                "sample_index": 0,
+                "shard_id": "bdaf79da3eabe6ab1640b7b7509de148e916a157f6c913669c4ee0e35fcc42e6",
+                "ordinal": 1,
+                "token_start": 91,
+                "token_end": 102
+              },
+              {
+                "sample_index": 0,
+                "shard_id": "bdaf79da3eabe6ab1640b7b7509de148e916a157f6c913669c4ee0e35fcc42e6",
+                "ordinal": 2,
+                "token_start": 205,
+                "token_end": 227
+              },
+              {
+                "sample_index": 1,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 1,
+                "token_start": 114,
+                "token_end": 147
+              },
+              {
+                "sample_index": 2,
+                "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+                "ordinal": 0,
+                "token_start": 50,
+                "token_end": 83
+              },
+              {
+                "sample_index": 3,
+                "shard_id": "bdaf79da3eabe6ab1640b7b7509de148e916a157f6c913669c4ee0e35fcc42e6",
+                "ordinal": 1,
+                "token_start": 101,
+                "token_end": 134
+              }
+            ]
+          },
+          {
+            "run": "runY",
+            "step": 11,
+            "coverage_mark": "whole",
+            "rows": [
+              {
+                "sample_index": 0,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 1,
+                "token_start": 115,
+                "token_end": 148
+              },
+              {
+                "sample_index": 1,
+                "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+                "ordinal": 1,
+                "token_start": 114,
+                "token_end": 147
+              },
+              {
+                "sample_index": 2,
+                "shard_id": "bdaf79da3eabe6ab1640b7b7509de148e916a157f6c913669c4ee0e35fcc42e6",
+                "ordinal": 2,
+                "token_start": 170,
+                "token_end": 203
+              },
+              {
+                "sample_index": 3,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 1,
+                "token_start": 111,
+                "token_end": 144
+              }
+            ]
+          },
+          {
+            "run": "runY",
+            "step": 12,
+            "coverage_mark": "whole",
+            "rows": [
+              {
+                "sample_index": 0,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 2,
+                "token_start": 158,
+                "token_end": 179
+              },
+              {
+                "sample_index": 0,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 2,
+                "token_start": 207,
+                "token_end": 219
+              },
+              {
+                "sample_index": 1,
+                "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+                "ordinal": 1,
+                "token_start": 115,
+                "token_end": 148
+              },
+              {
+                "sample_index": 2,
+                "shard_id": "bdaf79da3eabe6ab1640b7b7509de148e916a157f6c913669c4ee0e35fcc42e6",
+                "ordinal": 1,
+                "token_start": 125,
+                "token_end": 158
+              },
+              {
+                "sample_index": 3,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 1,
+                "token_start": 143,
+                "token_end": 158
+              },
+              {
+                "sample_index": 3,
+                "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+                "ordinal": 2,
+                "token_start": 158,
+                "token_end": 176
+              }
+            ]
+          }
+        ],
+        "oracle_diff_source_partitioned": {
+          "oracle_steps": 21,
+          "oracle_rows": 114,
+          "segments": [
+            {
+              "segment": "seg1",
+              "run": "runE",
+              "steps": 6,
+              "rows_equal_oracle": true
+            },
+            {
+              "segment": "seg2",
+              "run": "runE",
+              "steps": 6,
+              "rows_equal_oracle": true
+            },
+            {
+              "segment": "segD",
+              "run": "runD",
+              "steps": 3,
+              "rows_equal_oracle": true
+            },
+            {
+              "segment": "segY",
+              "run": "runY",
+              "steps": 6,
+              "rows_equal_oracle": true
+            }
+          ],
+          "skipped_sanitizer_line": {
+            "raw_lines": 4,
+            "dropped_line": 2,
+            "drop_reason": "empty",
+            "docs_after": 3,
+            "spans": [
+              [
+                0,
+                91
+              ],
+              [
+                91,
+                166
+              ],
+              [
+                166,
+                227
+              ]
+            ]
+          },
+          "check8": {
+            "ck6": {
+              "answer": "does not contain",
+              "notes": []
+            },
+            "ck9": {
+              "answer": "contains",
+              "notes": [
+                "whole-sample read assumed (F9, L9)",
+                "untraced steps beside chain: runE:8 (uncovered range in step 8)",
+                "parent list is process evidence (what the harness handed the job and what the output states it used), not proof that the output depends on the source"
+              ]
+            },
+            "D": {
+              "answer": "contains",
+              "notes": [
+                "whole-sample read assumed (F9, L9)",
+                "untraced steps beside chain: runE:8 (uncovered range in step 8)",
+                "parent list is process evidence (what the harness handed the job and what the output states it used), not proof that the output depends on the source"
+              ]
+            },
+            "Y": {
+              "answer": "does not contain",
+              "notes": []
+            }
+          },
+          "check7_basic": {
+            "answers": {
+              "R1": "contains",
+              "R2": "does not contain",
+              "R1_swapped": "contains",
+              "A@v1": "contains",
+              "B@v1": "does not contain",
+              "C@v1": "does not contain",
+              "Z@v1": "does not contain"
+            },
+            "r1_actions": {
+              "1": "re-source",
+              "2": "retire",
+              "3": "retire",
+              "4": "retire",
+              "5": "keep"
+            },
+            "promoted_b": true,
+            "unresolved": 0
+          }
+        },
+        "oracle_diff_round_robin": {
+          "layout": "round_robin",
+          "chunks": 3,
+          "seed": 27,
+          "segments": [
+            {
+              "segment": "seg1",
+              "run": "runRR",
+              "steps": 6
+            },
+            {
+              "segment": "seg2",
+              "run": "runRR",
+              "steps": 6
+            }
+          ],
+          "steps_checked": 12,
+          "rows_equal_oracle": 65,
+          "all_steps_fully_traced": true,
+          "all_passed": true
+        }
+      },
+      "own_output_mark": "tool's own output; not an independent baseline; excluded from tally"
+    },
+    {
+      "subject": "positions_only_trace",
+      "question": "check2_cache_states",
+      "outcome": "right",
+      "evidence": {
+        "cache_states": {
+          "i_withhold_caches_only": {
+            "replay_byte_identical": true,
+            "roles": {
+              "seg1": 8,
+              "seg2": 11,
+              "segD": 8,
+              "segY": 11
+            },
+            "checkpoints": {
+              "ck6": "does not contain",
+              "ck9": "contains",
+              "D": "contains",
+              "Y": "does not contain"
+            },
+            "mixtures": {
+              "mix1": "does not contain",
+              "mix2": "contains",
+              "mixD": "does not contain",
+              "mixY": "contains"
+            }
+          },
+          "ii_change_seed": {
+            "missing": {
+              "seg1": "data-order trace missing (replay digest mismatch for datasets/64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6/document_index.npy)",
+              "seg2": "data-order trace missing (replay digest mismatch for datasets/64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6/document_index.npy)",
+              "segD": "data-order trace missing (replay digest mismatch for datasets/64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6/document_index.npy)",
+              "segY": "data-order trace missing (replay digest mismatch for datasets/64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6/document_index.npy)"
+            },
+            "checkpoints": {
+              "ck6": {
+                "answer": "may contain",
+                "reason": "data-order trace missing (replay digest mismatch for datasets/64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6/document_index.npy)"
+              },
+              "ck9": {
+                "answer": "may contain",
+                "reason": "data-order trace missing (replay digest mismatch for datasets/64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6/document_index.npy)"
+              },
+              "D": {
+                "answer": "may contain",
+                "reason": "data-order trace missing (replay digest mismatch for datasets/64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6/document_index.npy)"
+              },
+              "Y": {
+                "answer": "may contain",
+                "reason": "data-order trace missing (replay digest mismatch for datasets/64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6/document_index.npy)"
+              }
+            },
+            "mixtures": {
+              "mix1": "does not contain",
+              "mix2": "contains",
+              "mixD": "does not contain",
+              "mixY": "contains"
+            }
+          },
+          "iii_no_settings_digests": {
+            "missing": {
+              "seg1": "data-order trace missing (no recorded digest)",
+              "seg2": "data-order trace missing (no recorded digest)",
+              "segD": "data-order trace missing (no recorded digest)",
+              "segY": "data-order trace missing (no recorded digest)"
+            },
+            "checkpoints": {
+              "ck6": {
+                "answer": "may contain",
+                "reason": "data-order trace missing (no recorded digest)"
+              },
+              "ck9": {
+                "answer": "may contain",
+                "reason": "data-order trace missing (no recorded digest)"
+              },
+              "D": {
+                "answer": "may contain",
+                "reason": "data-order trace missing (no recorded digest)"
+              },
+              "Y": {
+                "answer": "may contain",
+                "reason": "data-order trace missing (no recorded digest)"
+              }
+            },
+            "mixtures": {
+              "mix1": "does not contain",
+              "mix2": "contains",
+              "mixD": "does not contain",
+              "mixY": "contains"
+            }
+          }
+        }
+      },
+      "own_output_mark": "tool's own output; not an independent baseline; excluded from tally"
+    },
+    {
+      "subject": "positions_only_trace",
+      "question": "check3_tokenization_links",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "own_record": "stored step traces (positions only)"
+      },
+      "missing_field": "record occurrences and source ids"
+    },
+    {
+      "subject": "positions_only_trace",
+      "question": "check4_store_integrity",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "own_record": "stored step traces (positions only)"
+      },
+      "missing_field": "mutable store records and loud checks"
+    },
+    {
+      "subject": "positions_only_trace",
+      "question": "check5_coverage_gate",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "own_record": "stored step traces (positions only)"
+      },
+      "missing_field": "record-level edges and coverage proof"
+    },
+    {
+      "subject": "positions_only_trace",
+      "question": "check6_missing_evidence",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "own_record": "stored step traces (positions only)"
+      },
+      "missing_field": "source ids and derived-from edges"
+    },
+    {
+      "subject": "positions_only_trace",
+      "question": "check7_requests",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "own_record": "stored step traces (positions only)"
+      },
+      "missing_field": "source ids and derived-from edges"
+    },
+    {
+      "subject": "positions_only_trace",
+      "question": "check8_checkpoints",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "own_record": "stored step traces (positions only)"
+      },
+      "missing_field": "source ids"
+    },
+    {
+      "subject": "positions_only_trace",
+      "question": "check9_repair",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "own_record": "stored step traces (positions only)"
+      },
+      "missing_field": "source ids, derived-from edges and rebuild action policy"
+    },
+    {
+      "subject": "dolma_toolkit",
+      "question": "check1_exposure_join",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "tool_version": "1.2.1",
+        "tokenizer_rows_100k": 100000,
+        "mixer_documents_100k": 100000
+      },
+      "missing_field": "step-to-sample data-order mapping (dataset/shuffle/sample index)"
+    },
+    {
+      "subject": "dolma_toolkit",
+      "question": "check2_cache_states",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "tool_version": "1.2.1"
+      },
+      "missing_field": "step-to-sample data-order mapping and cache digest replay"
+    },
+    {
+      "subject": "dolma_toolkit",
+      "question": "check3_tokenization_links",
+      "outcome": "wrong",
+      "evidence": {
+        "tool_version": "1.2.1",
+        "tokenizer": "self-authored BPE tokenizer (vocab 512, trained on fixture/self-authored texts; no pretrained model)",
+        "rows": 100000,
+        "files": 20,
+        "id_order_mismatch_chunks": 0,
+        "loc_not_contiguous_or_out_of_order_chunks": 0,
+        "spans_compared": 100000,
+        "spans_mismatch_vs_team_tokenizer": 100000,
+        "examples": [
+          {
+            "chunk": "chunk_00",
+            "ordinal": 0,
+            "id": "b-r002178",
+            "dolma_span": 18,
+            "team_span": 71
+          },
+          {
+            "chunk": "chunk_00",
+            "ordinal": 1,
+            "id": "b-r015049",
+            "dolma_span": 21,
+            "team_span": 95
+          },
+          {
+            "chunk": "chunk_00",
+            "ordinal": 2,
+            "id": "a-r015565",
+            "dolma_span": 25,
+            "team_span": 111
+          }
+        ],
+        "why_wrong": "ordinal-to-line links hold (input order preserved with batch_size 1) but Dolma's own tokenizer token spans differ from the team tokenizer/shard index on all 100000 documents"
+      },
+      "command": "dolma tokens --documents <20 replica clean chunks> --destination .work/testing/check10/dolma/tokens100k/chunk_XX --tokenizer.name_or_path <self-authored tokenizer.json> --tokenizer.eos_token_id 2 --processes 1 --batch_size 1"
+    },
+    {
+      "subject": "dolma_toolkit",
+      "question": "check4_store_integrity",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "tool_version": "1.2.1"
+      },
+      "missing_field": "transactional map binding and loud checks"
+    },
+    {
+      "subject": "dolma_toolkit",
+      "question": "check5_coverage_gate",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "tool_version": "1.2.1",
+        "runE_tokenizer_rows": [
+          {
+            "start": 0,
+            "end": 32,
+            "id": "b-x",
+            "src": "/home/user/Projects/whitewater/.work/testing/run_e/fixture_store/chunks/shard1.jsonl",
+            "loc": 1
+          },
+          {
+            "start": 32,
+            "end": 65,
+            "id": "z-u",
+            "src": "/home/user/Projects/whitewater/.work/testing/run_e/fixture_store/chunks/shard1.jsonl",
+            "loc": 2
+          },
+          {
+            "start": 65,
+            "end": 92,
+            "id": "z-v",
+            "src": "/home/user/Projects/whitewater/.work/testing/run_e/fixture_store/chunks/shard1.jsonl",
+            "loc": 3
+          },
+          {
+            "start": 0,
+            "end": 32,
+            "id": "b-x",
+            "src": "/home/user/Projects/whitewater/.work/testing/run_e/fixture_store/chunks/shard2.jsonl",
+            "loc": 1
+          },
+          {
+            "start": 32,
+            "end": 65,
+            "id": "z-u",
+            "src": "/home/user/Projects/whitewater/.work/testing/run_e/fixture_store/chunks/shard2.jsonl",
+            "loc": 2
+          },
+          {
+            "start": 65,
+            "end": 92,
+            "id": "z-v",
+            "src": "/home/user/Projects/whitewater/.work/testing/run_e/fixture_store/chunks/shard2.jsonl",
+            "loc": 3
+          },
+          {
+            "start": 0,
+            "end": 75,
+            "id": "t",
+            "src": "/home/user/Projects/whitewater/.work/testing/run_e/fixture_store/chunks/shard3.jsonl",
+            "loc": 1
+          },
+          {
+            "start": 75,
+            "end": 108,
+            "id": "z-u",
+            "src": "/home/user/Projects/whitewater/.work/testing/run_e/fixture_store/chunks/shard3.jsonl",
+            "loc": 2
+          },
+          {
+            "start": 108,
+            "end": 135,
+            "id": "z-v",
+            "src": "/home/user/Projects/whitewater/.work/testing/run_e/fixture_store/chunks/shard3.jsonl",
+            "loc": 3
+          }
+        ],
+        "mixer_runE_documents": 9,
+        "mixer_runE_provenance_matches": 9,
+        "why": "Dolma rows carry src/loc file-level rows for replica chunks only; no derived-from link across generation/selection and no mutable edge/map/digest records for the Check 5 faults"
+      },
+      "missing_field": "derived-from link across generation/selection"
+    },
+    {
+      "subject": "dolma_toolkit",
+      "question": "check6_missing_evidence",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "tool_version": "1.2.1",
+        "check6_tokenizer_rows": [
+          {
+            "start": 0,
+            "end": 75,
+            "id": "t",
+            "src": "/home/user/Projects/whitewater/.work/testing/check6/clean_chunk.jsonl",
+            "loc": 1
+          },
+          {
+            "start": 75,
+            "end": 107,
+            "id": "x2",
+            "src": "/home/user/Projects/whitewater/.work/testing/check6/clean_chunk.jsonl",
+            "loc": 2
+          },
+          {
+            "start": 107,
+            "end": 140,
+            "id": "u",
+            "src": "/home/user/Projects/whitewater/.work/testing/check6/clean_chunk.jsonl",
+            "loc": 3
+          },
+          {
+            "start": 140,
+            "end": 172,
+            "id": "x1",
+            "src": "/home/user/Projects/whitewater/.work/testing/check6/clean_chunk.jsonl",
+            "loc": 4
+          }
+        ],
+        "ordinal_to_line_ties": 4,
+        "why": "rows give id/line ties for the 4 check-6 documents but have no candidate parent set for identical texts and no generation derivation"
+      },
+      "missing_field": "candidate parent set for identical texts; generation derivation"
+    },
+    {
+      "subject": "dolma_toolkit",
+      "question": "check7_requests",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "tool_version": "1.2.1",
+        "mixer_runE_provenance": [
+          "shard1.jsonl:1",
+          "shard2.jsonl:1",
+          "shard3.jsonl:1"
+        ]
+      },
+      "missing_field": "derived-from edge and any-parent selection for re-source/promote/retire; artifact instance id for identical-byte history separation"
+    },
+    {
+      "subject": "dolma_toolkit",
+      "question": "check8_checkpoints",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "tool_version": "1.2.1"
+      },
+      "missing_field": "step-to-sample data-order trace and derived-from link"
+    },
+    {
+      "subject": "dolma_toolkit",
+      "question": "check9_repair",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "tool_version": "1.2.1"
+      },
+      "missing_field": "rebuild action policy and restart comparison"
+    },
+    {
+      "subject": "originblame",
+      "question": "check1_exposure_join",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "tool_version": "0.2.2",
+        "document_index_records": 9
+      },
+      "missing_field": "step-to-sample data-order mapping"
+    },
+    {
+      "subject": "originblame",
+      "question": "check2_cache_states",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "tool_version": "0.2.2",
+        "document_index_records": 9
+      },
+      "missing_field": "step-to-sample data-order mapping and cache digest replay"
+    },
+    {
+      "subject": "originblame",
+      "question": "check3_tokenization_links",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "tool_version": "0.2.2",
+        "document_index_records": 9,
+        "tokenizers": [],
+        "why": "OriginBlame tracked runE replica chunk documents into its document-index; no GPT-2 pretrained tokenizer was downloaded (owner condition), so no token-index entries / token ranges exist to tie to shard ordinals"
+      },
+      "missing_field": "token range alignment to shard ordinal"
+    },
+    {
+      "subject": "originblame",
+      "question": "check4_store_integrity",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "tool_version": "0.2.2"
+      },
+      "missing_field": "transactional map binding and loud checks"
+    },
+    {
+      "subject": "originblame",
+      "question": "check5_coverage_gate",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "tool_version": "0.2.2",
+        "document_index_records": 9,
+        "blame_shard3_line1_t": [
+          {
+            "file": "output/shard3.jsonl",
+            "line_hash": "79ab2b95f32d80248b4fecdc321dcd418abd8f4f5c039bd22a62e0b10ed8030b",
+            "sources": [
+              "9d04b5df3df9c7be425e1b78824ad303f2902784f9d28b7bb72f4ede1164c444"
+            ]
+          }
+        ],
+        "tokenizers": [],
+        "why": "document-index links the 9 replica chunk lines to registered sections, but no token-index/forget-bitmask entries exist and single-hop provenance cannot trace T through translation to A"
+      },
+      "missing_field": "token index and forget bitmask; multi-hop generation derivation"
+    },
+    {
+      "subject": "originblame",
+      "question": "check6_missing_evidence",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "tool_version": "0.2.2",
+        "document_index_records": 9,
+        "tokenizers": []
+      },
+      "missing_field": "token index for documents; identical candidate parent set; unrecorded translation derivation; file family for legacy import"
+    },
+    {
+      "subject": "originblame",
+      "question": "check7_requests",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "tool_version": "0.2.2",
+        "document_index_records": 9,
+        "show_author_Fixture_B": [
+          {
+            "file": "output/shard1.jsonl",
+            "line_hash": "5ef62dc6bfebd8aaf39c9576c9ff96561a498b86059c17b489429b6933b7e6b8",
+            "sources": [
+              "a059886f5ba2f20991ebe3f404129e4c10f2ca114c89cff97ef73c4b22150c7f"
+            ]
+          },
+          {
+            "file": "output/shard2.jsonl",
+            "line_hash": "5ef62dc6bfebd8aaf39c9576c9ff96561a498b86059c17b489429b6933b7e6b8",
+            "sources": [
+              "a059886f5ba2f20991ebe3f404129e4c10f2ca114c89cff97ef73c4b22150c7f"
+            ]
+          }
+        ],
+        "show_author_Fixture_Gen": [
+          {
+            "file": "output/shard3.jsonl",
+            "line_hash": "79ab2b95f32d80248b4fecdc321dcd418abd8f4f5c039bd22a62e0b10ed8030b",
+            "sources": [
+              "9d04b5df3df9c7be425e1b78824ad303f2902784f9d28b7bb72f4ede1164c444"
+            ]
+          }
+        ]
+      },
+      "missing_field": "token-index source membership; derived-from edge across paraphrase/translation/summary; any-parent re-source/promote; artifact instance id"
+    },
+    {
+      "subject": "originblame",
+      "question": "check8_checkpoints",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "tool_version": "0.2.2",
+        "document_index_records": 9
+      },
+      "missing_field": "step-to-sample data-order trace"
+    },
+    {
+      "subject": "originblame",
+      "question": "check9_repair",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "tool_version": "0.2.2"
+      },
+      "missing_field": "rebuild action policy and restart comparison"
+    },
+    {
+      "subject": "dolma_plus_positions_trace",
+      "question": "check1_exposure_join",
+      "outcome": "right",
+      "evidence": {
+        "excluded_from_tally": true,
+        "oracle_diff_source_partitioned_passed": true,
+        "oracle_diff_round_robin_passed": true,
+        "baseline": "dolma_toolkit",
+        "baseline_version": "1.2.1"
+      },
+      "own_output_mark": "step-to-ordinal part is the tool's own output"
+    },
+    {
+      "subject": "dolma_plus_positions_trace",
+      "question": "check2_cache_states",
+      "outcome": "right",
+      "evidence": {
+        "excluded_from_tally": true,
+        "cache_states_passed": true,
+        "baseline": "dolma_toolkit",
+        "baseline_version": "1.2.1"
+      },
+      "own_output_mark": "step-to-ordinal part is the tool's own output"
+    },
+    {
+      "subject": "dolma_plus_positions_trace",
+      "question": "check3_tokenization_links",
+      "outcome": "wrong",
+      "evidence": {
+        "baseline_result": "same as dolma_toolkit check3",
+        "rows": 100000,
+        "spans_mismatch_vs_team_tokenizer": 100000
+      }
+    },
+    {
+      "subject": "dolma_plus_positions_trace",
+      "question": "check4_store_integrity",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "baseline": "dolma_toolkit"
+      },
+      "missing_field": "transactional map binding and loud checks"
+    },
+    {
+      "subject": "dolma_plus_positions_trace",
+      "question": "check5_coverage_gate",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "baseline": "dolma_toolkit",
+        "trace_ties_dolma_rows": 9,
+        "why": "trace rows tie shard ordinals 0-2 to Dolma src/loc rows, but Dolma has no derived-from link and no record-level proof/fault records"
+      },
+      "missing_field": "derived-from link across generation/selection; proof records for fault injection"
+    },
+    {
+      "subject": "dolma_plus_positions_trace",
+      "question": "check6_missing_evidence",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "baseline": "dolma_toolkit",
+        "check6_rows": [
+          {
+            "start": 0,
+            "end": 75,
+            "id": "t",
+            "src": "/home/user/Projects/whitewater/.work/testing/check6/clean_chunk.jsonl",
+            "loc": 1
+          },
+          {
+            "start": 75,
+            "end": 107,
+            "id": "x2",
+            "src": "/home/user/Projects/whitewater/.work/testing/check6/clean_chunk.jsonl",
+            "loc": 2
+          },
+          {
+            "start": 107,
+            "end": 140,
+            "id": "u",
+            "src": "/home/user/Projects/whitewater/.work/testing/check6/clean_chunk.jsonl",
+            "loc": 3
+          },
+          {
+            "start": 140,
+            "end": 172,
+            "id": "x1",
+            "src": "/home/user/Projects/whitewater/.work/testing/check6/clean_chunk.jsonl",
+            "loc": 4
+          }
+        ]
+      },
+      "missing_field": "candidate parent set for identical texts; generation derivation"
+    },
+    {
+      "subject": "dolma_plus_positions_trace",
+      "question": "check7_requests",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "baseline": "dolma_toolkit",
+        "trace_ties_dolma_rows": 9
+      },
+      "missing_field": "derived-from edge and any-parent selection; artifact instance id"
+    },
+    {
+      "subject": "dolma_plus_positions_trace",
+      "question": "check8_checkpoints",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "baseline": "dolma_toolkit",
+        "trace_ties_hold": true,
+        "non_generated_checkpoints": {
+          "ck6": "Dolma rows for shard1/2 carry no source A -> does not contain",
+          "Y": "Dolma rows for shard1/2/3 non-T carry no source A -> does not contain"
+        },
+        "generated_record_blocks": [
+          "ck9",
+          "D"
+        ],
+        "why": "T at step 7 is a generated record; Dolma rows for shard3 line 1 carry id t / src chunk only, with no derived-from link to A"
+      },
+      "missing_field": "derived-from link for generated record",
+      "own_output_mark": "step-to-ordinal part is the tool's own output"
+    },
+    {
+      "subject": "dolma_plus_positions_trace",
+      "question": "check9_repair",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "baseline": "dolma_toolkit"
+      },
+      "missing_field": "rebuild action policy and restart comparison"
+    },
+    {
+      "subject": "originblame_plus_positions_trace",
+      "question": "check1_exposure_join",
+      "outcome": "right",
+      "evidence": {
+        "excluded_from_tally": true,
+        "oracle_diff_source_partitioned_passed": true,
+        "oracle_diff_round_robin_passed": true,
+        "baseline": "originblame",
+        "baseline_version": "0.2.2"
+      },
+      "own_output_mark": "step-to-ordinal part is the tool's own output"
+    },
+    {
+      "subject": "originblame_plus_positions_trace",
+      "question": "check2_cache_states",
+      "outcome": "right",
+      "evidence": {
+        "excluded_from_tally": true,
+        "cache_states_passed": true,
+        "baseline": "originblame",
+        "baseline_version": "0.2.2"
+      },
+      "own_output_mark": "step-to-ordinal part is the tool's own output"
+    },
+    {
+      "subject": "originblame_plus_positions_trace",
+      "question": "check3_tokenization_links",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "baseline": "originblame",
+        "tokenizers": []
+      },
+      "missing_field": "token range alignment to shard ordinal"
+    },
+    {
+      "subject": "originblame_plus_positions_trace",
+      "question": "check4_store_integrity",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "baseline": "originblame"
+      },
+      "missing_field": "transactional map binding and loud checks"
+    },
+    {
+      "subject": "originblame_plus_positions_trace",
+      "question": "check5_coverage_gate",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "baseline": "originblame",
+        "trace_rows_present": true,
+        "token_index_entries": 0
+      },
+      "missing_field": "token-range tie to shard ordinal; multi-hop generation derivation; proof records",
+      "own_output_mark": "step-to-ordinal part is the tool's own output"
+    },
+    {
+      "subject": "originblame_plus_positions_trace",
+      "question": "check6_missing_evidence",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "baseline": "originblame",
+        "token_index_entries": 0
+      },
+      "missing_field": "token range alignment to shard ordinal; identical candidate parent set; generation derivation; file family"
+    },
+    {
+      "subject": "originblame_plus_positions_trace",
+      "question": "check7_requests",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "baseline": "originblame",
+        "token_index_entries": 0
+      },
+      "missing_field": "token-range tie; derived-from edge across paraphrase/translation/summary; any-parent re-source/promote; artifact instance id"
+    },
+    {
+      "subject": "originblame_plus_positions_trace",
+      "question": "check8_checkpoints",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "baseline": "originblame",
+        "trace_rows_present": true,
+        "token_index_entries": 0,
+        "document_index_records": 9
+      },
+      "missing_field": "token range alignment to shard ordinal",
+      "own_output_mark": "step-to-ordinal part is the tool's own output"
+    },
+    {
+      "subject": "originblame_plus_positions_trace",
+      "question": "check9_repair",
+      "outcome": "cannot_answer",
+      "evidence": {
+        "baseline": "originblame"
+      },
+      "missing_field": "rebuild action policy and restart comparison"
+    }
+  ],
+  "failed_attempts": [],
+  "check10_complete": true,
+  "check10_open": false,
+  "no_pass_bar": true,
+  "no_superiority_claim": true,
+  "tool_versions": {
+    "dolma": "1.2.1",
+    "dolma_python": "3.12.13 (project-local uv venv)",
+    "originblame": "0.2.2",
+    "originblame_python": "3.14.10 (project-local venv)",
+    "uv": "0.11.27"
+  },
+  "tool_run_notes": [
+    "Dolma tokens/mix ran locally in .work/venvs/dolma on replica chunks; self-authored BPE tokenizer (no pretrained model downloaded); batch_size=1 preserved input order; 100k rows and 20 mixer files verified.",
+    "OriginBlame ran locally in .work/venvs/originblame via the installed package's Python/native API on copied replica runE chunk output; 9 document-index entries, source sections, native blame/show verified; no GPT-2 pretrained tokenizer downloaded so no token-index entries exist.",
+    "OriginBlame 0.2.2 CLI packaging defects observed: 'ob clean' imports missing ob.clean; CLI blame passes int line but native blame expects line content string; native clean()/blame() used and documented; tool itself ran.",
+    "No research datasets or pretrained models were downloaded; no substitute existing tool was used."
+  ]
+}

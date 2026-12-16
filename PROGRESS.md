@@ -30,19 +30,19 @@ acceptance-verified while any exit check is unrun/unverified.
   approved commits; acceptance-verified: YES (full Check 7 core rows passed
   incl. swapped-winner attribution/identity and off-state; Check 9 passed on
   10k both layouts + run E restart/exact-rerun/stale-cache/wrong-report).
-- M5 (baselines/measurements): implementation-complete partial (reading rules,
-  file-level manifest + positions-only trace reference points, combination
-  checkpoint method, measure layout/workers/index performance and full 5.6
-  grid implemented and run; existing-tool Dolma/OriginBlame runs pending owner
-  approval for downloads/install); review-complete only approved commits
-  (newer measurement/Check10-prep commits pending CandC review);
-  acceptance-verified: NO (5.6 grid 80 cells passes workload validation, C5
-  citation audit re-run 0 dangling; Check 10 is open pending the two existing
-  tools and their combinations).
+- M5 (baselines/measurements): implementation-complete yes (reading rules,
+  reference points, combination method, Dolma 1.2.1 and OriginBlame 0.2.2 run
+  in project-local venvs, 54 Check 10 records, full 5.6 grid); review-complete
+  pending CandC review of newer commits (8a061b9 approved; 6f3c214/8597d07/
+  83cbd18/Check10 commit pending); acceptance-verified: YES (Check 10
+  recorded answer for every question x six subjects, check10_complete true;
+  5.6 80-cell grid validates workload beside every figure; C5 audit 0
+  dangling).
 - M6 (close-out): implementation-complete yes for docs/core; review-complete
-  only approved commits; acceptance-verified no while core Checks 6/7/9/10 and
-  5.5 pass condition remain unverified. Hand checks C1/C2/C5/C6/C8/C9 recorded
-  earlier apply to core/off-state; C9 pass condition awaits checks 6/7/9/10.
+  pending CandC review of newest commits; acceptance-verified: YES for core
+  first-build pass condition (Checks 1-9 passed; Check 10 complete; 5.6
+  reported; extension rows off/not run per 5.5) and hand checks C1/C2/C5/C6/
+  C8/C9 recorded; generating-model extension is not built (Phase B pending).
 
 - Working name: Waterwhite (plan proposes Headwater, owner decides, Section 7).
 - Licence: MIT (decided by owner, Section 7).
@@ -328,7 +328,7 @@ acceptance-verified while any exit check is unrun/unverified.
   edges.child_key/edge_parents.edge_id/occurrence artifact/map rows. A 100k
   measure cell's build_report exceeded 60s (profiled stack in
   get_edges_for_child); after adding indexes (schema v3) the same report runs
-  in 7.6s. Added schema-index regression test; pytest 36 passed. First grid
+  in 7.6s. Added schema-index regression test; pytest 37 passed. First grid
   run was killed and restarted with schema v3; result pending.
 
 
@@ -350,3 +350,48 @@ acceptance-verified while any exit check is unrun/unverified.
 - C5 citation audit re-run over src/waterwhite/*.py, README, DECISIONS,
   PROGRESS, fixture_spec and tools/*.py: 34 files, 0 dangling Section/
   Decision/Check/L/F/RK references.
+
+
+### Check 10 external tool runs (OWNER-003)
+- Owner approved local installs of Dolma Toolkit (PyPI `dolma` 1.2.1) and
+  OriginBlame (PyPI `originblame` 0.2.2). Exact versions and full dependency
+  freezes committed in `fixture/check10_tool_versions.txt`; venvs under
+  `.work/venvs/` (ignored). Dolma Python 3.12.13 provisioned locally with uv
+  0.11.27; OriginBlame Python 3.14.10. No sudo/system-wide installs, research
+  datasets or pretrained models downloaded.
+- Dolma runs: self-authored BPE tokenizer trained from fixture/self-authored
+  texts (no pretrained model); `dolma tokens --processes 1 --batch_size 1` on
+  the 20 Check 3 clean replica chunks -> 100000 companion rows, ids/loc order
+  preserved, 20 files; token spans compared to team tokenizer/shard index: all
+  100000 spans differ (Dolma's tokenizer differs), recorded as wrong for
+  Check 3. Also tokenized runE shard chunks (9 rows) and Check 6 chunk (4
+  rows). Dolma mixer run on 20 100k chunks -> 20 output files/100000 documents
+  with metadata.provenance matching input file:line for all 100000; runE
+  mixer -> 3 files/9 docs matching. Logs in `.work/testing/check10/`; evidence
+  summary `.work/testing/check10/dolma_evidence.json`.
+- OriginBlame runs: package Python/native API on copied runE replica chunk
+  output in `.work/testing/check10/originblame_repo`: init, 3 authors, 3
+  sections (fixture B, Z, gen_T), track 9 documents -> native clean merged 9
+  document-index entries; native blame line content and show_by_author return
+  section sources; no GPT-2 tokenizer downloaded so tokenizers list empty and
+  token-index entries 0 (owner condition). OriginBlame 0.2.2 packaging defects
+  noted (missing ob.clean module; CLI blame int vs native line-content arg);
+  native API used. Evidence `.work/testing/check10/originblame_evidence.json`.
+- `PYTHONPATH=src python3 tools/check_check10.py` -> 54 records (6 subjects x
+  9 core questions), check10_complete true, check10_open false; report copied
+  to `check10_report.json`. Outcomes: file_level_manifest all cannot_answer
+  with named missing fields; positions_only_trace check1/check2 right with
+  own-output mark/excluded, others cannot_answer; dolma_toolkit check3 wrong
+  (token spans differ), others cannot_answer with named missing fields;
+  originblame all cannot_answer with named fields (no token index/forget
+  bitmask; single-hop); combinations check1/2 right (join's own output),
+  dolma+trace check3 wrong, others cannot_answer with trace-part own-output
+  marks where trace used. No pass bar/superiority claim.
+- Added tools/check_check10.py, check10_report.json,
+  fixture/check10_tool_versions.txt.
+- C5 citation audit re-run after final Check 10 files: 34 files (src, tools,
+  README, DECISIONS, PROGRESS, fixture_spec), 0 dangling Section/Decision/
+  Check/L/F/RK references. Log pytest counts corrected to 37 after the
+  schema-index test.
+- Core-only snapshot/tag created after Check 10 completion and before any
+  generating-model extension code (tag `core-only-snapshot-1`).

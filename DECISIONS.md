@@ -55,6 +55,41 @@ the owner's scope switches and review notes carried by HANDOFF.md.
   owner approval before additional infrastructure costs beyond current local
   workspace.
 
+### OWNER-003: Local install of Dolma Toolkit and OriginBlame approved for Check 10
+- Received via CandC/owner (Option 1, local installs authorized):
+  Dolma Toolkit https://github.com/allenai/dolma (PyPI `dolma`);
+  OriginBlame https://github.com/tzbkk/rust-originblame (PyPI `originblame`).
+- Conditions: verify package identity/compatibility before install; pin and
+  document exact versions; use project-local virtualenvs; NO sudo/system-wide
+  installs/paid infrastructure/external AI services; use our own generated
+  fixtures and replica outputs only; do NOT download original research
+  datasets/pretrained models or reproduce papers' experiments; follow Council
+  Check 10 faithfully (six subjects, reading rules before runs, failed attempt
+  logged/not an answer and check stays open, no substitute without owner
+  approval); if a tool cannot execute, document failure and keep relevant check
+  open.
+- Verified identity on PyPI metadata before install: dolma 1.2.1
+  (Apache-2.0, homepage https://github.com/allenai/dolma, requires-python
+  >=3.10,<3.13; system Python 3.14 incompatible), originblame 0.2.2 (MIT,
+  repo https://github.com/tzbkk/rust-originblame, cp314 wheel,
+  requires-python >=3.12). Installed into project-local
+  `.work/venvs/dolma` (Python 3.12.13 provisioned locally by uv 0.11.27 under
+  `.work/venvs/uv-python`) and `.work/venvs/originblame` (system Python
+  3.14.10); full frozen versions committed in
+  `fixture/check10_tool_versions.txt`. No sudo, system-wide install, paid
+  service, research dataset or pretrained model used. Dolma import downloaded
+  its NLTK punkt/punkt_tab helper data; future NLTK_DATA set to local
+  `.work/nltk_data`.
+- Tool execution notes: Dolma tokens/mixer ran on replica chunks with a
+  self-authored local BPE tokenizer (no pretrained model); OriginBlame 0.2.2
+  CLI packaging defects (`ob clean` imports missing `ob.clean`; `ob blame`
+  passes int line while native blame expects line content string) were worked
+  around using the installed package's native clean()/blame()/show_by_author()
+  API; OriginBlame tracked 9 runE replica chunk documents; no GPT-2 pretrained
+  tokenizer downloaded so no token-index entries exist. Results recorded in
+  `check10_report.json` (54 records; check10_complete true; no pass bar/no
+  superiority claim).
+
 ## Builder choices
 
 ### B-001: Language and runtime for the tool and replica

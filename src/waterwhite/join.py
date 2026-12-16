@@ -512,7 +512,9 @@ def register_segment_traces(store: Store, segment_id: str, *,
                 total = sample_total_tokens.get(last, 0)
                 cut = int(cut)
                 if 0 <= cut < total:
-                    coverage_mark = "half" if cut == total // 2 else f"partial:{cut}/{total}"
+                    # "half" is strict: cut_position must equal floor(total/2).
+                    coverage_mark = ("half" if cut > 0 and cut == total // 2
+                                     else f"partial:{cut}/{total}")
                     uncovered_range = {
                         "sample_index": last,
                         "sample_token_start": cut,

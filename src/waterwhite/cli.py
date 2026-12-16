@@ -35,7 +35,7 @@ def build_parser():
 
     a = sub.add_parser("answer", help="answer one artifact or checkpoint")
     a.add_argument("--withdraw", help="source name to withdraw")
-    a.add_argument("--selector", default=None, help="member:/file:/folder:/list: selector")
+    a.add_argument("--selector", default=None, help="member:/file:/folder:/list: selector (list requires a non-empty JSON list)")
     a.add_argument("--artifact", help="artifact instance id or registered alias")
     a.add_argument("--checkpoint", help="checkpoint id")
     a.add_argument("--ban", help="content to ban (content-ban extension off)")

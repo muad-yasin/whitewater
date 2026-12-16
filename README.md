@@ -66,7 +66,9 @@ rebuild (plan Section 1.1, `deliverable.md`).
   condition (h) is not applied and negatives past a generation edge carry
   `generating-model exposure not assessed`.
 - `src/waterwhite/requests.py`: source withdrawal expansion, member/file/
-  folder/list selectors, named refusals for unsupported selectors and off
+  folder/non-empty-list selectors (member-declared locator subsets/prefixes are
+  respected and empty list selectors are refused), named refusals for
+  unsupported selectors and off
   extensions (2.3, L7).
 - `src/waterwhite/tokenization.py`: companion tokenization maps in position
   and token-matching modes, verification, derived labels

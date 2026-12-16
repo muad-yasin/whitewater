@@ -264,7 +264,8 @@ def _history_answer(store: Store, checkpoint_id: str, request: WithdrawRequest,
                             or not (0 < cut_v < end_v) or start_v != cut_v):
                         raise ValueError
                     if mark == "half":
-                        pass
+                        if cut_v != end_v // 2:
+                            raise ValueError
                     elif isinstance(mark, str) and mark.startswith("partial:"):
                         a, b = mark.split(":", 1)[1].split("/")
                         if int(a) != cut_v or int(b) != end_v:

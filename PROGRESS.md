@@ -661,3 +661,26 @@ acceptance-verified while any exit check is unrun/unverified.
   `tools/check_measure_report.py` -> all_passed true; pytest -> 71 passed;
   audit test_flash_regressions 4 passed (recorded below after run).
   `core-only-snapshot-1` untouched.
+
+### Follow-up small Commit B notes (after Commit E approval)
+- Member locator scope: `requests.make_withdraw_request` `member_locators` now
+  intersects artifact occurrences with the member-declared `locators` subset
+  and `locator_prefix` (never unions all artifact occurrences); file/folder
+  selectors narrow to exact matching allowed locators and no longer broaden a
+  member's declared prefix; list selectors select only allowed declared
+  locators (deduplicated).
+- Empty `list:` selector: `list:`, `list:[]`, whitespace-only and invalid /
+  non-string list entries are refused with `UnsupportedSelectorError` code
+  `unsupported_selector` before any answer rather than silently producing
+  does-not-contain. CLI help/README document non-empty list selectors.
+- `half` coverage mark strictness: checkpoints validation now requires
+  `cut_position == sample_token_end // 2` for `coverage_mark == "half"`
+  (inconsistent half coverage becomes condition e untraced/may contain);
+  join uses strict floor-half (`cut > 0 and cut == total // 2`) when emitting
+  "half", otherwise partial:cut/total.
+- Added focused tests tests/test_followup_commit_b_notes.py (member subset,
+  member prefix, empty declared subset, empty list selectors, strict half
+  mismatch vs matching floor half). Commands/results: pytest -> 77 passed;
+  audit test_flash_regressions -> 4 passed; check_coverage_gate.py,
+  check_requests.py, check_run_e.py -> all_passed true. `core-only-snapshot-1`
+  untouched.

@@ -285,3 +285,10 @@ the owner's scope switches and review notes carried by HANDOFF.md.
   both explicitly. The native Megatron helpers_cpp extension compile failure
   is recorded as a residual limitation (pure-Python shim used; native C++
   extension not exercised).
+
+- **Follow-up Commit B notes**: member selection is the intersection of the
+  member artifact's occurrences with the member's declared locator subset and
+  prefix; selectors narrow within that scope and never broaden it. Empty or
+  invalid list selectors are refused as unsupported_selector before any
+  answer. A "half" coverage mark requires cut_position == floor(total/2);
+  other cuts use partial:cut/total.

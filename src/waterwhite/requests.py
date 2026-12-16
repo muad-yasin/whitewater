@@ -86,10 +86,21 @@ def parse_selector(selector: str | None) -> dict:
         return {kind: val}
     if selector.startswith("list:"):
         raw = selector.split(":", 1)[1]
+        if not raw.strip():
+            raise UnsupportedSelectorError(
+                f"empty list selector: {selector!r}", code="unsupported_selector")
         try:
             locs = json.loads(raw)
         except Exception:
             locs = [x for x in raw.split(",") if x]
+        if not isinstance(locs, list) or not locs:
+            raise UnsupportedSelectorError(
+                f"empty or invalid list selector: {selector!r}",
+                code="unsupported_selector")
+        if not all(isinstance(x, str) and x for x in locs):
+            raise UnsupportedSelectorError(
+                f"invalid list selector entries: {selector!r}",
+                code="unsupported_selector")
         return {"list": locs}
     raise UnsupportedSelectorError(
         f"unsupported selector: {selector!r}", code="unsupported_selector"
@@ -116,10 +127,19 @@ def make_withdraw_request(store: Store, source_name: str,
             code="source_not_registered",
         )
     def member_locators(m: dict) -> set[str]:
-        locs = set(m.get("locators") or [])
+        """Locators actually belonging to this member: occurrences of its
+        artifact narrowed by the member's declared locator subset and prefix
+        (never the union of all artifact occurrences)."""
         aid = m.get("artifact_id")
-        if aid and store.get_artifact(aid):
-            locs.update(o["locator"] for o in store.get_occurrences(aid))
+        if not aid or not store.get_artifact(aid):
+            return set()
+        locs = {o["locator"] for o in store.get_occurrences(aid)}
+        declared = m.get("locators")
+        if declared is not None:
+            locs &= set(declared)
+        prefix = m.get("locator_prefix") or ""
+        if prefix:
+            locs = {loc for loc in locs if loc.startswith(prefix)}
         return locs
 
     # Narrow members by selector (member/file/folder/list).  A selector naming
@@ -138,12 +158,12 @@ def make_withdraw_request(store: Store, source_name: str,
         key = sel.get("file") or sel.get("folder")
         narrowed = []
         for m in members:
-            occ_locs = member_locators(m)
-            prefix = m.get("locator_prefix") or ""
-            if (prefix and prefix.startswith(key)) or any(
-                loc.startswith(key) for loc in occ_locs
-            ):
-                narrowed.append({**m, "locator_prefix": key})
+            matching = sorted(loc for loc in member_locators(m)
+                              if loc.startswith(key))
+            if matching:
+                # Keep the exact matching record set; do not broaden the
+                # member's declared subset/prefix to the selector key.
+                narrowed.append({**m, "locators": matching})
         if not narrowed:
             raise RecordNotInSourceError(
                 f"record not in source: {key}: the store holds no such file or folder record",
@@ -170,7 +190,7 @@ def make_withdraw_request(store: Store, source_name: str,
         selected = []
         for m in members:
             m_locs = member_locators(m)
-            mine = [loc for loc in locs if loc in m_locs]
+            mine = list(dict.fromkeys(loc for loc in locs if loc in m_locs))
             if mine:
                 selected.append({**m, "locators": mine})
     req = WithdrawRequest(

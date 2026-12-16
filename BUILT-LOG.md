@@ -377,3 +377,12 @@ Per commit: milestone, plan sections served, proposal ids served, checks run.
   Added tests/test_commit_e_check10_report.py; pytest 71 passed; audit
   test_flash_regressions 4 passed; check_measure_report all_passed true;
   core-only-snapshot-1 untouched.
+
+- Follow-up Commit B notes: member_locators respects declared locator
+  subset/prefix and file/folder narrowing no longer broadens prefix; empty
+  list selector refused as unsupported_selector instead of silent
+  does-not-contain; checkpoints enforces strict half cut == floor(total/2)
+  and join emits half only for strict positive floor-half. Added focused
+  tests/test_followup_commit_b_notes.py; pytest 77 passed; audit
+  test_flash_regressions 4 passed; check_coverage_gate/check_requests/
+  check_run_e all_passed true; core-only-snapshot-1 untouched.

@@ -256,3 +256,13 @@ the owner's scope switches and review notes carried by HANDOFF.md.
 - Baseline tools: Dolma toolkit and OriginBlame are hard Check 10 dependencies;
   owner may name a substitute if one cannot run (Section 7, Check 10). Not yet
   exercised (OWNER-001).
+
+- **Audit D measurement evidence**: keep `measure_report.json` unchanged as
+  the original experimental artifact; measure the corrected Section 5.6 grid
+  into `measure_report_corrected.json` with workload beside every figure.
+  Capture off builds the pipeline without any evidence store; query/proof/
+  metadata figures are explicit N/A off. Capture on uses real parent links,
+  shard maps and real step-trace spans. Repair read and rewritten figures are
+  separate actual file I/O byte counts. Paired capture-off/on cells must match
+  source/derived/shard hashes, counts and repair bytes. Supporting normalise/
+  store performance changes preserve semantics and all tests.

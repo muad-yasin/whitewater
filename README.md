@@ -130,7 +130,10 @@ the coverage gate/faults (Check 5), recovery without capture (Check 6), full
 requests (Check 7), 10k repair and run E restart/stale cache (Check 9),
 Check 10 baseline runs (local Dolma 1.2.1 and OriginBlame 0.2.2; versions in
 `fixture/check10_tool_versions.txt`, outcomes in `check10_report.json`), and
-the full Section 5.6 grid (`measure_report.json`). Results are recorded in
+the full Section 5.6 grid. The original measurement report
+(`measure_report.json`) is preserved as experimental evidence; the corrected
+measurement method and report are `measure_report_corrected.json`
+(validated with `tools/check_measure_report.py`). Results are recorded in
 `PROGRESS.md` and `BUILT-LOG.md`; the core-only snapshot tag is
 `core-only-snapshot-1`. The generating-model extension expected answers/tests
 are in `fixture/check_generating_model_expected.json` and

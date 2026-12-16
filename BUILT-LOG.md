@@ -336,3 +336,20 @@ Per commit: milestone, plan sections served, proposal ids served, checks run.
   waterwhite-0.1.0-py3-none-any.whl, metadata Requires-Dist numpy, fresh venv
   numpy 2.5.5, real indexed join exercise ok); pytest 65 passed;
   core-only-snapshot-1 untouched.
+
+- Astra audit Commit D: corrected Section 5.6 measurement method and report.
+  Plan sections 5.6, W7, 3.1/3.3/5.2 inputs/workloads; proposal ids
+  SONNET55-1 (proof), SONNET55-3 (report), DEEPSEEKV41FLASH-3 (actions).
+  Real source/derivation counts across sources, paired content hashes, real
+  partitioned/20-round-robin shard workloads, capture-off no Store/evidence,
+  capture-on real Store/maps/traces/query/proof, separate actual repair read
+  vs rewritten bytes, per-figure workload. Original measure_report.json kept
+  as experimental evidence; measure_report_corrected.json committed (80
+  cells x3 paired runs). Commands/results: measure grid -> paired match true /
+  capture-off evidence absent true; tools/check_measure_report.py ->
+  all_passed true; audit check_grid capture off stores0/links0/traces0,
+  capture on stores1/20040 links/16 traces, shard counts
+  [2500,2500,2500,2500]; pytest 68 passed; audit test_flash_regressions 4
+  passed; check_run_e/check_missing_evidence/check_store_integrity/
+  check_coverage_gate/check_requests all_passed true; core-only-snapshot-1
+  untouched.

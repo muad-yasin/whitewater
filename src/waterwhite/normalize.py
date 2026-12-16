@@ -33,6 +33,11 @@ def normalise_text(text: str) -> str:
     if text.isascii():
         # Fast path with identical semantics for ASCII: \n and \t become
         # spaces, other C0 controls and DEL are removed, whitespace collapses.
+        # A string of printable ASCII with no leading/trailing/multiple spaces
+        # is already normalised, avoiding split/join allocation on large inputs.
+        if (text.isprintable() and not text.startswith(" ")
+                and not text.endswith(" ") and "  " not in text):
+            return text
         joined = text.translate(_ASCII_CONTROL_TABLE)
         return " ".join(joined.split())
     out = []

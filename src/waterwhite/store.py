@@ -499,12 +499,11 @@ class Store:
                 (aid, "source_revision", str(Path(path).resolve()), digest, count,
                  canonical_json({"member_name": member_name})),
             )
-            for loc, fp, _rid in rows:
-                self.conn.execute(
-                    "INSERT INTO occurrences(occurrence_key,artifact_id,locator,fingerprint) "
-                    "VALUES(?,?,?,?)",
-                    (occurrence_key(aid, loc), aid, loc, fp),
-                )
+            self.conn.executemany(
+                "INSERT INTO occurrences(occurrence_key,artifact_id,locator,fingerprint) "
+                "VALUES(?,?,?,?)",
+                [(occurrence_key(aid, loc), aid, loc, fp) for loc, fp, _rid in rows],
+            )
         if source_name is not None:
             self.register_member(source_name, member_name, aid, locator_prefix=locator_prefix)
         return aid
@@ -588,15 +587,32 @@ class Store:
 
         occ_key_by_loc = {loc: occurrence_key(aid, loc) for loc, _fp, _rid in rows}
         # Validate parent existence before writing (store API enforces it; a
-        # direct DB mutation is what the loud check catches).
+        # direct DB mutation is what the loud check catches).  Non-self parent
+        # keys are checked in batches to keep large artifacts linear.
+        needed_parents: dict[str, dict] = {}
         for spec in edge_specs:
             for par in spec.get("parents", []):
                 if par.get("artifact_id") == "__self__":
                     pk = occ_key_by_loc.get(par["locator"])
+                    if pk is None:
+                        raise StoreWriteError(f"parent occurrence not registered: {par}")
                 else:
                     pk = occurrence_key(par["artifact_id"], par["locator"])
-                if pk is None or (par.get("artifact_id") != "__self__" and not self.get_occurrence(pk)):
-                    raise StoreWriteError(f"parent occurrence not registered: {par}")
+                    needed_parents.setdefault(pk, par)
+        if needed_parents:
+            found: set[str] = set()
+            keys = list(needed_parents)
+            for start in range(0, len(keys), 500):
+                part = keys[start:start + 500]
+                qs = ",".join("?" for _ in part)
+                for row in self.conn.execute(
+                        f"SELECT occurrence_key FROM occurrences WHERE occurrence_key IN ({qs})",
+                        part):
+                    found.add(row["occurrence_key"])
+            for pk in keys:
+                if pk not in found:
+                    raise StoreWriteError(
+                        f"parent occurrence not registered: {needed_parents[pk]}")
 
         with self.conn:
             self.conn.execute(
@@ -608,12 +624,11 @@ class Store:
                  canonical_json(list(input_ids)), edge_digest,
                  megatron_version, canonical_json(metadata or {})),
             )
-            for loc, fp, _rid in rows:
-                self.conn.execute(
-                    "INSERT INTO occurrences(occurrence_key,artifact_id,locator,fingerprint) "
-                    "VALUES(?,?,?,?)",
-                    (occ_key_by_loc[loc], aid, loc, fp),
-                )
+            self.conn.executemany(
+                "INSERT INTO occurrences(occurrence_key,artifact_id,locator,fingerprint) "
+                "VALUES(?,?,?,?)",
+                [(occ_key_by_loc[loc], aid, loc, fp) for loc, fp, _rid in rows],
+            )
             for spec, log in log_by_spec:
                 child_key = occ_key_by_loc[spec["child_locator"]]
                 log_id = None
@@ -648,7 +663,7 @@ class Store:
                     role = par.get("role", "used")
                     if role == "chosen":
                         chosen_key = pk
-                self.conn.execute(
+                cur = self.conn.execute(
                     "INSERT INTO edges(child_key,transform_name,transform_version,param_digest,"
                     "parent_mode,label,generation,harness_log_id,bound_established,chosen_parent_key,metadata) "
                     "VALUES(?,?,?,?,?,?,?,?,?,?,?)",
@@ -659,16 +674,15 @@ class Store:
                      1 if gen else 0, log_id, bound, chosen_key,
                      canonical_json(spec.get("metadata") or {})),
                 )
-                edge_id = self.conn.execute("SELECT last_insert_rowid() AS id").fetchone()["id"]
-                for i, par in enumerate(parents):
-                    if par.get("artifact_id") == "__self__":
-                        pk = occ_key_by_loc[par["locator"]]
-                    else:
-                        pk = occurrence_key(par["artifact_id"], par["locator"])
-                    self.conn.execute(
-                        "INSERT INTO edge_parents(edge_id,parent_key,role,ord) VALUES(?,?,?,?)",
-                        (edge_id, pk, par.get("role", "used"), i),
-                    )
+                edge_id = cur.lastrowid
+                self.conn.executemany(
+                    "INSERT INTO edge_parents(edge_id,parent_key,role,ord) VALUES(?,?,?,?)",
+                    [(edge_id,
+                      (occ_key_by_loc[par["locator"]] if par.get("artifact_id") == "__self__"
+                       else occurrence_key(par["artifact_id"], par["locator"])),
+                      par.get("role", "used"), i)
+                     for i, par in enumerate(parents)],
+                )
         return aid
 
     def _log_bound_valid(self, entries: dict) -> bool:
@@ -791,15 +805,15 @@ class Store:
                  declared_count, artifact_digest, map_digest, tokenizer_version),
             )
             map_id = cur.lastrowid
-            for r in rows:
-                self.conn.execute(
-                    "INSERT INTO shard_map_rows(map_id,ordinal,occurrence_key,fingerprint,"
-                    "token_start,token_end,label,candidate_keys) VALUES(?,?,?,?,?,?,?,?)",
-                    (map_id, int(r["ordinal"]), r.get("occurrence_key"),
-                     r.get("fingerprint"), int(r["token_start"]), int(r["token_end"]),
-                     r.get("label", label),
-                     canonical_json(r["candidate_keys"]) if r.get("candidate_keys") else None),
-                )
+            self.conn.executemany(
+                "INSERT INTO shard_map_rows(map_id,ordinal,occurrence_key,fingerprint,"
+                "token_start,token_end,label,candidate_keys) VALUES(?,?,?,?,?,?,?,?)",
+                [(map_id, int(r["ordinal"]), r.get("occurrence_key"),
+                  r.get("fingerprint"), int(r["token_start"]), int(r["token_end"]),
+                  r.get("label", label),
+                  canonical_json(r["candidate_keys"]) if r.get("candidate_keys") else None)
+                 for r in rows],
+            )
         return int(map_id)
 
     def get_maps(self, artifact_id: str) -> list[dict]:

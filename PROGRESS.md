@@ -538,3 +538,65 @@ acceptance-verified while any exit check is unrun/unverified.
   read CacheSet arrays, resolve sample rows, digests) -> all_passed true.
 - Added tests/test_commit_c_packaging.py (pyproject dependency and wheel
   METADATA/package contents checks). Own pytest 65 passed.
+
+### Astra audit Commit D (measurement correction) — WIP before compaction pause
+- Rewrote measure.py measurement method: real source records distributed across
+  sources, derivations d per source record across all sources (matched parent
+  pairs/hashes), real layout chunks/shards (partitioned per source or 20
+  round-robin; distinct shard document counts), deterministic tokenizer
+  matched off/on, capture off never opens Store (stores_opened 0, parent
+  links 0, trace rows 0, query/proof/metadata explicit N/A), capture on builds
+  real Store with source revisions, derived artifact edges, copy edges, shard
+  maps, real step traces, mixture/run/checkpoint, query/proof/report timings,
+  actual repair read/write byte I/O separately, paired off/on content hash
+  match validation.
+- Store insert speedups (cursor.lastrowid, executemany occurrences/map rows/
+  edge parents); pytest 65 passed; audit check_grid instrumentation now shows
+  capture False stores 0 / shard counts [2500,2500,2500,2500] / links 0 /
+  trace rows 0; capture True stores 1 / same shard counts / 20000 parent links
+  / 16 trace rows; 100k capture-on still slow (profile: write_artifact parsing
+  100k derived lines/fingerprints >20s and later report/proof), optimization
+  and full corrected 80-cell grid still pending. Original measure_report.json
+  preserved as experimental evidence; corrected report not yet generated;
+  check_measure_report.py not yet updated for corrected schema.
+
+### Astra audit Commit D (measurement correction) — final
+- Final method in `src/waterwhite/measure.py`: real source records distributed
+  across sources; d derivations per source record across all sources with
+  matched parent pairs/hashes; real layout chunks/shards (partitioned one per
+  source, round-robin 20 shards with real distinct records); deterministic
+  tokenizer matched capture off/on; capture off never opens Store
+  (`stores_opened=0`, `stored_parent_links=0`, `stored_trace_rows=0`,
+  query/proof/metadata explicit N/A); capture on builds real Store (source
+  revisions, derived parent edges, copy edges, shard artifacts, verified
+  tokenization maps, mixture, real step-trace rows/spans, checkpoint, query,
+  coverage proof and repair-report timing); actual repair file I/O byte counts
+  read vs rewritten measured separately; real per-shard document counts,
+  source/derived/shard hashes and repair bytes matched across paired
+  capture-off/on cells. Small real release selections wire query (mixed
+  sources) and clean proof (B records) to shard records.
+- Supporting performance corrections: `normalize.py` printable-ASCII fast path
+  preserving normalisation semantics; `store.py` cursor.lastrowid and
+  executemany for occurrences/map rows/edge parents plus batched parent
+  existence validation. `tests/test_commit_d_measurement.py` added.
+- Full corrected 80-cell x 3-paired-run grid run:
+  `PYTHONPATH=src python3 -m waterwhite.measure --paired-runs 3 --out .work/measure/report_corrected.json`
+  -> 80 cells; `paired_capture_content_match: true`;
+  `capture_off_evidence_absent: true`; corrected report copied to
+  `measure_report_corrected.json` (158K). Original `measure_report.json`
+  (82K) preserved unchanged as experimental evidence.
+- Validation: `PYTHONPATH=src python3 tools/check_measure_report.py` ->
+  `all_passed: true` (80 cells, 3 paired runs, 4 round-robin cells, real
+  derivations/shards, capture-off evidence absent, pairs matched, repair
+  read/rewritten separate); audit `check_grid.py` -> capture False stores 0,
+  shard counts [2500,2500,2500,2500], links 0, trace rows 0; capture True
+  stores 1, same shard counts, 20040 parent links (10000 derived + 10000 copy
+  + 40 real release edges), 16 trace rows. Examples: 100k capture off read
+  617681288 bytes / rewritten 152400000 bytes; 100k capture on same repair I/O,
+  200040 parent links, query 12.25s, proof walk 2.89s, metadata 3428.19
+  bytes/record. 10k round-robin 20 shards [500 x20]. `pytest` 68 passed;
+  audit `test_flash_regressions.py` 4 passed; `check_run_e.py`,
+  `check_missing_evidence.py`, `check_store_integrity.py`,
+  `check_coverage_gate.py`, `check_requests.py` all_passed true; check_wheel -> all_passed true. README updated to label original report
+  experimental evidence and corrected report/method. `core-only-snapshot-1`
+  untouched.

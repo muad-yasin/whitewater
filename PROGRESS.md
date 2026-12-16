@@ -15,8 +15,8 @@ acceptance-verified while any exit check is unrun/unverified.
   fixture runs recorded).
 - M1 (capture/recovery/store integrity): implementation-complete yes;
   review-complete yes for approved commits (38cdcd2 amended, 7e21748/1143d32/
-  b3a4438); acceptance-verified: NO (Check 3 passed on 100k; Check 6 pending;
-  C9 off-state refusal by tests).
+  b3a4438, 42a4499/817ec82/18c1667); acceptance-verified: YES (Check 3 passed
+  on 100k; Check 6 passed; C9 off-state refusal by tests).
 - M2 (checkpoint exposure): implementation-complete yes; review-complete yes
   for approved commits (38cdcd2 amended, 7e21748/1143d32/b3a4438);
   acceptance-verified: YES (Checks 1 source-partitioned and round-robin oracle
@@ -27,9 +27,9 @@ acceptance-verified while any exit check is unrun/unverified.
   acceptance-verified: YES (Check 5 ran and passed on run E store, all core
   fault rows; extension model-entry row not run, off per 5.5).
 - M4 (rebuild/repair): implementation-complete yes; review-complete yes for
-  approved commits; acceptance-verified: NO (Check 7 basic/withdraw A actions
-  passed; full Check 7 core rows pending swapped/off-state verification; Check
-  9 pending 10k repair, run E restart/stale cache/wrong report).
+  approved commits; acceptance-verified: YES (full Check 7 core rows passed
+  incl. swapped-winner attribution/identity and off-state; Check 9 passed on
+  10k both layouts + run E restart/exact-rerun/stale-cache/wrong-report).
 - M5 (baselines/measurements): implementation-complete NOT complete (baseline
   combination runner/recorder path still a stub; measure cell layout ignored);
   review-complete no; acceptance-verified no (Check 10 and 5.6 grid unrun;
@@ -47,10 +47,9 @@ acceptance-verified while any exit check is unrun/unverified.
   (OWNER-002 in DECISIONS.md); other five extensions remain out of scope/off.
 - Last own test suite: `PYTHONPATH=src:tests python3 -m pytest tests -q` ->
   33 passed (after Check 5 checkpoint fix).
-- Remaining core work: full Check 7 core rows; Check 9; Check 10
-  (Dolma/OriginBlame baselines + reference points + combinations; reading
-  rules/recorder); 5.6 measurement grid and measure layout fix; then core-only
-  snapshot/tag before Phase B extension work.
+- Remaining core work: Check 10 (Dolma/OriginBlame baselines + reference points
+  + combinations; reading rules/recorder); 5.6 measurement grid and measure
+  layout fix; then core-only snapshot/tag before Phase B extension work.
 
 ## Testing phase log (OWNER-001 lifted; C&C not yet connected)
 
@@ -254,3 +253,38 @@ acceptance-verified while any exit check is unrun/unverified.
   candidate keys/sources. Fixed coverage candidates branches (edge and shard
   map) to include candidate_keys/candidates/sources/member; own pytest 33
   passed; test_l3 added assertion.
+
+
+### External testing results: full Check 7 core rows
+- `PYTHONPATH=src python3 tools/check_requests.py` -> all_passed true:
+  withdraw A answers match hand table; R1 actions x=re-source (to B), p/t/s
+  retire, u keep; b-x promoted; R1 chain attributes A; P/T contains carry
+  process-evidence note; R2 all keep; R1_swapped byte-identical to R1 but
+  different instance id and X occurrence key, attributed to B, actions x keep,
+  p/t/s retire, u keep. Off-state: forbid ban/flagged refused extension_off
+  (API + CLI), published model not covered/not registered, exposure counts not
+  reported (steps/first_exposure only), adapters not read; R3 row not run
+  (generating-model rule off, not built in core).
+
+### External testing results: Check 9 (10k repair + run E restart/stale cache)
+- Tool fixes made for Check 9: rebuild report now emits source_revision
+  occurrences (so source A records retire count is visible for plant-list
+  comparison) and marks promotion/alternative occurrences once; shard action
+  marks shards whose map rows reference a promoted/re-sourced record as
+  rewrite/not keep (per kept-shard definition), with cached ancestor walk;
+  run E builder records mixture_digest_at_training in segment metadata.
+- `CUDA_VISIBLE_DEVICES="" PYTHONPATH=src:tests:tools:tools/megatron_shim
+  .venv/bin/python tools/check_repair.py` -> all_passed true (6m49s):
+  both layouts: source_A_records_retired 2511, derived_records_retired 3,
+  all_affected_retire_count 2514, release action counts keep4/re-source1/
+  retire3/promote1, unresolved 0; R1/R2 actions match plant list; partitioned
+  kept shards shard_C/shard_Z keep (B excluded due b-x promotion, A/B rewrite);
+  round-robin all 20 chunks rewrite; repaired successor shard bin+idx digests
+  equal independent clean-source reference (3 nonempty partitioned, 20
+  round-robin); release multisets equal reference R1/R2; wrong report (one
+  descendant kept) differs; all successor shards answer does not contain;
+  historical R1 still contains. Run E: exposure-free restart ck6; exact-rerun
+  restart step 7 equals first oracle diff (corrected shard3 without T, same
+  settings/seed); stale cache detected for corrected mixture (not for
+  historical), rebuilt cache roles changed 3 and match corrected oracle cache
+  byte-for-byte.

@@ -170,3 +170,16 @@ Per commit: milestone, plan sections served, proposal ids served, checks run.
   L1/L3/L5/L8, 3.3, F1. Proposal ids DEEPSEEKV41FLASH-2 (tokenization
   recovery), DEEPSEEKV41FLASH-3 (legacy/copy recovery). Commands/results:
   check_missing_evidence.py -> all_passed true; own pytest 33 passed.
+
+
+- Check 7/9 external testing + report fixes commit: added
+  tools/check_requests.py and tools/check_repair.py; rebuild update so report
+  includes source revisions and promotion rows once, shard action accounts for
+  promoted/re-sourced ancestors (kept-shard definition); run E builder stores
+  mixture_digest_at_training. Plan sections 4.1-4.4, 5.5 Checks 7/9, 2.3, 1.4,
+  Decision 29/30, plant-list expected counts. Proposal ids SONNET55-3 /
+  DEEPSEEKV41FLASH-3 (rebuild/repair), SONNET55-2 (restart/stale cache).
+  Commands/results: check_requests.py -> all_passed true; check_repair.py ->
+  all_passed true (10k both layouts counts/kept shards/byte digests/multisets/
+  wrong report; runE ck6 restart, exact-rerun step 7 oracle match, stale
+  cache detected/rebuilt matches corrected oracle); own pytest 33 passed.

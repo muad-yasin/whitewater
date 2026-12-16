@@ -214,6 +214,35 @@ class Planner:
         return {"action": "keep", "reason": "no ancestor in scope"}
 
 
+def _referenced_by_promotion(store: Store, planner: Planner, occ_key: str) -> bool:
+    """True when this occurrence or a recorded ancestor is a promoted record
+    (4.1: a shard receiving a promoted/re-sourced record is not "keep")."""
+    if not planner.promotions:
+        return False
+    cache = getattr(planner, "_promo_ref_cache", None)
+    if cache is None:
+        cache = {}
+        planner._promo_ref_cache = cache
+
+    def visit(key: str, depth: int = 0) -> bool:
+        if key in cache:
+            return cache[key]
+        if key in planner.promotions:
+            cache[key] = True
+            return True
+        cache[key] = False  # cycle guard
+        if depth > 64:
+            return False
+        for edge in store.get_edges_for_child(key):
+            for par in store.get_edge_parents(edge["edge_id"]):
+                if visit(par["parent_key"], depth + 1):
+                    cache[key] = True
+                    return True
+        return False
+
+    return visit(occ_key)
+
+
 def _shard_action(store: Store, planner: Planner, shard_id: str) -> dict:
     """One action for a shard artifact (4.1): keep when no record it holds is
     affected and it receives no promoted/re-sourced record; rewrite when it
@@ -244,7 +273,8 @@ def _shard_action(store: Store, planner: Planner, shard_id: str) -> dict:
                 }
             continue
         if r["label"] == "recovered" and r["occurrence_key"]:
-            if r["occurrence_key"] in planner.promotions:
+            if (r["occurrence_key"] in planner.promotions
+                    or _referenced_by_promotion(store, planner, r["occurrence_key"])):
                 affected = True
             act = planner.action(r["occurrence_key"])
             if act["action"] in ("retire", "re-source"):
@@ -270,7 +300,8 @@ def _shard_action(store: Store, planner: Planner, shard_id: str) -> dict:
             cand_keep = False
             cand_unresolved = False
             for c in cands:
-                if c in planner.promotions:
+                if (c in planner.promotions
+                        or _referenced_by_promotion(store, planner, c)):
                     cand_affected = True
                 act = planner.action(c)
                 if act["action"] in ("retire", "re-source"):
@@ -337,8 +368,6 @@ def build_report(store: Store, request: WithdrawRequest,
     for art in store.all_artifacts():
         aid = art["artifact_id"]
         kind = art["kind"]
-        if kind == "source_revision":
-            continue
         if kind == "legacy_import":
             pass
         occs = [o for o in store.get_occurrences(aid)
@@ -389,7 +418,13 @@ def build_report(store: Store, request: WithdrawRequest,
             for line in Path(art["path"]).read_bytes().splitlines(keepends=True):
                 line_bytes.append(len(line))
         for occ in occs:
-            act = planner.action(occ["occurrence_key"])
+            occ_key = occ["occurrence_key"]
+            if occ_key in planner.promotions:
+                prom = planner.promotions[occ_key]
+                act = {"action": "promote", "reason": prom.get("reason"),
+                       "for_child": prom.get("for_child")}
+            else:
+                act = planner.action(occ_key)
             try:
                 line_no = int(str(occ["locator"]).split(":")[-1])
                 nbytes = line_bytes[line_no - 1] if 0 < line_no <= len(line_bytes) else 0
@@ -427,8 +462,12 @@ def build_report(store: Store, request: WithdrawRequest,
             "artifact": aid, "alias": aliases.get(aid), "kind": kind,
             "action": a_action,
         })
-    # Add promotion rows (record actions).
+    # Add promotion rows (record actions) not already emitted with their
+    # source-revision artifact row.
+    emitted_occ = {r["occurrence"] for r in record_rows}
     for occ_key, prom in planner.promotions.items():
+        if occ_key in emitted_occ:
+            continue
         occ = store.get_occurrence(occ_key)
         if not occ:
             continue

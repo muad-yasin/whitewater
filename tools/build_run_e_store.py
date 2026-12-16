@@ -242,6 +242,7 @@ def build():
             sample_offset=0, parent_checkpoint_id=parent_ck,
             metadata={"layout": "source_partitioned",
                       "fixture_spec": "fixture/fixture_spec.md",
+                      "mixture_digest_at_training": store.get_mixture(mid)["snapshot_digest"],
                       **({"operator_step_notes": notes} if notes else {})},
         )
         res = register_segment_traces(store, seg_id)

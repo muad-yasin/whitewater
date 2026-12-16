@@ -338,6 +338,12 @@ def test_m4_report_actions_swapped_release_and_promote():
     ext = ExtensionConfig()
     report = build_report(store, req, ext)
     rows = report["record_actions"]
+    # Report includes source revisions: A's own records retire, B's b-x is
+    # promoted once (4.1; Check 9 action counts against plant list).
+    a_src = [r for r in rows if r.get("alias") == "A@v1"]
+    assert a_src and all(r["action"] == "retire" for r in a_src), a_src
+    b_promo = [r for r in rows if r.get("alias") == "B@v1" and r["action"] == "promote"]
+    assert len(b_promo) == 1, b_promo
     def r1_rows(alias):
         aid = store.resolve(alias)
         return {r["locator"].split(":")[-1]: r for r in rows if r["artifact"] == aid}

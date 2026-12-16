@@ -7,7 +7,7 @@ derivation workloads, real layout shards, real capture-on store metrics and
 capture-off absence of evidence.  Every figure is checked beside its workload.
 """
 from __future__ import annotations
-import argparse, json, sys
+import argparse, hashlib, json, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -154,7 +154,12 @@ def main():
     for path in paths:
         outs.append(_validate_report(path))
     if len(paths) > 1:
-        hashes = {json.loads(p.read_text()).__repr__() for p in paths}
+        def _canonical_digest(path: Path) -> str:
+            obj = json.loads(path.read_text())
+            canonical = json.dumps(obj, sort_keys=True, separators=(",", ":"),
+                                   ensure_ascii=False)
+            return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+        hashes = {_canonical_digest(p) for p in paths}
         assert len(hashes) == 1, (
             "stale .work corrected report differs from committed "
             "measure_report_corrected.json")

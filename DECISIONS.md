@@ -275,3 +275,13 @@ the owner's scope switches and review notes carried by HANDOFF.md.
   in-process so their call instrumentation remains observable; normal report
   runs remain child-isolated. Corrected report regenerated and checked against
   both committed and .work copies.
+
+- **Check 10 reproducibility/evidence**: commit compact recorded evidence
+  under fixture/check10/ as explicit fresh-checkout fallback; the harness
+  prefers local .work evidence/store when present. The fallback records what
+  the authorized local tool runs produced and is not presented as a fresh tool
+  execution. File-level manifest partial sub-answers that are right do not
+  change the combined Check 5/7 cannot_answer outcomes; the report states
+  both explicitly. The native Megatron helpers_cpp extension compile failure
+  is recorded as a residual limitation (pure-Python shim used; native C++
+  extension not exercised).

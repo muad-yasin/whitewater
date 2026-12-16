@@ -1,0 +1,154 @@
+{
+  "tokenizer_100k": {
+    "rows": 100000,
+    "files": 20,
+    "id_order_mismatch_chunks": 0,
+    "loc_not_contiguous_or_out_of_order_chunks": 0,
+    "spans_compared": 100000,
+    "spans_mismatch_vs_team_tokenizer": 100000,
+    "examples": [
+      {
+        "chunk": "chunk_00",
+        "ordinal": 0,
+        "id": "b-r002178",
+        "dolma_span": 18,
+        "team_span": 71
+      },
+      {
+        "chunk": "chunk_00",
+        "ordinal": 1,
+        "id": "b-r015049",
+        "dolma_span": 21,
+        "team_span": 95
+      },
+      {
+        "chunk": "chunk_00",
+        "ordinal": 2,
+        "id": "a-r015565",
+        "dolma_span": 25,
+        "team_span": 111
+      }
+    ],
+    "companion_columns": [
+      "start",
+      "end",
+      "id",
+      "src",
+      "loc"
+    ],
+    "tokenizer": "self-authored BPE tokenizer (vocab 512, trained on fixture/self-authored texts; no pretrained model)",
+    "command": "dolma tokens ... --processes 1 --batch_size 1"
+  },
+  "mixer_100k": {
+    "output_files": 20,
+    "documents": 100000,
+    "provenance_matches": 100000,
+    "bad_examples": []
+  },
+  "mixer_runE": {
+    "output_files": 3,
+    "documents": 9,
+    "provenance_matches": 9,
+    "bad_examples": []
+  },
+  "runE_tokens": [
+    {
+      "start": 0,
+      "end": 32,
+      "id": "b-x",
+      "src": "/home/user/Projects/whitewater/.work/testing/run_e/fixture_store/chunks/shard1.jsonl",
+      "loc": 1
+    },
+    {
+      "start": 32,
+      "end": 65,
+      "id": "z-u",
+      "src": "/home/user/Projects/whitewater/.work/testing/run_e/fixture_store/chunks/shard1.jsonl",
+      "loc": 2
+    },
+    {
+      "start": 65,
+      "end": 92,
+      "id": "z-v",
+      "src": "/home/user/Projects/whitewater/.work/testing/run_e/fixture_store/chunks/shard1.jsonl",
+      "loc": 3
+    },
+    {
+      "start": 0,
+      "end": 32,
+      "id": "b-x",
+      "src": "/home/user/Projects/whitewater/.work/testing/run_e/fixture_store/chunks/shard2.jsonl",
+      "loc": 1
+    },
+    {
+      "start": 32,
+      "end": 65,
+      "id": "z-u",
+      "src": "/home/user/Projects/whitewater/.work/testing/run_e/fixture_store/chunks/shard2.jsonl",
+      "loc": 2
+    },
+    {
+      "start": 65,
+      "end": 92,
+      "id": "z-v",
+      "src": "/home/user/Projects/whitewater/.work/testing/run_e/fixture_store/chunks/shard2.jsonl",
+      "loc": 3
+    },
+    {
+      "start": 0,
+      "end": 75,
+      "id": "t",
+      "src": "/home/user/Projects/whitewater/.work/testing/run_e/fixture_store/chunks/shard3.jsonl",
+      "loc": 1
+    },
+    {
+      "start": 75,
+      "end": 108,
+      "id": "z-u",
+      "src": "/home/user/Projects/whitewater/.work/testing/run_e/fixture_store/chunks/shard3.jsonl",
+      "loc": 2
+    },
+    {
+      "start": 108,
+      "end": 135,
+      "id": "z-v",
+      "src": "/home/user/Projects/whitewater/.work/testing/run_e/fixture_store/chunks/shard3.jsonl",
+      "loc": 3
+    }
+  ],
+  "check6_tokens": [
+    {
+      "start": 0,
+      "end": 75,
+      "id": "t",
+      "src": "/home/user/Projects/whitewater/.work/testing/check6/clean_chunk.jsonl",
+      "loc": 1
+    },
+    {
+      "start": 75,
+      "end": 107,
+      "id": "x2",
+      "src": "/home/user/Projects/whitewater/.work/testing/check6/clean_chunk.jsonl",
+      "loc": 2
+    },
+    {
+      "start": 107,
+      "end": 140,
+      "id": "u",
+      "src": "/home/user/Projects/whitewater/.work/testing/check6/clean_chunk.jsonl",
+      "loc": 3
+    },
+    {
+      "start": 140,
+      "end": 172,
+      "id": "x1",
+      "src": "/home/user/Projects/whitewater/.work/testing/check6/clean_chunk.jsonl",
+      "loc": 4
+    }
+  ],
+  "mixer_runE_provenance": [
+    "shard1.jsonl:1",
+    "shard2.jsonl:1",
+    "shard3.jsonl:1"
+  ]
+}

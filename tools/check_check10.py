@@ -2,10 +2,12 @@
 """Check 10 harness: reading rules, six subjects and recorded outcomes.
 
 Run with: PYTHONPATH=src python3 tools/check_check10.py
-Reads actual outputs from the pinned local Dolma 1.2.1 and OriginBlame 0.2.2
-runs (see .work/testing/check10/*_evidence.json) and records one outcome
-(right / wrong / cannot_answer) for each of the 9 questions x 6 subjects.
-No pass bar and no superiority claim."""
+Uses actual outputs from the pinned local Dolma 1.2.1 and OriginBlame 0.2.2
+runs when present under .work/testing/check10/*_evidence.json, and otherwise
+falls back to the committed recorded evidence under fixture/check10/*.json so
+a fresh checkout can run the harness without ignored .work artifacts.  Records
+one outcome (right / wrong / cannot_answer) for each of the 9 questions x 6
+subjects.  No pass bar and no superiority claim."""
 from __future__ import annotations
 
 import json
@@ -22,6 +24,7 @@ from waterwhite.requests import make_withdraw_request
 from waterwhite.store import Store
 
 WORK = ROOT / ".work" / "testing" / "check10"
+FALLBACK = ROOT / "fixture" / "check10"
 RUN_E = ROOT / ".work" / "testing" / "run_e" / "fixture_store" / "runE_store.sqlite"
 HAND = json.loads((ROOT / "fixture" / "hand_table.json").read_text())
 
@@ -30,105 +33,143 @@ def load_json(path: Path, default=None):
     return json.loads(path.read_text()) if path.exists() else default
 
 
-def reference_points(rec: Check10Recorder):
-    store = Store(RUN_E)
-    try:
-        manifest = FileLevelManifestSubject(store)
-        trace = PositionsOnlyTraceSubject(store)
-        reqA = make_withdraw_request(store, "A")
-        manifest_missing = {
-            "check1_exposure_join": "step-to-sample data-order trace",
-            "check2_cache_states": "step-to-sample data-order trace and cache replay",
-            "check3_tokenization_links": "ordinal-to-record token map",
-            "check4_store_integrity": "mutable per-record/store records for fault injection",
-            "check6_missing_evidence": "record-level edges and candidate sets",
-            "check8_checkpoints": "step-to-sample data-order trace",
-            "check9_repair": "record-level actions and restart comparison",
-        }
-        for q, _ in CORE_QUESTIONS:
-            if q == "check5_coverage_gate":
-                ev = {}
-                for alias, expected in (("R1", "contains"), ("R2", "does not contain")):
-                    aid = store.resolve(alias)
-                    got = manifest.answer_contains(aid, reqA)
-                    ev[alias] = {"manifest_answer": got, "expected": expected,
-                                 "right": got == expected}
-                rec.add(SubjectOutcome(
-                    "file_level_manifest", q, "cannot_answer",
-                    missing_field="record-level edges and mutable store records for fault injection",
-                    evidence={"unmutated_source_questions": ev,
-                              "own_record": "file-level manifest"},
-                ))
-            elif q == "check7_requests":
-                ev = {}
-                for alias in ("R1", "R1_swapped", "R2"):
-                    aid = store.resolve(alias)
-                    expected = HAND["check7_withdraw_A"][alias]["answer"]
-                    got = manifest.answer_contains(aid, reqA)
-                    ev[alias] = {"manifest_answer": got, "expected": expected,
-                                 "right": got == expected}
-                rec.add(SubjectOutcome(
-                    "file_level_manifest", q, "cannot_answer",
-                    missing_field="record-level edges and occurrence locators",
-                    evidence={"contains_source_questions": ev,
-                              "own_record": "file-level manifest"},
-                ))
-            else:
-                rec.add(SubjectOutcome(
-                    "file_level_manifest", q, "cannot_answer",
-                    missing_field=manifest_missing.get(q, "record-level records"),
-                    evidence={"own_record": "file-level manifest"},
-                ))
-        c1 = load_json(ROOT / ".work/testing/run_e/fixture_store/check_results.json")
-        c1rr = load_json(ROOT / ".work/testing/run_e/round_robin/fixture_store/check_result.json")
-        own_mark = ("tool's own output; not an independent baseline; "
-                    "excluded from tally")
-        for q, _ in CORE_QUESTIONS:
-            if q == "check1_exposure_join":
-                ok = bool(c1 and c1.get("all_passed") and c1rr and c1rr.get("all_passed"))
-                rec.add(SubjectOutcome(
-                    "positions_only_trace", q, "right" if ok else "wrong",
-                    own_output_mark=own_mark,
-                    evidence={"stored_trace_rows": trace.rows(),
-                              "oracle_diff_source_partitioned": c1.get("check1_and_8", {})
-                              if c1 else None,
-                              "oracle_diff_round_robin": c1rr},
-                ))
-            elif q == "check2_cache_states":
-                ok = bool(c1 and c1.get("check2"))
-                rec.add(SubjectOutcome(
-                    "positions_only_trace", q, "right" if ok else "wrong",
-                    own_output_mark=own_mark,
-                    evidence={"cache_states": c1.get("check2") if c1 else None},
-                ))
-            else:
-                missing = {
-                    "check3_tokenization_links": "record occurrences and source ids",
-                    "check4_store_integrity": "mutable store records and loud checks",
-                    "check5_coverage_gate": "record-level edges and coverage proof",
-                    "check6_missing_evidence": "source ids and derived-from edges",
-                    "check7_requests": "source ids and derived-from edges",
-                    "check8_checkpoints": "source ids",
-                    "check9_repair": "source ids, derived-from edges and rebuild action policy",
-                }[q]
-                rec.add(SubjectOutcome(
-                    "positions_only_trace", q, "cannot_answer",
-                    missing_field=missing,
-                    evidence={"own_record": "stored step traces (positions only)"},
-                ))
-    finally:
-        store.close()
+def load_evidence(name: str):
+    """Prefer local run evidence; fall back to committed recorded evidence so a
+    fresh checkout is self-contained."""
+    for path in (WORK / name, FALLBACK / name):
+        if path.exists():
+            return load_json(path)
+    raise SystemExit(f"missing evidence file: {WORK / name} or {FALLBACK / name}")
 
+
+def run_e_results():
+    ref = load_evidence("reference_evidence.json")
+    c1_path = ROOT / ".work/testing/run_e/fixture_store/check_results.json"
+    c1rr_path = ROOT / ".work/testing/run_e/round_robin/fixture_store/check_result.json"
+    c1 = load_json(c1_path) if c1_path.exists() else ref["check1_check2_source_partitioned"]
+    c1rr = load_json(c1rr_path) if c1rr_path.exists() else ref["check1_round_robin"]
+    return c1, c1rr
+
+
+def reference_points(rec: Check10Recorder):
+    ref = load_evidence("reference_evidence.json")
+    if RUN_E.exists():
+        store = Store(RUN_E)
+        try:
+            manifest = FileLevelManifestSubject(store)
+            trace = PositionsOnlyTraceSubject(store)
+            reqA = make_withdraw_request(store, "A")
+            trace_rows = trace.rows()
+            c5 = {}
+            for alias, expected in (("R1", "contains"), ("R2", "does not contain")):
+                aid = store.resolve(alias)
+                got = manifest.answer_contains(aid, reqA)
+                c5[alias] = {"manifest_answer": got, "expected": expected,
+                             "right": got == expected}
+            c7 = {}
+            for alias in ("R1", "R1_swapped", "R2"):
+                aid = store.resolve(alias)
+                expected = HAND["check7_withdraw_A"][alias]["answer"]
+                got = manifest.answer_contains(aid, reqA)
+                c7[alias] = {"manifest_answer": got, "expected": expected,
+                             "right": got == expected}
+        finally:
+            store.close()
+    else:
+        # Fresh-checkout fallback: recorded from the same real run E store.
+        trace_rows = ref["positions_only_trace_rows"]
+        c5 = ref["file_level_manifest_sub_answers"]["check5_coverage_gate"]
+        c7 = ref["file_level_manifest_sub_answers"]["check7_requests"]
+    manifest_missing = {
+        "check1_exposure_join": "step-to-sample data-order trace",
+        "check2_cache_states": "step-to-sample data-order trace and cache replay",
+        "check3_tokenization_links": "ordinal-to-record token map",
+        "check4_store_integrity": "mutable per-record/store records for fault injection",
+        "check6_missing_evidence": "record-level edges and candidate sets",
+        "check8_checkpoints": "step-to-sample data-order trace",
+        "check9_repair": "record-level actions and restart comparison",
+    }
+    for q, _ in CORE_QUESTIONS:
+        if q == "check5_coverage_gate":
+            rec.add(SubjectOutcome(
+                "file_level_manifest", q, "cannot_answer",
+                missing_field="record-level edges and mutable store records for fault injection",
+                evidence={
+                    "unmutated_source_questions": c5,
+                    "partial_sub_answers_are_right": all(v["right"] for v in c5.values()),
+                    "combined_outcome": "cannot_answer",
+                    "clarification": (
+                        "The R1/R2 file-level manifest sub-answers are right, "
+                        "but the combined Check 5 outcome is cannot_answer: the "
+                        "file-level manifest has no record-level edges or "
+                        "mutable store records for the Check 5 fault-injection "
+                        "combined gate."),
+                    "own_record": "file-level manifest",
+                },
+            ))
+        elif q == "check7_requests":
+            rec.add(SubjectOutcome(
+                "file_level_manifest", q, "cannot_answer",
+                missing_field="record-level edges and occurrence locators",
+                evidence={
+                    "contains_source_questions": c7,
+                    "partial_sub_answers_are_right": all(v["right"] for v in c7.values()),
+                    "combined_outcome": "cannot_answer",
+                    "clarification": (
+                        "The unmutated contains-source sub-answers for "
+                        "R1/R1_swapped/R2 are right, but the combined Check 7 "
+                        "outcome is cannot_answer: the file-level manifest has "
+                        "no record-level edges, occurrence locators, rebuild "
+                        "actions or instance-id identity records."),
+                    "own_record": "file-level manifest",
+                },
+            ))
+        else:
+            rec.add(SubjectOutcome(
+                "file_level_manifest", q, "cannot_answer",
+                missing_field=manifest_missing.get(q, "record-level records"),
+                evidence={"own_record": "file-level manifest"},
+            ))
+    c1, c1rr = run_e_results()
+    own_mark = ("tool's own output; not an independent baseline; "
+                "excluded from tally")
+    for q, _ in CORE_QUESTIONS:
+        if q == "check1_exposure_join":
+            ok = bool(c1 and c1.get("all_passed") and c1rr and c1rr.get("all_passed"))
+            rec.add(SubjectOutcome(
+                "positions_only_trace", q, "right" if ok else "wrong",
+                own_output_mark=own_mark,
+                evidence={"stored_trace_rows": trace_rows,
+                          "oracle_diff_source_partitioned": c1.get("check1_and_8", {})
+                          if c1 else None,
+                          "oracle_diff_round_robin": c1rr},
+            ))
+        elif q == "check2_cache_states":
+            ok = bool(c1 and c1.get("check2"))
+            rec.add(SubjectOutcome(
+                "positions_only_trace", q, "right" if ok else "wrong",
+                own_output_mark=own_mark,
+                evidence={"cache_states": c1.get("check2") if c1 else None},
+            ))
+        else:
+            missing = {
+                "check3_tokenization_links": "record occurrences and source ids",
+                "check4_store_integrity": "mutable store records and loud checks",
+                "check5_coverage_gate": "record-level edges and coverage proof",
+                "check6_missing_evidence": "source ids and derived-from edges",
+                "check7_requests": "source ids and derived-from edges",
+                "check8_checkpoints": "source ids",
+                "check9_repair": "source ids, derived-from edges and rebuild action policy",
+            }[q]
+            rec.add(SubjectOutcome(
+                "positions_only_trace", q, "cannot_answer",
+                missing_field=missing,
+                evidence={"own_record": "stored step traces (positions only)"},
+            ))
 
 def existing_tools(rec: Check10Recorder):
-    dev_path = WORK / "dolma_evidence.json"
-    oev_path = WORK / "originblame_evidence.json"
-    if not dev_path.exists():
-        raise SystemExit(f"missing Dolma evidence file: {dev_path}")
-    if not oev_path.exists():
-        raise SystemExit(f"missing OriginBlame evidence file: {oev_path}")
-    dev = load_json(dev_path)
-    oev = load_json(oev_path)
+    dev = load_evidence("dolma_evidence.json")
+    oev = load_evidence("originblame_evidence.json")
     tok = dev.get("tokenizer_100k", {})
     mixr = dev.get("mixer_100k", {})
     mixe = dev.get("mixer_runE", {})
@@ -140,8 +181,9 @@ def existing_tools(rec: Check10Recorder):
         raise SystemExit("Dolma evidence missing 100k mixer documents")
     if oev.get("document_index_records", 0) < 1:
         raise SystemExit("OriginBlame evidence missing document-index records")
-    c1 = load_json(ROOT / ".work/testing/run_e/fixture_store/check_results.json", {})
-    c1rr = load_json(ROOT / ".work/testing/run_e/round_robin/fixture_store/check_result.json", {})
+    c1, c1rr = run_e_results()
+    c1 = c1 or {}
+    c1rr = c1rr or {}
     dolma_ver = "1.2.1"
     ob_ver = "0.2.2"
     # ---- Dolma toolkit alone ----
@@ -214,11 +256,13 @@ def existing_tools(rec: Check10Recorder):
                        "re-source/promote/retire; artifact instance id for "
                        "identical-byte history separation"),
         evidence={"tool_version": dolma_ver,
-                  "mixer_runE_provenance": [
-                      json.loads(p.read_text().splitlines()[0])["metadata"]["provenance"]
-                      for p in sorted((ROOT / ".work/testing/check10/dolma/mix_runE/mixed/documents").rglob("*.jsonl"))[:3]
-                      if p.read_text().strip()
-                  ] if (ROOT / ".work/testing/check10/dolma/mix_runE/mixed/documents").exists() else []},
+                  "mixer_runE_provenance": (
+                      dev.get("mixer_runE_provenance")
+                      if dev.get("mixer_runE_provenance") is not None else [
+                          json.loads(p.read_text().splitlines()[0])["metadata"]["provenance"]
+                          for p in sorted((ROOT / ".work/testing/check10/dolma/mix_runE/mixed/documents").rglob("*.jsonl"))[:3]
+                          if p.read_text().strip()
+                      ] if (ROOT / ".work/testing/check10/dolma/mix_runE/mixed/documents").exists() else [])},
     ))
     rec.add(SubjectOutcome(
         "dolma_toolkit", "check8_checkpoints", "cannot_answer",
@@ -461,6 +505,12 @@ def main():
         "OriginBlame ran locally in .work/venvs/originblame via the installed package's Python/native API on copied replica runE chunk output; 9 document-index entries, source sections, native blame/show verified; no GPT-2 pretrained tokenizer downloaded so no token-index entries exist.",
         "OriginBlame 0.2.2 CLI packaging defects observed: 'ob clean' imports missing ob.clean; CLI blame passes int line but native blame expects line content string; native clean()/blame() used and documented; tool itself ran.",
         "No research datasets or pretrained models were downloaded; no substitute existing tool was used.",
+        "Check 10 fresh-checkout reproducibility: ignored .work evidence is preferred when present; otherwise the harness falls back to committed recorded evidence under fixture/check10/ (dolma/originblame evidence, run E check results and reference sub-answers/trace rows) without rerunning external tools.",
+        "Megatron oracle residual limitation: core_v0.20.0 tokenizer/GPTDataset/BlendedDataset/MegatronPretrainingSampler ran natively, but the C++ helpers_cpp extension could not compile here because /usr/include/python3.14/Python.h is absent. build_sample_idx_int32/64, build_blending_indices and build_exhaustive_blending_indices used the pure-Python shim tools/megatron_shim/helpers_shim.py; the native C++ helper extension itself was not built or exercised.",
+    ]
+    report["interpretation_notes"] = [
+        "file_level_manifest partial sub-answers vs combined outcomes: for check5_coverage_gate the R1/R2 file-level manifest sub-answers are right, yet the combined Check 5 outcome is cannot_answer (no record-level edges or mutable store records for fault injection). For check7_requests the unmutated contains-source sub-answers R1/R1_swapped/R2 are right, yet the combined Check 7 outcome is cannot_answer (no record-level edges/occurrences, rebuild actions or instance-id identity records).",
+        "Refers to the six subjects of Check 10 (file-level manifest, positions-only trace, Dolma alone, OriginBlame alone, and the two positions-only combinations); no pass bar and no superiority claim.",
     ]
     (WORK / "check10_report.json").write_text(json.dumps(report, indent=2))
     print(json.dumps({

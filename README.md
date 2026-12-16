@@ -129,7 +129,11 @@ External testing (OWNER-001 lifted) has been run and reported: Megatron-LM
 the coverage gate/faults (Check 5), recovery without capture (Check 6), full
 requests (Check 7), 10k repair and run E restart/stale cache (Check 9),
 Check 10 baseline runs (local Dolma 1.2.1 and OriginBlame 0.2.2; versions in
-`fixture/check10_tool_versions.txt`, outcomes in `check10_report.json`), and
+`fixture/check10_tool_versions.txt`, outcomes in `check10_report.json`; a
+fresh checkout can run `tools/check_check10.py` using recorded fallback
+evidence under `fixture/check10/`, and the report clarifies file-level
+manifest partial sub-answers vs combined cannot_answer outcomes and the
+Megatron `helpers_cpp` pure-Python shim limitation), and
 the full Section 5.6 grid. The original measurement report
 (`measure_report.json`) is preserved as experimental evidence; the corrected
 measurement method and report are `measure_report_corrected.json`

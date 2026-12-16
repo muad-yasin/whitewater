@@ -1,0 +1,196 @@
+{
+  "tool": "originblame",
+  "version": "0.2.2",
+  "ob_dir": "/home/user/Projects/whitewater/.work/testing/check10/originblame_repo",
+  "document_index_records": 9,
+  "documents": [
+    {
+      "file": "output/shard1.jsonl",
+      "line_hash": "5ef62dc6bfebd8aaf39c9576c9ff96561a498b86059c17b489429b6933b7e6b8",
+      "revoked": false,
+      "source_type": "track",
+      "sources": [
+        "a059886f5ba2f20991ebe3f404129e4c10f2ca114c89cff97ef73c4b22150c7f"
+      ]
+    },
+    {
+      "file": "output/shard2.jsonl",
+      "line_hash": "5ef62dc6bfebd8aaf39c9576c9ff96561a498b86059c17b489429b6933b7e6b8",
+      "revoked": false,
+      "source_type": "track",
+      "sources": [
+        "a059886f5ba2f20991ebe3f404129e4c10f2ca114c89cff97ef73c4b22150c7f"
+      ]
+    },
+    {
+      "file": "output/shard1.jsonl",
+      "line_hash": "908ec84ecf6cbdd9927be6936ae9da997d8799d73e36571a767a060a6adea851",
+      "revoked": false,
+      "source_type": "track",
+      "sources": [
+        "d660bde5e8600be48cd84f872df22a9a48086b4e40a5278de50d70cbbf5b23e7"
+      ]
+    },
+    {
+      "file": "output/shard2.jsonl",
+      "line_hash": "908ec84ecf6cbdd9927be6936ae9da997d8799d73e36571a767a060a6adea851",
+      "revoked": false,
+      "source_type": "track",
+      "sources": [
+        "d660bde5e8600be48cd84f872df22a9a48086b4e40a5278de50d70cbbf5b23e7"
+      ]
+    },
+    {
+      "file": "output/shard3.jsonl",
+      "line_hash": "908ec84ecf6cbdd9927be6936ae9da997d8799d73e36571a767a060a6adea851",
+      "revoked": false,
+      "source_type": "track",
+      "sources": [
+        "d660bde5e8600be48cd84f872df22a9a48086b4e40a5278de50d70cbbf5b23e7"
+      ]
+    },
+    {
+      "file": "output/shard1.jsonl",
+      "line_hash": "56b13317cbb91e2594951305c161bd5dc32b984adc6cfc58f416921be5f0dde7",
+      "revoked": false,
+      "source_type": "track",
+      "sources": [
+        "d660bde5e8600be48cd84f872df22a9a48086b4e40a5278de50d70cbbf5b23e7"
+      ]
+    },
+    {
+      "file": "output/shard2.jsonl",
+      "line_hash": "56b13317cbb91e2594951305c161bd5dc32b984adc6cfc58f416921be5f0dde7",
+      "revoked": false,
+      "source_type": "track",
+      "sources": [
+        "d660bde5e8600be48cd84f872df22a9a48086b4e40a5278de50d70cbbf5b23e7"
+      ]
+    },
+    {
+      "file": "output/shard3.jsonl",
+      "line_hash": "56b13317cbb91e2594951305c161bd5dc32b984adc6cfc58f416921be5f0dde7",
+      "revoked": false,
+      "source_type": "track",
+      "sources": [
+        "d660bde5e8600be48cd84f872df22a9a48086b4e40a5278de50d70cbbf5b23e7"
+      ]
+    },
+    {
+      "file": "output/shard3.jsonl",
+      "line_hash": "79ab2b95f32d80248b4fecdc321dcd418abd8f4f5c039bd22a62e0b10ed8030b",
+      "revoked": false,
+      "source_type": "track",
+      "sources": [
+        "9d04b5df3df9c7be425e1b78824ad303f2902784f9d28b7bb72f4ede1164c444"
+      ]
+    }
+  ],
+  "tokenizers": [],
+  "blame_shard3_line1_t": [
+    {
+      "file": "output/shard3.jsonl",
+      "line_hash": "79ab2b95f32d80248b4fecdc321dcd418abd8f4f5c039bd22a62e0b10ed8030b",
+      "sources": [
+        "9d04b5df3df9c7be425e1b78824ad303f2902784f9d28b7bb72f4ede1164c444"
+      ]
+    }
+  ],
+  "blame_shard3_line2_u": [
+    {
+      "file": "output/shard1.jsonl",
+      "line_hash": "908ec84ecf6cbdd9927be6936ae9da997d8799d73e36571a767a060a6adea851",
+      "sources": [
+        "d660bde5e8600be48cd84f872df22a9a48086b4e40a5278de50d70cbbf5b23e7"
+      ]
+    },
+    {
+      "file": "output/shard2.jsonl",
+      "line_hash": "908ec84ecf6cbdd9927be6936ae9da997d8799d73e36571a767a060a6adea851",
+      "sources": [
+        "d660bde5e8600be48cd84f872df22a9a48086b4e40a5278de50d70cbbf5b23e7"
+      ]
+    },
+    {
+      "file": "output/shard3.jsonl",
+      "line_hash": "908ec84ecf6cbdd9927be6936ae9da997d8799d73e36571a767a060a6adea851",
+      "sources": [
+        "d660bde5e8600be48cd84f872df22a9a48086b4e40a5278de50d70cbbf5b23e7"
+      ]
+    }
+  ],
+  "show_author_Fixture_B": [
+    {
+      "file": "output/shard1.jsonl",
+      "line_hash": "5ef62dc6bfebd8aaf39c9576c9ff96561a498b86059c17b489429b6933b7e6b8",
+      "sources": [
+        "a059886f5ba2f20991ebe3f404129e4c10f2ca114c89cff97ef73c4b22150c7f"
+      ]
+    },
+    {
+      "file": "output/shard2.jsonl",
+      "line_hash": "5ef62dc6bfebd8aaf39c9576c9ff96561a498b86059c17b489429b6933b7e6b8",
+      "sources": [
+        "a059886f5ba2f20991ebe3f404129e4c10f2ca114c89cff97ef73c4b22150c7f"
+      ]
+    }
+  ],
+  "show_author_Fixture_Z": [
+    {
+      "file": "output/shard1.jsonl",
+      "line_hash": "908ec84ecf6cbdd9927be6936ae9da997d8799d73e36571a767a060a6adea851",
+      "sources": [
+        "d660bde5e8600be48cd84f872df22a9a48086b4e40a5278de50d70cbbf5b23e7"
+      ]
+    },
+    {
+      "file": "output/shard2.jsonl",
+      "line_hash": "908ec84ecf6cbdd9927be6936ae9da997d8799d73e36571a767a060a6adea851",
+      "sources": [
+        "d660bde5e8600be48cd84f872df22a9a48086b4e40a5278de50d70cbbf5b23e7"
+      ]
+    },
+    {
+      "file": "output/shard3.jsonl",
+      "line_hash": "908ec84ecf6cbdd9927be6936ae9da997d8799d73e36571a767a060a6adea851",
+      "sources": [
+        "d660bde5e8600be48cd84f872df22a9a48086b4e40a5278de50d70cbbf5b23e7"
+      ]
+    },
+    {
+      "file": "output/shard1.jsonl",
+      "line_hash": "56b13317cbb91e2594951305c161bd5dc32b984adc6cfc58f416921be5f0dde7",
+      "sources": [
+        "d660bde5e8600be48cd84f872df22a9a48086b4e40a5278de50d70cbbf5b23e7"
+      ]
+    },
+    {
+      "file": "output/shard2.jsonl",
+      "line_hash": "56b13317cbb91e2594951305c161bd5dc32b984adc6cfc58f416921be5f0dde7",
+      "sources": [
+        "d660bde5e8600be48cd84f872df22a9a48086b4e40a5278de50d70cbbf5b23e7"
+      ]
+    },
+    {
+      "file": "output/shard3.jsonl",
+      "line_hash": "56b13317cbb91e2594951305c161bd5dc32b984adc6cfc58f416921be5f0dde7",
+      "sources": [
+        "d660bde5e8600be48cd84f872df22a9a48086b4e40a5278de50d70cbbf5b23e7"
+      ]
+    }
+  ],
+  "show_author_Fixture_Gen": [
+    {
+      "file": "output/shard3.jsonl",
+      "line_hash": "79ab2b95f32d80248b4fecdc321dcd418abd8f4f5c039bd22a62e0b10ed8030b",
+      "sources": [
+        "9d04b5df3df9c7be425e1b78824ad303f2902784f9d28b7bb72f4ede1164c444"
+      ]
+    }
+  ],
+  "notes": [
+    "CLI clean failed: ModuleNotFoundError ob.clean; native clean() used (merged 9 PID records).",
+    "CLI blame passes int line but native blame expects line content string; native blame used.",
+    "No GPT-2 pretrained tokenizer downloaded (owner condition); no token-index entries built; document-index only."
+  ]
+}

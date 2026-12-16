@@ -1,0 +1,1188 @@
+{
+  "recorded_from": "real run E fixture store and oracle check results (recorded evidence fallback; no tools re-run)",
+  "positions_only_trace_rows": [
+    {
+      "run": "runE",
+      "step": 1,
+      "coverage_mark": "whole",
+      "rows": [
+        {
+          "sample_index": 0,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 1,
+          "token_start": 91,
+          "token_end": 124
+        },
+        {
+          "sample_index": 1,
+          "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+          "ordinal": 1,
+          "token_start": 91,
+          "token_end": 124
+        },
+        {
+          "sample_index": 2,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 1,
+          "token_start": 98,
+          "token_end": 131
+        },
+        {
+          "sample_index": 3,
+          "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+          "ordinal": 1,
+          "token_start": 98,
+          "token_end": 131
+        }
+      ]
+    },
+    {
+      "run": "runE",
+      "step": 2,
+      "coverage_mark": "whole",
+      "rows": [
+        {
+          "sample_index": 0,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 0,
+          "token_start": 21,
+          "token_end": 54
+        },
+        {
+          "sample_index": 1,
+          "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+          "ordinal": 0,
+          "token_start": 21,
+          "token_end": 54
+        },
+        {
+          "sample_index": 2,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 2,
+          "token_start": 194,
+          "token_end": 219
+        },
+        {
+          "sample_index": 2,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 0,
+          "token_start": 0,
+          "token_end": 8
+        },
+        {
+          "sample_index": 3,
+          "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+          "ordinal": 2,
+          "token_start": 194,
+          "token_end": 219
+        },
+        {
+          "sample_index": 3,
+          "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+          "ordinal": 0,
+          "token_start": 0,
+          "token_end": 8
+        }
+      ]
+    },
+    {
+      "run": "runE",
+      "step": 3,
+      "coverage_mark": "whole",
+      "rows": [
+        {
+          "sample_index": 0,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 1,
+          "token_start": 130,
+          "token_end": 158
+        },
+        {
+          "sample_index": 0,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 2,
+          "token_start": 158,
+          "token_end": 163
+        },
+        {
+          "sample_index": 1,
+          "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+          "ordinal": 1,
+          "token_start": 130,
+          "token_end": 158
+        },
+        {
+          "sample_index": 1,
+          "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+          "ordinal": 2,
+          "token_start": 158,
+          "token_end": 163
+        },
+        {
+          "sample_index": 2,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 0,
+          "token_start": 2,
+          "token_end": 35
+        },
+        {
+          "sample_index": 3,
+          "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+          "ordinal": 0,
+          "token_start": 2,
+          "token_end": 35
+        }
+      ]
+    },
+    {
+      "run": "runE",
+      "step": 4,
+      "coverage_mark": "whole",
+      "rows": [
+        {
+          "sample_index": 0,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 0,
+          "token_start": 7,
+          "token_end": 40
+        },
+        {
+          "sample_index": 1,
+          "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+          "ordinal": 0,
+          "token_start": 7,
+          "token_end": 40
+        },
+        {
+          "sample_index": 2,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 2,
+          "token_start": 174,
+          "token_end": 207
+        },
+        {
+          "sample_index": 3,
+          "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+          "ordinal": 2,
+          "token_start": 174,
+          "token_end": 207
+        }
+      ]
+    },
+    {
+      "run": "runE",
+      "step": 5,
+      "coverage_mark": "whole",
+      "rows": [
+        {
+          "sample_index": 0,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 1,
+          "token_start": 134,
+          "token_end": 158
+        },
+        {
+          "sample_index": 0,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 1,
+          "token_start": 83,
+          "token_end": 92
+        },
+        {
+          "sample_index": 1,
+          "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+          "ordinal": 1,
+          "token_start": 134,
+          "token_end": 158
+        },
+        {
+          "sample_index": 1,
+          "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+          "ordinal": 1,
+          "token_start": 83,
+          "token_end": 92
+        },
+        {
+          "sample_index": 2,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 1,
+          "token_start": 155,
+          "token_end": 158
+        },
+        {
+          "sample_index": 2,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 1,
+          "token_start": 83,
+          "token_end": 113
+        },
+        {
+          "sample_index": 3,
+          "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+          "ordinal": 1,
+          "token_start": 155,
+          "token_end": 158
+        },
+        {
+          "sample_index": 3,
+          "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+          "ordinal": 1,
+          "token_start": 83,
+          "token_end": 113
+        }
+      ]
+    },
+    {
+      "run": "runE",
+      "step": 6,
+      "coverage_mark": "whole",
+      "rows": [
+        {
+          "sample_index": 0,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 0,
+          "token_start": 3,
+          "token_end": 36
+        },
+        {
+          "sample_index": 1,
+          "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+          "ordinal": 0,
+          "token_start": 3,
+          "token_end": 36
+        },
+        {
+          "sample_index": 2,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 1,
+          "token_start": 102,
+          "token_end": 135
+        },
+        {
+          "sample_index": 3,
+          "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+          "ordinal": 1,
+          "token_start": 102,
+          "token_end": 135
+        }
+      ]
+    },
+    {
+      "run": "runE",
+      "step": 7,
+      "coverage_mark": "whole",
+      "rows": [
+        {
+          "sample_index": 0,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 1,
+          "token_start": 91,
+          "token_end": 124
+        },
+        {
+          "sample_index": 1,
+          "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+          "ordinal": 1,
+          "token_start": 91,
+          "token_end": 124
+        },
+        {
+          "sample_index": 2,
+          "shard_id": "bdaf79da3eabe6ab1640b7b7509de148e916a157f6c913669c4ee0e35fcc42e6",
+          "ordinal": 1,
+          "token_start": 147,
+          "token_end": 166
+        },
+        {
+          "sample_index": 2,
+          "shard_id": "bdaf79da3eabe6ab1640b7b7509de148e916a157f6c913669c4ee0e35fcc42e6",
+          "ordinal": 0,
+          "token_start": 0,
+          "token_end": 14
+        },
+        {
+          "sample_index": 3,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 1,
+          "token_start": 98,
+          "token_end": 131
+        }
+      ]
+    },
+    {
+      "run": "runE",
+      "step": 8,
+      "coverage_mark": "half",
+      "rows": [
+        {
+          "sample_index": 0,
+          "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+          "ordinal": 1,
+          "token_start": 98,
+          "token_end": 131
+        },
+        {
+          "sample_index": 1,
+          "shard_id": "bdaf79da3eabe6ab1640b7b7509de148e916a157f6c913669c4ee0e35fcc42e6",
+          "ordinal": 2,
+          "token_start": 182,
+          "token_end": 215
+        },
+        {
+          "sample_index": 2,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 0,
+          "token_start": 21,
+          "token_end": 54
+        },
+        {
+          "sample_index": 3,
+          "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+          "ordinal": 0,
+          "token_start": 21,
+          "token_end": 37
+        }
+      ]
+    },
+    {
+      "run": "runE",
+      "step": 9,
+      "coverage_mark": "whole",
+      "rows": [
+        {
+          "sample_index": 0,
+          "shard_id": "bdaf79da3eabe6ab1640b7b7509de148e916a157f6c913669c4ee0e35fcc42e6",
+          "ordinal": 0,
+          "token_start": 83,
+          "token_end": 91
+        },
+        {
+          "sample_index": 0,
+          "shard_id": "bdaf79da3eabe6ab1640b7b7509de148e916a157f6c913669c4ee0e35fcc42e6",
+          "ordinal": 1,
+          "token_start": 91,
+          "token_end": 116
+        },
+        {
+          "sample_index": 1,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 2,
+          "token_start": 194,
+          "token_end": 219
+        },
+        {
+          "sample_index": 1,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 0,
+          "token_start": 0,
+          "token_end": 8
+        },
+        {
+          "sample_index": 2,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 1,
+          "token_start": 130,
+          "token_end": 158
+        },
+        {
+          "sample_index": 2,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 2,
+          "token_start": 158,
+          "token_end": 163
+        },
+        {
+          "sample_index": 3,
+          "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+          "ordinal": 2,
+          "token_start": 194,
+          "token_end": 219
+        },
+        {
+          "sample_index": 3,
+          "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+          "ordinal": 0,
+          "token_start": 0,
+          "token_end": 8
+        }
+      ]
+    },
+    {
+      "run": "runE",
+      "step": 10,
+      "coverage_mark": "whole",
+      "rows": [
+        {
+          "sample_index": 0,
+          "shard_id": "bdaf79da3eabe6ab1640b7b7509de148e916a157f6c913669c4ee0e35fcc42e6",
+          "ordinal": 0,
+          "token_start": 50,
+          "token_end": 83
+        },
+        {
+          "sample_index": 1,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 0,
+          "token_start": 2,
+          "token_end": 35
+        },
+        {
+          "sample_index": 2,
+          "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+          "ordinal": 1,
+          "token_start": 130,
+          "token_end": 158
+        },
+        {
+          "sample_index": 2,
+          "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+          "ordinal": 2,
+          "token_start": 158,
+          "token_end": 163
+        },
+        {
+          "sample_index": 3,
+          "shard_id": "bdaf79da3eabe6ab1640b7b7509de148e916a157f6c913669c4ee0e35fcc42e6",
+          "ordinal": 1,
+          "token_start": 118,
+          "token_end": 151
+        }
+      ]
+    },
+    {
+      "run": "runE",
+      "step": 11,
+      "coverage_mark": "whole",
+      "rows": [
+        {
+          "sample_index": 0,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 0,
+          "token_start": 7,
+          "token_end": 40
+        },
+        {
+          "sample_index": 1,
+          "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+          "ordinal": 0,
+          "token_start": 2,
+          "token_end": 35
+        },
+        {
+          "sample_index": 2,
+          "shard_id": "bdaf79da3eabe6ab1640b7b7509de148e916a157f6c913669c4ee0e35fcc42e6",
+          "ordinal": 1,
+          "token_start": 150,
+          "token_end": 166
+        },
+        {
+          "sample_index": 2,
+          "shard_id": "bdaf79da3eabe6ab1640b7b7509de148e916a157f6c913669c4ee0e35fcc42e6",
+          "ordinal": 2,
+          "token_start": 166,
+          "token_end": 183
+        },
+        {
+          "sample_index": 3,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 2,
+          "token_start": 174,
+          "token_end": 207
+        }
+      ]
+    },
+    {
+      "run": "runE",
+      "step": 12,
+      "coverage_mark": "whole",
+      "rows": [
+        {
+          "sample_index": 0,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 1,
+          "token_start": 134,
+          "token_end": 158
+        },
+        {
+          "sample_index": 0,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 1,
+          "token_start": 83,
+          "token_end": 92
+        },
+        {
+          "sample_index": 1,
+          "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+          "ordinal": 0,
+          "token_start": 7,
+          "token_end": 40
+        },
+        {
+          "sample_index": 2,
+          "shard_id": "bdaf79da3eabe6ab1640b7b7509de148e916a157f6c913669c4ee0e35fcc42e6",
+          "ordinal": 0,
+          "token_start": 45,
+          "token_end": 78
+        },
+        {
+          "sample_index": 3,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 1,
+          "token_start": 155,
+          "token_end": 158
+        },
+        {
+          "sample_index": 3,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 1,
+          "token_start": 83,
+          "token_end": 113
+        }
+      ]
+    },
+    {
+      "run": "runD",
+      "step": 10,
+      "coverage_mark": "whole",
+      "rows": [
+        {
+          "sample_index": 0,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 1,
+          "token_start": 118,
+          "token_end": 151
+        },
+        {
+          "sample_index": 1,
+          "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+          "ordinal": 1,
+          "token_start": 118,
+          "token_end": 151
+        },
+        {
+          "sample_index": 2,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 0,
+          "token_start": 45,
+          "token_end": 78
+        },
+        {
+          "sample_index": 3,
+          "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+          "ordinal": 0,
+          "token_start": 45,
+          "token_end": 78
+        }
+      ]
+    },
+    {
+      "run": "runD",
+      "step": 11,
+      "coverage_mark": "whole",
+      "rows": [
+        {
+          "sample_index": 0,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 0,
+          "token_start": 13,
+          "token_end": 46
+        },
+        {
+          "sample_index": 1,
+          "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+          "ordinal": 0,
+          "token_start": 13,
+          "token_end": 46
+        },
+        {
+          "sample_index": 2,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 1,
+          "token_start": 86,
+          "token_end": 119
+        },
+        {
+          "sample_index": 3,
+          "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+          "ordinal": 1,
+          "token_start": 86,
+          "token_end": 119
+        }
+      ]
+    },
+    {
+      "run": "runD",
+      "step": 12,
+      "coverage_mark": "whole",
+      "rows": [
+        {
+          "sample_index": 0,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 1,
+          "token_start": 139,
+          "token_end": 158
+        },
+        {
+          "sample_index": 0,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 0,
+          "token_start": 0,
+          "token_end": 14
+        },
+        {
+          "sample_index": 1,
+          "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+          "ordinal": 1,
+          "token_start": 139,
+          "token_end": 158
+        },
+        {
+          "sample_index": 1,
+          "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+          "ordinal": 0,
+          "token_start": 0,
+          "token_end": 14
+        },
+        {
+          "sample_index": 2,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 0,
+          "token_start": 26,
+          "token_end": 59
+        },
+        {
+          "sample_index": 3,
+          "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+          "ordinal": 0,
+          "token_start": 26,
+          "token_end": 59
+        }
+      ]
+    },
+    {
+      "run": "runY",
+      "step": 7,
+      "coverage_mark": "whole",
+      "rows": [
+        {
+          "sample_index": 0,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 0,
+          "token_start": 79,
+          "token_end": 83
+        },
+        {
+          "sample_index": 0,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 1,
+          "token_start": 83,
+          "token_end": 112
+        },
+        {
+          "sample_index": 1,
+          "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+          "ordinal": 0,
+          "token_start": 79,
+          "token_end": 83
+        },
+        {
+          "sample_index": 1,
+          "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+          "ordinal": 1,
+          "token_start": 83,
+          "token_end": 112
+        },
+        {
+          "sample_index": 2,
+          "shard_id": "bdaf79da3eabe6ab1640b7b7509de148e916a157f6c913669c4ee0e35fcc42e6",
+          "ordinal": 2,
+          "token_start": 202,
+          "token_end": 227
+        },
+        {
+          "sample_index": 2,
+          "shard_id": "bdaf79da3eabe6ab1640b7b7509de148e916a157f6c913669c4ee0e35fcc42e6",
+          "ordinal": 2,
+          "token_start": 166,
+          "token_end": 174
+        },
+        {
+          "sample_index": 3,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 2,
+          "token_start": 184,
+          "token_end": 217
+        }
+      ]
+    },
+    {
+      "run": "runY",
+      "step": 8,
+      "coverage_mark": "whole",
+      "rows": [
+        {
+          "sample_index": 0,
+          "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+          "ordinal": 2,
+          "token_start": 184,
+          "token_end": 217
+        },
+        {
+          "sample_index": 1,
+          "shard_id": "bdaf79da3eabe6ab1640b7b7509de148e916a157f6c913669c4ee0e35fcc42e6",
+          "ordinal": 1,
+          "token_start": 165,
+          "token_end": 166
+        },
+        {
+          "sample_index": 1,
+          "shard_id": "bdaf79da3eabe6ab1640b7b7509de148e916a157f6c913669c4ee0e35fcc42e6",
+          "ordinal": 2,
+          "token_start": 166,
+          "token_end": 198
+        },
+        {
+          "sample_index": 2,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 1,
+          "token_start": 144,
+          "token_end": 158
+        },
+        {
+          "sample_index": 2,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 0,
+          "token_start": 0,
+          "token_end": 19
+        },
+        {
+          "sample_index": 3,
+          "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+          "ordinal": 1,
+          "token_start": 144,
+          "token_end": 158
+        },
+        {
+          "sample_index": 3,
+          "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+          "ordinal": 0,
+          "token_start": 0,
+          "token_end": 19
+        }
+      ]
+    },
+    {
+      "run": "runY",
+      "step": 9,
+      "coverage_mark": "whole",
+      "rows": [
+        {
+          "sample_index": 0,
+          "shard_id": "bdaf79da3eabe6ab1640b7b7509de148e916a157f6c913669c4ee0e35fcc42e6",
+          "ordinal": 1,
+          "token_start": 93,
+          "token_end": 126
+        },
+        {
+          "sample_index": 1,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 2,
+          "token_start": 213,
+          "token_end": 219
+        },
+        {
+          "sample_index": 1,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 2,
+          "token_start": 158,
+          "token_end": 185
+        },
+        {
+          "sample_index": 2,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 0,
+          "token_start": 50,
+          "token_end": 83
+        },
+        {
+          "sample_index": 3,
+          "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+          "ordinal": 2,
+          "token_start": 213,
+          "token_end": 219
+        },
+        {
+          "sample_index": 3,
+          "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+          "ordinal": 2,
+          "token_start": 158,
+          "token_end": 185
+        }
+      ]
+    },
+    {
+      "run": "runY",
+      "step": 10,
+      "coverage_mark": "whole",
+      "rows": [
+        {
+          "sample_index": 0,
+          "shard_id": "bdaf79da3eabe6ab1640b7b7509de148e916a157f6c913669c4ee0e35fcc42e6",
+          "ordinal": 2,
+          "token_start": 205,
+          "token_end": 227
+        },
+        {
+          "sample_index": 0,
+          "shard_id": "bdaf79da3eabe6ab1640b7b7509de148e916a157f6c913669c4ee0e35fcc42e6",
+          "ordinal": 1,
+          "token_start": 91,
+          "token_end": 102
+        },
+        {
+          "sample_index": 1,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 1,
+          "token_start": 114,
+          "token_end": 147
+        },
+        {
+          "sample_index": 2,
+          "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+          "ordinal": 0,
+          "token_start": 50,
+          "token_end": 83
+        },
+        {
+          "sample_index": 3,
+          "shard_id": "bdaf79da3eabe6ab1640b7b7509de148e916a157f6c913669c4ee0e35fcc42e6",
+          "ordinal": 1,
+          "token_start": 101,
+          "token_end": 134
+        }
+      ]
+    },
+    {
+      "run": "runY",
+      "step": 11,
+      "coverage_mark": "whole",
+      "rows": [
+        {
+          "sample_index": 0,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 1,
+          "token_start": 115,
+          "token_end": 148
+        },
+        {
+          "sample_index": 1,
+          "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+          "ordinal": 1,
+          "token_start": 114,
+          "token_end": 147
+        },
+        {
+          "sample_index": 2,
+          "shard_id": "bdaf79da3eabe6ab1640b7b7509de148e916a157f6c913669c4ee0e35fcc42e6",
+          "ordinal": 2,
+          "token_start": 170,
+          "token_end": 203
+        },
+        {
+          "sample_index": 3,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 1,
+          "token_start": 111,
+          "token_end": 144
+        }
+      ]
+    },
+    {
+      "run": "runY",
+      "step": 12,
+      "coverage_mark": "whole",
+      "rows": [
+        {
+          "sample_index": 0,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 2,
+          "token_start": 207,
+          "token_end": 219
+        },
+        {
+          "sample_index": 0,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 2,
+          "token_start": 158,
+          "token_end": 179
+        },
+        {
+          "sample_index": 1,
+          "shard_id": "64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6",
+          "ordinal": 1,
+          "token_start": 115,
+          "token_end": 148
+        },
+        {
+          "sample_index": 2,
+          "shard_id": "bdaf79da3eabe6ab1640b7b7509de148e916a157f6c913669c4ee0e35fcc42e6",
+          "ordinal": 1,
+          "token_start": 125,
+          "token_end": 158
+        },
+        {
+          "sample_index": 3,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 1,
+          "token_start": 143,
+          "token_end": 158
+        },
+        {
+          "sample_index": 3,
+          "shard_id": "cad7e65bbbe80c9eb30b4c5afeb83e7be4303b1ac9ac5ec5157fe87cedd8d9cf",
+          "ordinal": 2,
+          "token_start": 158,
+          "token_end": 176
+        }
+      ]
+    }
+  ],
+  "file_level_manifest_sub_answers": {
+    "check5_coverage_gate": {
+      "R1": {
+        "manifest_answer": "contains",
+        "expected": "contains",
+        "right": true
+      },
+      "R2": {
+        "manifest_answer": "does not contain",
+        "expected": "does not contain",
+        "right": true
+      }
+    },
+    "check7_requests": {
+      "R1": {
+        "manifest_answer": "contains",
+        "expected": "contains",
+        "right": true
+      },
+      "R1_swapped": {
+        "manifest_answer": "contains",
+        "expected": "contains",
+        "right": true
+      },
+      "R2": {
+        "manifest_answer": "does not contain",
+        "expected": "does not contain",
+        "right": true
+      }
+    }
+  },
+  "check1_check2_source_partitioned": {
+    "check1_and_8": {
+      "oracle_steps": 21,
+      "oracle_rows": 114,
+      "segments": [
+        {
+          "segment": "seg1",
+          "run": "runE",
+          "steps": 6,
+          "rows_equal_oracle": true
+        },
+        {
+          "segment": "seg2",
+          "run": "runE",
+          "steps": 6,
+          "rows_equal_oracle": true
+        },
+        {
+          "segment": "segD",
+          "run": "runD",
+          "steps": 3,
+          "rows_equal_oracle": true
+        },
+        {
+          "segment": "segY",
+          "run": "runY",
+          "steps": 6,
+          "rows_equal_oracle": true
+        }
+      ],
+      "skipped_sanitizer_line": {
+        "raw_lines": 4,
+        "dropped_line": 2,
+        "drop_reason": "empty",
+        "docs_after": 3,
+        "spans": [
+          [
+            0,
+            91
+          ],
+          [
+            91,
+            166
+          ],
+          [
+            166,
+            227
+          ]
+        ]
+      },
+      "check8": {
+        "ck6": {
+          "answer": "does not contain",
+          "notes": []
+        },
+        "ck9": {
+          "answer": "contains",
+          "notes": [
+            "whole-sample read assumed (F9, L9)",
+            "untraced steps beside chain: runE:8 (uncovered range in step 8 (sample 3, tokens 16-33, cut 16))",
+            "parent list is process evidence (what the harness handed the job and what the output states it used), not proof that the output depends on the source"
+          ]
+        },
+        "D": {
+          "answer": "contains",
+          "notes": [
+            "whole-sample read assumed (F9, L9)",
+            "untraced steps beside chain: runE:8 (uncovered range in step 8 (sample 3, tokens 16-33, cut 16))",
+            "parent list is process evidence (what the harness handed the job and what the output states it used), not proof that the output depends on the source"
+          ]
+        },
+        "Y": {
+          "answer": "does not contain",
+          "notes": []
+        }
+      },
+      "check7_basic": {
+        "answers": {
+          "R1": "contains",
+          "R2": "does not contain",
+          "R1_swapped": "contains",
+          "A@v1": "contains",
+          "B@v1": "does not contain",
+          "C@v1": "does not contain",
+          "Z@v1": "does not contain"
+        },
+        "r1_actions": {
+          "1": "re-source",
+          "2": "retire",
+          "3": "retire",
+          "4": "retire",
+          "5": "keep"
+        },
+        "promoted_b": true,
+        "unresolved": 0
+      }
+    },
+    "check2": {
+      "i_withhold_caches_only": {
+        "replay_byte_identical": true,
+        "roles": {
+          "seg1": 8,
+          "seg2": 11,
+          "segD": 8,
+          "segY": 11
+        },
+        "checkpoints": {
+          "ck6": "does not contain",
+          "ck9": "contains",
+          "D": "contains",
+          "Y": "does not contain"
+        },
+        "mixtures": {
+          "mix1": "does not contain",
+          "mix2": "contains",
+          "mixD": "does not contain",
+          "mixY": "contains"
+        }
+      },
+      "ii_change_seed": {
+        "missing": {
+          "seg1": "data-order trace missing (replay digest mismatch for datasets/64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6/document_index.npy)",
+          "seg2": "data-order trace missing (replay digest mismatch for datasets/64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6/document_index.npy)",
+          "segD": "data-order trace missing (replay digest mismatch for datasets/64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6/document_index.npy)",
+          "segY": "data-order trace missing (replay digest mismatch for datasets/64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6/document_index.npy)"
+        },
+        "checkpoints": {
+          "ck6": {
+            "answer": "may contain",
+            "reason": "data-order trace missing (replay digest mismatch for datasets/64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6/document_index.npy)"
+          },
+          "ck9": {
+            "answer": "may contain",
+            "reason": "data-order trace missing (replay digest mismatch for datasets/64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6/document_index.npy)"
+          },
+          "D": {
+            "answer": "may contain",
+            "reason": "data-order trace missing (replay digest mismatch for datasets/64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6/document_index.npy)"
+          },
+          "Y": {
+            "answer": "may contain",
+            "reason": "data-order trace missing (replay digest mismatch for datasets/64a834c892b7e35b5014d9d18ea283bce069e8bc642956cb32336c2831444da6/document_index.npy)"
+          }
+        },
+        "mixtures": {
+          "mix1": "does not contain",
+          "mix2": "contains",
+          "mixD": "does not contain",
+          "mixY": "contains"
+        }
+      },
+      "iii_no_settings_digests": {
+        "missing": {
+          "seg1": "data-order trace missing (no recorded digest)",
+          "seg2": "data-order trace missing (no recorded digest)",
+          "segD": "data-order trace missing (no recorded digest)",
+          "segY": "data-order trace missing (no recorded digest)"
+        },
+        "checkpoints": {
+          "ck6": {
+            "answer": "may contain",
+            "reason": "data-order trace missing (no recorded digest)"
+          },
+          "ck9": {
+            "answer": "may contain",
+            "reason": "data-order trace missing (no recorded digest)"
+          },
+          "D": {
+            "answer": "may contain",
+            "reason": "data-order trace missing (no recorded digest)"
+          },
+          "Y": {
+            "answer": "may contain",
+            "reason": "data-order trace missing (no recorded digest)"
+          }
+        },
+        "mixtures": {
+          "mix1": "does not contain",
+          "mix2": "contains",
+          "mixD": "does not contain",
+          "mixY": "contains"
+        }
+      }
+    },
+    "all_passed": true
+  },
+  "check1_round_robin": {
+    "layout": "round_robin",
+    "chunks": 3,
+    "seed": 27,
+    "segments": [
+      {
+        "segment": "seg1",
+        "run": "runRR",
+        "steps": 6
+      },
+      {
+        "segment": "seg2",
+        "run": "runRR",
+        "steps": 6
+      }
+    ],
+    "steps_checked": 12,
+    "rows_equal_oracle": 65,
+    "all_steps_fully_traced": true,
+    "all_passed": true
+  }
+}

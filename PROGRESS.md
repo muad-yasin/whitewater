@@ -627,3 +627,37 @@ acceptance-verified while any exit check is unrun/unverified.
   70 passed; audit test_flash_regressions.py 4 passed; audit check_grid.py ->
   capture False stores0/docs [2500x4]/links0/traces0; capture True stores1/
   docs [2500x4]/links20040/traces16. `core-only-snapshot-1` untouched.
+
+### Astra audit Commit E (Check 10 reproducibility/documentation)
+- Added committed recorded-evidence fallback under `fixture/check10/`
+  (`dolma_evidence.json`, `originblame_evidence.json`,
+  `reference_evidence.json`, README) from the real authorized Dolma 1.2.1 /
+  OriginBlame 0.2.2 / run E results. `tools/check_check10.py` prefers local
+  `.work` evidence/store when present and otherwise uses the fallback, so it
+  runs from a fresh checkout without rerunning external tools; fresh-checkout
+  simulation (repo copy without .work/.git/.deps/.venv) produced a report
+  equal to committed `check10_report.json` (54 core records + 12 Phase B
+  extension rows, check10_complete true/open false, no pass bar/superiority
+  claim).
+- Clarified file_level_manifest partial sub-answers vs combined outcomes:
+  check5 R1/R2 file-level manifest sub-answers right while combined Check 5
+  outcome is cannot_answer (missing record-level edges/mutable fault records);
+  check7 unmutated contains-source sub-answers R1/R1_swapped/R2 right while
+  combined Check 7 outcome is cannot_answer (missing record-level edges/
+  occurrence locators/actions/instance identity). Added explicit
+  partial_sub_answers_are_right/combined_outcome/clarification fields and
+  top-level interpretation_notes; recorded in check10_report.json.
+- Documented Megatron `helpers_cpp` native residual limitation in report
+  tool_run_notes, fixture/check10 README and logs: core_v0.20.0 tokenizer/
+  datasets/sampler ran natively; C++ helpers_cpp did not compile because
+  `/usr/include/python3.14/Python.h` absent, so sample-index/blending helpers
+  used pure-Python `tools/megatron_shim/helpers_shim.py`; native extension not
+  built/exercised.
+- Fixed Commit D minor validator note: check_measure_report.py compares
+  committed and .work reports via canonical JSON SHA-256 instead of dict repr.
+- Added tests/test_commit_e_check10_report.py. Commands/results:
+  `PYTHONPATH=src python3 tools/check_check10.py` -> 54 records/12 extension
+  rows/complete true/open false; fresh-checkout temp copy run -> same report;
+  `tools/check_measure_report.py` -> all_passed true; pytest -> 71 passed;
+  audit test_flash_regressions 4 passed (recorded below after run).
+  `core-only-snapshot-1` untouched.

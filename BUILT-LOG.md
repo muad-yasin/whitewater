@@ -365,3 +365,15 @@ Per commit: milestone, plan sections served, proposal ids served, checks run.
   audit test_flash_regressions 4 passed; audit check_grid capture False
   stores0 [2500x4] links0 traces0, True stores1 [2500x4] links20040 traces16.
   Original measure_report.json unchanged; core-only-snapshot-1 untouched.
+
+- Astra audit Commit E: Check 10 fresh-checkout fallback and documentation.
+  Committed recorded evidence under fixture/check10/; check_check10.py
+  prefers .work evidence/store else committed fallback; fresh temp copy
+  without .work produced identical check10_report.json (54+12 rows, complete
+  true/open false, no pass bar); clarified file_level_manifest partial
+  sub-answers right vs combined check5/check7 cannot_answer in evidence and
+  interpretation_notes; documented Megatron helpers_cpp pure-Python shim
+  residual limitation; check_measure_report canonical JSON hash comparison.
+  Added tests/test_commit_e_check10_report.py; pytest 71 passed; audit
+  test_flash_regressions 4 passed; check_measure_report all_passed true;
+  core-only-snapshot-1 untouched.

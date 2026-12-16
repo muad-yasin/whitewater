@@ -252,5 +252,5 @@ acceptance-verified while any exit check is unrun/unverified.
   file family and scope needing review with individual parent unresolved.
 - Check 6 found a reporting gap: candidate failing_link in coverage omitted
   candidate keys/sources. Fixed coverage candidates branches (edge and shard
-  map) to include candidate_keys/candidates/sources/member; own pytest 34
+  map) to include candidate_keys/candidates/sources/member; own pytest 33
   passed; test_l3 added assertion.

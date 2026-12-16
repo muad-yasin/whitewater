@@ -162,11 +162,11 @@ Per commit: milestone, plan sections served, proposal ids served, checks run.
   shard-map candidate failures include candidate_keys/candidates. Plan sections
   3.2, L3, 5.5 Check 6, 2.2. Proposal ids SONNET55-1 (coverage proof candidates).
   Commands/results: check_missing_evidence.py failed sources B missing before
-  fix; after fix all_passed true; own pytest 34 passed.
+  fix; after fix all_passed true; own pytest 33 passed.
 
 - Check 6 external testing commit: added tools/check_missing_evidence.py and
   recorded run-without-capture recovery, L3 candidate sources, unrecorded
   translation and legacy import T results. Plan sections 5.4, 5.5 Check 6,
   L1/L3/L5/L8, 3.3, F1. Proposal ids DEEPSEEKV41FLASH-2 (tokenization
   recovery), DEEPSEEKV41FLASH-3 (legacy/copy recovery). Commands/results:
-  check_missing_evidence.py -> all_passed true; own pytest 34 passed.
+  check_missing_evidence.py -> all_passed true; own pytest 33 passed.

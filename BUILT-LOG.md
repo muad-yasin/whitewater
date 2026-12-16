@@ -264,3 +264,13 @@ Per commit: milestone, plan sections served, proposal ids served, checks run.
   core off all_passed true; check_check10.py -> 54 core records + 12 extension
   rows, check10_complete true/open false; check_measure_report.py all_passed
   true (80 cells).
+
+
+- Docs close-out follow-up commit: README updated to current scope (core +
+  OWNER-002 generating-model extension off by default; other five out/off),
+  external testing results and Check10/5.6 artifacts; DECISIONS owner scope
+  bullet updated; PROGRESS M5/M6 review-complete status updated for approved
+  core commits through 92a0109 (8df7dcc pending CandC review). Plan sections
+  1.4, 5.5, Section 7, Decision 30, OWNER-002/003. Proposal ids
+  SONNET55-1/2/3, DEEPSEEKV41FLASH-1/2/3. Commands/results: pytest 43 passed;
+  core external check scripts updated earlier.

@@ -32,24 +32,24 @@ acceptance-verified while any exit check is unrun/unverified.
   10k both layouts + run E restart/exact-rerun/stale-cache/wrong-report).
 - M5 (baselines/measurements): implementation-complete yes (reading rules,
   reference points, combination method, Dolma 1.2.1 and OriginBlame 0.2.2 run
-  in project-local venvs, 54 Check 10 records, full 5.6 grid); review-complete
-  pending CandC review of newer commits (8a061b9 approved; 6f3c214/8597d07/
-  83cbd18/Check10 commit pending); acceptance-verified: YES (Check 10
-  recorded answer for every question x six subjects, check10_complete true;
-  5.6 80-cell grid validates workload beside every figure; C5 audit 0
-  dangling).
-- M6 (close-out): implementation-complete yes for docs/core; review-complete
-  pending CandC review of newest commits; acceptance-verified: YES for core
-  first-build pass condition (Checks 1-9 passed; Check 10 complete; 5.6
-  reported; extension rows off/not run per 5.5) and hand checks C1/C2/C5/C6/
-  C8/C9 recorded; generating-model extension is not built (Phase B pending).
+  in project-local venvs, 54 Check 10 core records + 12 Phase B extension
+  rows, full 5.6 grid); review-complete: YES for core commits (CandC approved
+  6f3c214, ca98043, 8597d07, 83cbd18, f00b9a8, 92a0109); Phase B implementation
+  commit 8df7dcc pending review; acceptance-verified: YES (Check 10 recorded
+  answer for every question x six subjects, check10_complete true; 5.6 80-cell
+  grid validates workload beside every figure; C5 audit 0 dangling).
+- M6 (close-out): implementation-complete yes for docs/core and Phase B
+  generating-model extension off-by-default; review-complete: YES for core
+  commits through 92a0109 (8df7dcc pending CandC review); acceptance-verified:
+  YES for core first-build pass condition (Checks 1-9 passed; Check 10
+  complete; 5.6 reported) and hand checks C1/C2/C5/C6/C8/C9 recorded; Phase B
+  independent expected tests all six green (43 pytest).
 
 - Working name: Waterwhite (plan proposes Headwater, owner decides, Section 7).
 - Licence: MIT (decided by owner, Section 7).
-- Scope now: core plus off-state of the six extensions implemented (all six
-  off). Owner/CandC authorized generating-model rule extension Phase B only
-  AFTER a clearly labelled core-only snapshot/tag when core Checks 1-9 pass
-  (OWNER-002 in DECISIONS.md); other five extensions remain out of scope/off.
+- Scope now: core plus generating-model rule extension on-state implemented
+  (OWNER-002, Phase B after tag core-only-snapshot-1), still off by default;
+  other five extensions remain out of scope/off.
 - Last own test suite: `PYTHONPATH=src:tests python3 -m pytest tests -q` ->
   33 passed (after Check 5 checkpoint fix).
 - Remaining core work: Check 10 (Dolma/OriginBlame baselines + reference points

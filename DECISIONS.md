@@ -7,12 +7,16 @@ the owner's scope switches and review notes carried by HANDOFF.md.
 
 ## Owner scope switches (Section 1.4, Decision 30, Section 7)
 
-- Core only is in the first build: content ban OFF, flagged records OFF,
-  published models OFF, exposure counts OFF, adapters OFF, generating-model rule
-  OFF. Core includes the off-state behaviour of each extension (refusals, logged
-  model attribute on generation edges, "generating-model exposure not assessed"
-  on negatives past generation edges, "not covered"/"not registered" for
-  published models).
+- First build was core only with all six extensions OFF (content ban,
+  flagged records, published models, exposure counts, adapters,
+  generating-model rule), including the off-state behaviour of each extension
+  (refusals, logged model attribute on generation edges, "generating-model
+  exposure not assessed" on negatives past generation edges,
+  "not covered"/"not registered" for published models).
+- OWNER-002 (Phase B, after core-only snapshot tag `core-only-snapshot-1`)
+  authorizes the generating-model rule extension only; its on-state is built
+  and still off by default (`generating_model_rule=False`). The other five
+  extensions remain out of implemented scope and off.
 - Licence: MIT, decided by the owner (Section 7).
 
 ## Owner instructions received

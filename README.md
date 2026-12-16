@@ -13,14 +13,18 @@ rebuild (plan Section 1.1, `deliverable.md`).
 - **Name**: the working name in this repository is Waterwhite; the plan
   proposes "Headwater" and the name is the owner's to decide (Section 7).
   Neither name is checked against existing projects or trademarks.
-- **First-build scope: proposed core, all six extensions off** (Section 1.4,
-  Decision 30). The core answers the statement's questions: the four answers
-  (`contains`, `may contain`, `does not contain`, `not covered`), source
-  withdrawal, checkpoint answers, rebuild report/actions, restart points and
-  repair verification. The six extensions — content ban, flagged records,
-  published models, exposure counts, adapters, generating-model rule — are off
-  in this build. Their on-state rules are not built; only their off-state
-  behaviour is, as Section 1.4 requires:
+- **Scope: core plus generating-model rule extension** (Section 1.4,
+  Decision 30; OWNER-002). The core answers the statement's questions: the
+  four answers (`contains`, `may contain`, `does not contain`, `not covered`),
+  source withdrawal, checkpoint answers, rebuild report/actions, restart
+  points and repair verification. All six extensions remain **off by default**.
+  The owner authorized implementation of the generating-model rule extension
+  only (OWNER-002, Phase B, after the core-only snapshot/tag
+  `core-only-snapshot-1`); its on-state (condition 2.2(h)) is built and is
+  enabled with `ExtensionConfig(generating_model_rule=True)`. The other five
+  extensions — content ban, flagged records, published models, exposure counts,
+  adapters — remain out of implemented scope; only their off-state behaviour
+  is built, as Section 1.4 requires:
   - a content-ban or flagged-records request is refused with a named error
     `extension_off` (L7);
   - a published model is not registered, so a query naming it answers
@@ -29,9 +33,13 @@ rebuild (plan Section 1.1, `deliverable.md`).
     exposure count (2.4);
   - baseline tools' outputs are not read as evidence (adapters off);
   - the generating model is logged as an attribute of the generation edge and
-    is not an ancestor in the walk. Condition 2.2(h) is not applied.
-    **This default changes some core answers** (Section 1.4, Section 12 change
-    2): while the rule is off, the tool can answer `does not
+    is not an ancestor in the walk while the rule is off. Condition 2.2(h) is
+    applied only when `generating_model_rule=True`: model `none` or a
+    registered checkpoint answering `does not contain` is allowed; an
+    unregistered model, a checkpoint answering `contains`/`may contain`, or a
+    missing model entry answers `may contain` naming the model/checkpoint, or
+    the job and missing model entry; a recorded `contains` chain still wins.
+    While the rule is off (the default), the tool can answer `does not
     contain` for a record that a model exposed to the source generated, when
     recorded derivation and the established bound allow it; every negative
     whose proof passes a generation edge says
@@ -53,8 +61,8 @@ rebuild (plan Section 1.1, `deliverable.md`).
 - `src/waterwhite/coverage.py`: the on-demand coverage proof of Section 2.2
   and the four answers of Section 2.1. `does not contain` can be built only
   from a `CoverageProof` (`answers.py`), never directly. Conditions (a) to (g)
-  are walked; condition (h) is not applied while the generating-model
-  extension is off, and negatives past a generation edge carry
+  are walked, plus (h) when the generating-model extension is on; while off,
+  condition (h) is not applied and negatives past a generation edge carry
   `generating-model exposure not assessed`.
 - `src/waterwhite/requests.py`: source withdrawal expansion, member/file/
   folder/list selectors, named refusals for unsupported selectors and off
@@ -115,13 +123,17 @@ Internal tests (`PYTHONPATH=src:tests python3 -m pytest tests`) cover the
 fixture answers, store integrity, coverage proof, checkpoint rules, rebuild
 actions/restart points, listing, baseline rules and measurement harness.
 
-By the owner's instruction OWNER-001 (see `DECISIONS.md`), external dependency
-testing — Megatron-LM `core_v0.20.0` tokenizer/dataset/sampler and oracle
-(Checks 1, 3, F1/F5/F6), Dolma toolkit and OriginBlame baseline runs (Check
-10), the oracle-derived seed search/end-of-document convention, and the full
-Section 5.6 measurement grid — is deferred until the build is complete and is
-then run in the testing phase. Results are recorded in `PROGRESS.md` and
-`BUILT-LOG.md`; unverified items are not reported as passed.
+External testing (OWNER-001 lifted) has been run and reported: Megatron-LM
+`core_v0.20.0` tokenizer/dataset/sampler and oracle (Checks 1, 2, 3, 4, 8),
+the coverage gate/faults (Check 5), recovery without capture (Check 6), full
+requests (Check 7), 10k repair and run E restart/stale cache (Check 9),
+Check 10 baseline runs (local Dolma 1.2.1 and OriginBlame 0.2.2; versions in
+`fixture/check10_tool_versions.txt`, outcomes in `check10_report.json`), and
+the full Section 5.6 grid (`measure_report.json`). Results are recorded in
+`PROGRESS.md` and `BUILT-LOG.md`; the core-only snapshot tag is
+`core-only-snapshot-1`. The generating-model extension expected answers/tests
+are in `fixture/check_generating_model_expected.json` and
+`tests/test_generating_model_extension_expected.py`.
 
 ## What the tool does not claim
 

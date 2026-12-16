@@ -4,9 +4,8 @@ Written before the Waterwhite tool exists, per W5 and Section 5.1. All texts are
 self-authored; no real benchmark items and no restricted corpus text are used
 (W3). Oracle-derived items (seed log lines and the end-of-document convention)
 are recorded from the replica and the oracle only, never from the tool's own
-output; by the owner's instruction OWNER-001 their Megatron run is deferred to
-the final testing phase, so those fields are marked PENDING_ORACLE below until
-then.
+output. They were settled in the testing phase after OWNER-001 lifted the
+deferral; the chosen values and oracle log lines are recorded below.
 
 ## Source files and record ids
 
@@ -107,24 +106,62 @@ instance id and different occurrence keys for X (Decision 29).
 - Megatron version pinned for the fixture: `core_v0.20.0` (F6), recorded in the
   run segment of every run the join reads.
 
-### PENDING_ORACLE values (deferred by OWNER-001; settle with the replica and oracle)
+### ORACLE values (settled in the testing phase against Megatron core_v0.20.0)
 
-- `RUN_E_SEED`: PENDING_ORACLE_SEARCH
-- `D_SEED`: PENDING_ORACLE_SEARCH
-- `Y_SEED`: PENDING_ORACLE_SEARCH
-- `STEP8_CUT_POSITION`: PENDING_ORACLE_SEARCH (half of step 8's last packed sample)
+- `RUN_E_SEED`: 27
+- `D_SEED`: 1
+- `Y_SEED`: 138
+- `STEP8_CUT_POSITION`: 16 (floor half of the 33-token last packed sample of
+  step 8; tokens 0-15 covered, tokens 16-32 reported as the uncovered range)
+- Run E mixture settings used by the oracle and stored in the run segments:
+  segment 1 shards 1,2 weights `[0.5, 0.5]`, blend size 24, per-shard
+  `num_samples` 24; segment 2 shards 1,2,3 weights `[0.4, 0.3, 0.3]`, blend size
+  24, per-shard `num_samples` 24; sequence length 32, add-extra-token 1,
+  batch 4, sample_offset 0. D: shards 1,2 weights `[0.5, 0.5]`, blend size 12,
+  per-shard `num_samples` 12. Y: shards 1,2,3 weights `[0.4, 0.3, 0.3]`,
+  blend size 24, per-shard `num_samples` 24.
+- Tokenized shard document lengths from Megatron `preprocess_data.py`
+  (one document per input line, EOD inside span): shard 1 and shard 2
+  `[83, 75, 61]` (X, U, V; total 219); shard 3 `[91, 75, 61]` (T, U, V;
+  total 227). The skipped sanitizer line is raw chunk line 2 (empty text),
+  dropped before tokenization.
 - End-of-document convention: `eod_inside_document_span`. Verified in the
   testing phase from Megatron's unchanged `tools/preprocess_data.py` output on
   the fixture: EOD token 2 is appended by `--append-eod` and lies inside each
   document's span (A: lengths 83,71 spans 0-83,83-154; B: 83; C: 71; Z: 75,61).
   Tokens match the Megatron TikTokenizer tokenization plus EOD, one document
   per input line in input order.
-- Oracle log lines proving positions (a) to (h): PENDING_ORACLE_SEARCH
-- Seed search script: `fixture/seed_search.py`. It is currently a PLACEHOLDER
-  entry point (not a finished search; marked in PROGRESS.md); it must be
-  implemented at the testing phase before Check 1/3 positions are claimed
-  settled. The search runs against the oracle only, and the chosen seeds and
-  log lines are written here.
+- Oracle log lines proving positions (a) to (h) (Megatron oracle log, same
+  settings/seed; rows are `step sample shard ordinal token_start-token_end`):
+  (a) `runE_seg2` step 7 sample 2: `shard3 ordinal1 147-166` then
+  `shard3 ordinal0 0-14` (T is the second document of the packed sample); no
+  shard3 row appears in segment 1 steps 1-6.
+  (b) run E steps 1-12 consumed tokens (`sum token_end-token_start`) exceed the
+  shard totals: shard1 726 > 219 (>=3.31 epochs), shard2 627 > 219
+  (>=2.86 epochs), shard3 231 > 227 (>=1.02 epochs), proving repeated draws
+  beyond one epoch; Megatron's cache build recorded 4 epochs for each shard.
+  (c) `runE_seg1` step 2 sample 0 `shard1 ordinal0 21-54` and step 2 sample 1
+  `shard2 ordinal0 21-54` (same ordinal 0 in two shards).
+  (d) `runE_seg1` step 2 sample 0 `shard1 ordinal0 21-54` and step 2 sample 2
+  `shard1 ordinal0 0-8` (document length 83 split across two packed samples).
+  (e) `runE_seg2` step 8 sample 3 (last packed sample):
+  `shard2 ordinal0 21-54`, 33 tokens; cut at 16 gives covered tokens 21-36 and
+  uncovered sample range 16-32.
+  (f) `runY` steps 7-12: 24 samples, no row with `shard3 ordinal0` (T never
+  read); mixture holds shard 3.
+  (g) raw shard3 chunk has 4 lines; sanitizer line 2 (empty text) is logged as
+  a drop; shard 3 tokenization has 3 documents `[91, 75, 61]` with ordinals
+  0,1,2 unshifted.
+  (h) `runE_seg1` step 1 sample 0 `shard1 ordinal1 91-124` (and 16 shard1 rows
+  in segment 1); `runY` step 7 sample 0 `shard1 ordinal0 79-83` plus shard1
+  rows, and step 7 sample 2 `shard3 ordinal2 202-227` (non-T shard3 record).
+- Seed search script: `fixture/seed_search.py` implements the search against
+  `tools/megatron_oracle.py` only (no Waterwhite tool code). Command run:
+  `PYTHONPATH=tools/megatron_shim CUDA_VISIBLE_DEVICES="" .venv/bin/python
+  fixture/seed_search.py --start-seed 1 --end-seed 300` -> runE_seed 27,
+  D_seed 1, Y_seed 138, step8_cut_position 16; oracle logs written to
+  `.work/testing/run_e/oracle_logs/` and kept caches to
+  `.work/testing/run_e/oracle_cache/` (recorded in PROGRESS.md/BUILT-LOG.md).
 
 ## Team tokenizer (chosen and verified in the testing phase)
 

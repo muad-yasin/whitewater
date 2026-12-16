@@ -109,3 +109,16 @@ Per commit: milestone, plan sections served, proposal ids served, checks run.
   DEEPSEEKV41FLASH-3 (rebuild actions). Commands/results:
   `PYTHONPATH=src python3 tools/check_run_e.py` found unresolved raw chunk
   shard3_raw.jsonl:2; after fix report unresolved 0; own pytest 32 passed.
+
+- Testing-phase run E fixture/check commit: implemented
+  tools/build_run_e_store.py and tools/check_run_e.py; joined run E traces
+  from Megatron core_v0.20.0 caches; set join half mark to cut == total//2 (33
+  token step-8 sample cut 16); filled fixture_spec.md ORACLE values
+  (RUN_E_SEED=27, D_SEED=1, Y_SEED=138, STEP8_CUT_POSITION=16, EOD convention
+  and (a)-(h) oracle log lines). Plan sections 5.1, 5.3, 5.5 Checks 1/2/7/8,
+  F1/F5/F6/F9, 2.4. Proposal ids SONNET55-2 (join/seed search), SONNET55-1
+  (proofs/checkpoint basis), DEEPSEEKV41FLASH-2 (tokenization maps).
+  Commands/results: tools/build_run_e_store.py -> maps verified passed
+  recovered 3 rows each, replay digests match all 38 roles; tools/check_run_e.py
+  -> all_passed true (Check 1 source-partitioned 21 steps/114 rows equal
+  oracle; Check 2 i/ii/iii; Check 8; Check 7 basic); own pytest 32 passed.

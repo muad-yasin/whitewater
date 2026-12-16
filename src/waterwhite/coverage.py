@@ -70,6 +70,33 @@ class Analyzer:
             "used": entries.get("used", []),
         }
 
+    def _candidate_info(self, parent_keys: list[str]) -> list[dict]:
+        out = []
+        for pk in parent_keys:
+            occ = self.store.get_occurrence(pk)
+            if not occ:
+                out.append({"occurrence": pk, "missing": True})
+                continue
+            entry = {
+                "occurrence": pk,
+                "artifact": occ["artifact_id"],
+                "locator": occ["locator"],
+            }
+            member = self.is_source_origin(occ)
+            if member:
+                entry["member"] = member
+            row = self.store.conn.execute(
+                "SELECT s.name AS source, m.name AS member FROM sources s "
+                "JOIN source_members m ON m.source_id = s.source_id "
+                "WHERE m.artifact_id = ? LIMIT 1",
+                (occ["artifact_id"],),
+            ).fetchone()
+            if row:
+                entry["source"] = row["source"]
+                entry.setdefault("member", row["member"])
+            out.append(entry)
+        return out
+
     def _check_generation_bound(self, edge: dict, used_parent_keys: list[str],
                                 in_scope_parent_keys: list[str],
                                 all_parent_keys: list[str]) -> tuple[bool, str, dict | None]:
@@ -300,8 +327,13 @@ class Analyzer:
                 res.chain = chain
                 return res
             if contains and clean:
+                parent_keys = [p["parent_key"] for p in active]
+                entries = self._candidate_info(parent_keys)
                 return _Result("weak", failing_link={
                     "condition": "b", "edge": edge["edge_id"], "label": "candidates",
+                    "candidate_keys": parent_keys,
+                    "candidates": entries,
+                    "sources": sorted({e["source"] for e in entries if e.get("source")}),
                     "reason": "candidate parents include another source: may contain for the requested source",
                 }, generation_edges=meta.generation_edges,
                     harness_log_entries=meta.harness_log_entries)
@@ -549,6 +581,8 @@ class Analyzer:
                 return _Result("weak", failing_link={
                     "condition": "b", "artifact": occ["artifact_id"],
                     "map_id": m["map_id"], "ordinal": ordinal,
+                    "candidate_keys": cands,
+                    "candidates": self._candidate_info(cands),
                     "reason": "candidate parents include another source: may contain (3.2)",
                 })
             res = _Result("clean")

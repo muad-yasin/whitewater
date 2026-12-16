@@ -155,3 +155,11 @@ Per commit: milestone, plan sections served, proposal ids served, checks run.
   checked, verification-failure unknown, elapsed 120.4s. Also recorded
   OWNER-002 authorization and three-label status reconciliation in DECISIONS.md
   / PROGRESS.md.
+
+
+- External Check 6 fix commit: coverage candidate failing links now name the
+  candidate keys/candidates and their sources/members (3.2, L3, Check 6), and
+  shard-map candidate failures include candidate_keys/candidates. Plan sections
+  3.2, L3, 5.5 Check 6, 2.2. Proposal ids SONNET55-1 (coverage proof candidates).
+  Commands/results: check_missing_evidence.py failed sources B missing before
+  fix; after fix all_passed true; own pytest 34 passed.

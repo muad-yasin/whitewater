@@ -50,6 +50,9 @@ def test_l3_candidates_and_unrecorded_translation_may_contain():
     req = make_withdraw_request(store, "A")
     ans = answer(store, aid, req, ExtensionConfig())
     assert ans.kind == AnswerKind.MAY_CONTAIN
+    fl = ans.failing_link or {}
+    assert fl.get("candidate_keys") and fl.get("sources") == ["A", "B"], fl
+    assert {e.get("member") for e in fl.get("candidates", [])} == {"A@v1", "B@v1"}, fl
     edge = store.get_edges_for_child(store.get_occurrences(aid)[0]["occurrence_key"])[0]
     assert edge["label"] == "candidates"
     # unrecorded translation: text not fingerprint-matching parent -> unknown

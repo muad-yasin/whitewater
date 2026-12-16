@@ -9,28 +9,27 @@ actually ran and passed against its external source).  No milestone is marked
 acceptance-verified while any exit check is unrun/unverified.
 
 - M0 (fixture, oracle reading, thin end-to-end): implementation-complete yes;
-  review-complete yes for fixture inputs/commits (f4d4b56/a700443, df29ceb,
-  5ee595d, d50db46 approved; 38cdcd2 approved as amended by 17f07af/cbad264);
-  acceptance-verified: C7 fixture spec/table/plant-list committed and checked
-  by hand yes; C3 own tests R1/R2 withdraw A match hand table yes (also external
-  Check 7 basic); C5 citation audit recorded earlier (re-run before final close);
-  Megatron F1/F5/F6 preliminary/fixture runs recorded yes.
+  review-complete yes for approved commits; acceptance-verified: NO (C7
+  fixture spec/table/plant-list committed; C3 own tests R1/R2 withdraw A match
+  hand table; C5 citation audit re-run before final close; Megatron F1/F5/F6
+  fixture runs recorded).
 - M1 (capture/recovery/store integrity): implementation-complete yes;
-  review-complete yes for approved commits (38cdcd2 amended); acceptance-verified:
-  Check 3 passed on 100k (20 shards/60 maps/7 same-shard pairs/193 split/4
-  sanitizer drops/verification-failed unknown); Check 6 pending; C9 off-state
-  refusal by tests yes.
+  review-complete yes for approved commits (38cdcd2 amended, 7e21748/1143d32/
+  b3a4438); acceptance-verified: NO (Check 3 passed on 100k; Check 6 pending;
+  C9 off-state refusal by tests).
 - M2 (checkpoint exposure): implementation-complete yes; review-complete yes
-  for approved commits; acceptance-verified Check 1 (source-partitioned and
-  round-robin oracle diff), Check 2 (i/ii/iii), Check 4 (store integrity/loud
-  checks), Check 8 (checkpoints) all ran and passed; F5/F6/F9 verified.
+  for approved commits (38cdcd2 amended, 7e21748/1143d32/b3a4438);
+  acceptance-verified: YES (Checks 1 source-partitioned and round-robin oracle
+  diff, 2 i/ii/iii, 4 store integrity/loud checks, 8 checkpoints all ran and
+  passed; F5/F6/F9 verified).
 - M3 (coverage gate): implementation-complete yes; review-complete yes for
-  approved commits; acceptance-verified Check 5 ran and passed on run E store
-  (all fault rows; extension model-entry row not run, off per 5.5).
+  approved commits (38cdcd2 amended, 7e21748/1143d32/b3a4438);
+  acceptance-verified: YES (Check 5 ran and passed on run E store, all core
+  fault rows; extension model-entry row not run, off per 5.5).
 - M4 (rebuild/repair): implementation-complete yes; review-complete yes for
-  approved commits; acceptance-verified Check 7 basic/withdraw A actions passed
-  (full Check 7 core rows pending swapped/off-state verification); Check 9
-  pending (10k repair, run E restart/stale cache/wrong report).
+  approved commits; acceptance-verified: NO (Check 7 basic/withdraw A actions
+  passed; full Check 7 core rows pending swapped/off-state verification; Check
+  9 pending 10k repair, run E restart/stale cache/wrong report).
 - M5 (baselines/measurements): implementation-complete NOT complete (baseline
   combination runner/recorder path still a stub; measure cell layout ignored);
   review-complete no; acceptance-verified no (Check 10 and 5.6 grid unrun;
@@ -48,10 +47,10 @@ acceptance-verified while any exit check is unrun/unverified.
   (OWNER-002 in DECISIONS.md); other five extensions remain out of scope/off.
 - Last own test suite: `PYTHONPATH=src:tests python3 -m pytest tests -q` ->
   33 passed (after Check 5 checkpoint fix).
-- Remaining core work: finish Check 3 commit; Check 6; full Check 7 core rows;
-  Check 9; Check 10 (Dolma/OriginBlame baselines + reference points +
-  combinations; reading rules/recorder); 5.6 measurement grid and measure
-  layout fix; then core-only snapshot/tag before Phase B extension work.
+- Remaining core work: full Check 7 core rows; Check 9; Check 10
+  (Dolma/OriginBlame baselines + reference points + combinations; reading
+  rules/recorder); 5.6 measurement grid and measure layout fix; then core-only
+  snapshot/tag before Phase B extension work.
 
 ## Testing phase log (OWNER-001 lifted; C&C not yet connected)
 
@@ -224,7 +223,7 @@ acceptance-verified while any exit check is unrun/unverified.
   4242); 4 injected sanitizer drops (blank/empty/unparseable) logged and no
   ordinal shift; Megatron preprocess 20 chunks exit 0; 7 same-shard pairs and
   193 split pairs classified from chunk ids (0 missing); 60 maps checked
-  (wrapper position, recovery position, recovery token-making); every ordinal
+  (wrapper position, recovery position, recovery token-matching); every ordinal
   span equals shard index document size/total; every map assignment matches
   planted record tokens/occurrences, same-shard pairs labelled candidates with
   exact two-member candidate sets, split pairs recovered; token-matching map
@@ -235,3 +234,23 @@ acceptance-verified while any exit check is unrun/unverified.
   extension only, Phase B after core Checks 1-9 pass and a core-only
   snapshot/tag; other five extensions stay out/off. Recorded as OWNER-002 in
   DECISIONS.md.
+
+
+### External testing results: Check 6 (missing evidence / without capture)
+- `CUDA_VISIBLE_DEVICES="" PYTHONPATH=src:tests:tools:tools/megatron_shim
+  .venv/bin/python tools/check_missing_evidence.py` -> all_passed true:
+  run made without capture (unobserved copy step, ids dropped at tokenization;
+  position-mode recovery since F1 holds) on chunk with skipped empty line,
+  two identical X copies from A/B, T unrecorded translation, U: all 4
+  documents mapped (ordinals 0/1 candidates with the two chunk occurrences,
+  2/3 recovered); skipped line logged as drop on raw artifact with no ordinal
+  shift; shard under withdraw A may contain, never does not contain.
+  L3 candidate copy step answer may contain with candidate set and source
+  names A/B (fixed coverage failing_link to include candidate_keys,
+  candidates with artifact/locator/source/member, sources); unrecorded
+  translation may contain condition b; legacy text-only import of T reports
+  file family and scope needing review with individual parent unresolved.
+- Check 6 found a reporting gap: candidate failing_link in coverage omitted
+  candidate keys/sources. Fixed coverage candidates branches (edge and shard
+  map) to include candidate_keys/candidates/sources/member; own pytest 34
+  passed; test_l3 added assertion.

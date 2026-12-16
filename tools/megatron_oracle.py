@@ -260,11 +260,21 @@ def run_oracle(settings: dict, cache_dir: Path, tokenizer=None):
                 "rows": rows,
             })
         steps.append({"step": step, "samples": samples})
+    shard_documents = {}
+    for lab, ds in zip(shard_labels, gpt_datasets):
+        di = ds.dataset.document_indices
+        lens = ds.dataset.sequence_lengths
+        docs = []
+        for d in range(len(di) - 1):
+            length = int(numpy.sum(lens[int(di[d]):int(di[d + 1])]))
+            docs.append({"ordinal": d, "length": length})
+        shard_documents[lab] = docs
     log = {
         "megatron_version": "core_v0.20.0",
         "settings": settings,
         "cache_roles": roles,
         "cache_digests": digests,
+        "shard_documents": shard_documents,
         "steps": steps,
     }
     return log

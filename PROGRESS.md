@@ -91,3 +91,11 @@
   and harness_log_entries, so shard3 under withdraw C proof lists both job-P
   and job-T; assertion added to withdraw-C test.
 - Own pytest: 31 passed.
+- Implemented fixture/seed_search.py against tools/megatron_oracle.py (oracle
+  only, no tool code): searches RUN_E_SEED, D_SEED, Y_SEED and STEP8_CUT_POSITION
+  proving positions (a)-(h) from Megatron sampler logs. Ran on prepared run E
+  shards: RUN_E_SEED=27, D_SEED=1, Y_SEED=138, STEP8_CUT_POSITION=16; oracle
+  logs/cache dirs written under .work/testing/run_e/oracle_{logs,cache}.
+  tools/megatron_oracle.py now also logs shard_documents (per-shard ordinal
+  lengths) used by the search. Final fixture_spec.md updates and run E store
+  assembly are next.

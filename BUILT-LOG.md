@@ -85,3 +85,13 @@ Per commit: milestone, plan sections served, proposal ids served, checks run.
   DEEPSEEKV41FLASH-1 (map count), SONNET55-3 / DEEPSEEKV41FLASH-3
   (rebuild actions), SONNET55-1 (proof type/metadata). Commands/results:
   PYTHONPATH=src:tests python3 -m pytest tests -q -> 31 passed.
+
+- Testing-phase seed-search implementation commit: fixture/seed_search.py now
+  performs the oracle search for positions (a)-(h) and settles seeds/cut;
+  tools/megatron_oracle.py logs shard_documents. Plan sections: 5.1, 5.3,
+  Check 1/3/5/8, F1/F5/F6. Proposal ids: SONNET55-2 (run E/seed search),
+  DEEPSEEKV41FLASH-2 (tokenization map spans). Commands/results:
+  `PYTHONPATH=tools/megatron_shim CUDA_VISIBLE_DEVICES="" .venv/bin/python
+  fixture/seed_search.py --start-seed 1 --end-seed 300` -> runE_seed 27,
+  D_seed 1, Y_seed 138, step8_cut_position 16; oracle logs exit 0; cache roles
+  written for runE_seg1/runE_seg2/runD/runY.

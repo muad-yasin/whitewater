@@ -51,10 +51,15 @@ acceptance-verified while any exit check is unrun/unverified.
   (OWNER-002, Phase B after tag core-only-snapshot-1), still off by default;
   other five extensions remain out of scope/off.
 - Last own test suite: `PYTHONPATH=src:tests python3 -m pytest tests -q` ->
-  33 passed (after Check 5 checkpoint fix).
-- Remaining core work: Check 10 (Dolma/OriginBlame baselines + reference points
-  + combinations; reading rules/recorder); 5.6 measurement grid and measure
-  layout fix; then core-only snapshot/tag before Phase B extension work.
+  43 passed (core + Phase B generating-model expected/acceptance checks).
+- Phase B generating-model rule extension implemented (OWNER-002, off by
+  default) and reviewed/approved via commits 92a0109, 8df7dcc, 4e9dc20; core
+  Checks 1-10 and Section 5.6 complete; core-only snapshot tag
+  `core-only-snapshot-1` preserved on f00b9a8. Remaining non-blocking idea:
+  CLI has no switch flag for generating_model_rule; it is enabled through the
+  Python API `ExtensionConfig(generating_model_rule=True)` only (documented in
+  README); add an explicit CLI flag later if the owner wants one. No further
+  extension work beyond OWNER-002.
 
 ## Testing phase log (OWNER-001 lifted; C&C not yet connected)
 

@@ -274,3 +274,14 @@ Per commit: milestone, plan sections served, proposal ids served, checks run.
   1.4, 5.5, Section 7, Decision 30, OWNER-002/003. Proposal ids
   SONNET55-1/2/3, DEEPSEEKV41FLASH-1/2/3. Commands/results: pytest 43 passed;
   core external check scripts updated earlier.
+
+
+- Phase B follow-up docs/test commit (CandC minor notes): updated stale
+  PROGRESS top block to 43 pytest and Phase B/next-step status; documented
+  generating_model_rule as API-only switch (no CLI flag yet) in README and
+  DECISIONS; strengthened L11 cost-spread acceptance test with explicit
+  downstream shard, mixture and checkpoint holding an unresolved generated
+  record (all answer may contain naming unregistered-hosted-model). Plan
+  sections 2.2(h), L11, 4.1/4.2, 5.5 Check10 extension rows, OWNER-002.
+  Proposal ids SONNET55-1 (proof/h), SONNET55-3 (report/successor). Commands/
+  results: pytest 43 passed; core-only snapshot tag unchanged.

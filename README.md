@@ -21,7 +21,8 @@ rebuild (plan Section 1.1, `deliverable.md`).
   The owner authorized implementation of the generating-model rule extension
   only (OWNER-002, Phase B, after the core-only snapshot/tag
   `core-only-snapshot-1`); its on-state (condition 2.2(h)) is built and is
-  enabled with `ExtensionConfig(generating_model_rule=True)`. The other five
+  enabled with `ExtensionConfig(generating_model_rule=True)` (Python API
+  switch; the CLI currently has no explicit flag for this extension). The other five
   extensions — content ban, flagged records, published models, exposure counts,
   adapters — remain out of implemented scope; only their off-state behaviour
   is built, as Section 1.4 requires:

@@ -15,8 +15,10 @@ the owner's scope switches and review notes carried by HANDOFF.md.
   "not covered"/"not registered" for published models).
 - OWNER-002 (Phase B, after core-only snapshot tag `core-only-snapshot-1`)
   authorizes the generating-model rule extension only; its on-state is built
-  and still off by default (`generating_model_rule=False`). The other five
-  extensions remain out of implemented scope and off.
+  and still off by default (`generating_model_rule=False`); it is enabled
+  through the Python API `ExtensionConfig(generating_model_rule=True)` only
+  (CLI has no explicit switch flag). The other five extensions remain out of
+  implemented scope and off.
 - Licence: MIT, decided by the owner (Section 7).
 
 ## Owner instructions received

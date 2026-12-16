@@ -215,6 +215,56 @@ def test_downstream_unresolved_artifact_never_clean():
     report = build_report(store, reqA, ext)
     assert report["unresolved"], report
 
+    # L11 cost spreads to a downstream shard, its mixture and a checkpoint
+    # consuming it: all answer may contain naming the unregistered model.
+    from test_m2_checkpoints import simple_tokenizer
+    from waterwhite.tokenization import (capture_tokenization_map,
+                                         write_megatron_indexed)
+    from waterwhite.requests import make_withdraw_request
+    down_occ = store.get_occurrences(down)[0]
+    binp, idxp = work / "gm_down.bin", work / "gm_down.idx"
+    write_megatron_indexed(binp, idxp, [simple_tokenizer(_record_texts()["GU"])])
+    shard_id = store.write_shard_artifact(
+        path=str(binp), idx_path=str(idxp), input_ids=[down],
+        occurrences=[{"ordinal": 0, "fingerprint": down_occ["fingerprint"]}],
+        param_digest="gm-down", metadata={"tokenizer_version": "simple"},
+    )
+    capture_tokenization_map(
+        store, shard_id=shard_id, chunk_artifact_id=down,
+        tokenizer_fn=simple_tokenizer, derivation_mode="position",
+    )
+    mix_id = store.write_mixture(
+        mixture_id="mixGM", directory=str(work / "mixGM"),
+        shard_ids=[shard_id], settings={"seq": 4},
+        snapshot_path=str(work / "mixGM.json"),
+    )
+    store.write_run_segment(
+        segment_id="segGM", run_id="runGM", mixture_id="mixGM",
+        megatron_version="gm-test", seed=1,
+        settings={"sequence_length": 4}, batch_size=1,
+        step_start=1, step_end=1,
+    )
+    store.write_step_trace(
+        segment_id="segGM", run_id="runGM", step=1, batch_size=1,
+        samples=[{"sample_index": 0, "shard_id": shard_id, "ordinal": 0,
+                  "token_start": 0, "token_end": 10}],
+        coverage_mark="whole",
+    )
+    store.mark_version_verified("gm-test")
+    store.register_checkpoint(
+        checkpoint_id="ckGM", run_id="runGM", segment_id="segGM",
+        step=1, mixture_id="mixGM",
+    )
+    ans_shard = answer(store, shard_id, reqA, ext)
+    assert ans_shard.kind == AnswerKind.MAY_CONTAIN, ans_shard.to_dict()
+    assert "unregistered-hosted-model" in _blob(ans_shard), _blob(ans_shard)
+    ans_mix = answer(store, mix_id, reqA, ext)
+    assert ans_mix.kind == AnswerKind.MAY_CONTAIN, ans_mix.to_dict()
+    assert "unregistered-hosted-model" in _blob(ans_mix), _blob(ans_mix)
+    ans_ck = answer_checkpoint(store, "ckGM", reqA, ext)
+    assert ans_ck.kind == AnswerKind.MAY_CONTAIN, ans_ck.to_dict()
+    assert "unregistered-hosted-model" in _blob(ans_ck), _blob(ans_ck)
+
 
 def test_off_state_R3_answers_unchanged():
     store, reqA, ids, gen, r3 = build_r3_store("gm_expected_r3_off")

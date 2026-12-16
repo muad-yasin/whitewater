@@ -396,3 +396,18 @@ def test_store_integrity_refusals_and_loud_checks():
         store.conn.execute("\n            INSERT INTO edge_parents(edge_id,parent_key,role,ord)\n            VALUES(?,?,?,?)", (eid, "missing-parent-key", "used", 0))
     with pytest.raises(LoudCheckError):
         answer(store, bid, reqA, ext)
+
+
+def test_store_schema_indexes_for_closure_queries():
+    """5.6 measurement found missing lookup indexes made closure queries
+    O(n^2); schema v3 adds them."""
+    work = fresh_dir("m1_indexes")
+    store = Store(work / "store.sqlite")
+    names = {r["name"] for r in store.conn.execute(
+        "SELECT name FROM sqlite_master WHERE type='index'")}
+    for idx in ("idx_edges_child", "idx_edges_log", "idx_edge_parents_edge",
+                "idx_edge_parents_parent", "idx_occurrences_artifact",
+                "idx_shard_map_rows_map", "idx_drops_artifact",
+                "idx_trace_rows_trace"):
+        assert idx in names, (idx, names)
+    store.close()

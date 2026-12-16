@@ -200,3 +200,12 @@ Per commit: milestone, plan sections served, proposal ids served, checks run.
   SONNET55-1/2/3 and DEEPSEEKV41FLASH-1. Commands/results:
   check_missing_evidence.py rerun all_passed true; check_check10.py -> 18
   reference records, check10_open true; own pytest 36 passed.
+
+- Store index/performance fix commit: schema v3 adds lookup indexes on
+  edges(child_key), edges(harness_log_id), edge_parents(edge_id,parent_key),
+  occurrences(artifact_id), shard_map_rows(map_id), drops(artifact_id),
+  step_trace_rows(trace_id) to remove O(n^2) closure/report scans found by 5.6
+  measurement (Decision 2, 3.4, 5.6, RK3). Proposal id DEEPSEEKV41FLASH-1.
+  Commands/results: cProfile/faulthandler showed build_report stuck at
+  get_edges_for_child; 100k probe report >60s before, 7.6s after; pytest 36
+  passed.

@@ -319,3 +319,9 @@ acceptance-verified while any exit check is unrun/unverified.
   and their combinations); report at
   .work/testing/check10/reference_points_report.json. No existing-tool result
   assumed before a run; approval request pending.
+- 5.6 grid probe exposed an O(n^2) store query path: schema v2 had no index on
+  edges.child_key/edge_parents.edge_id/occurrence artifact/map rows. A 100k
+  measure cell's build_report exceeded 60s (profiled stack in
+  get_edges_for_child); after adding indexes (schema v3) the same report runs
+  in 7.6s. Added schema-index regression test; pytest 36 passed. First grid
+  run was killed and restarted with schema v3; result pending.

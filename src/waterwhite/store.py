@@ -25,7 +25,7 @@ from typing import Any, Iterable
 from .errors import LoudCheckError, StoreWriteError
 from .normalize import fingerprint
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 DERIVED_LABELS = {"recovered", "candidates", "unknown"}
 ALL_LABELS = {"observed", "mapped", "recovered", "candidates", "file-level", "unknown"}
 
@@ -266,6 +266,14 @@ CREATE TABLE IF NOT EXISTS verified_versions (
     f6_verified INTEGER NOT NULL,
     note TEXT
 );
+CREATE INDEX IF NOT EXISTS idx_edges_child ON edges(child_key);
+CREATE INDEX IF NOT EXISTS idx_edges_log ON edges(harness_log_id);
+CREATE INDEX IF NOT EXISTS idx_edge_parents_edge ON edge_parents(edge_id);
+CREATE INDEX IF NOT EXISTS idx_edge_parents_parent ON edge_parents(parent_key);
+CREATE INDEX IF NOT EXISTS idx_occurrences_artifact ON occurrences(artifact_id);
+CREATE INDEX IF NOT EXISTS idx_shard_map_rows_map ON shard_map_rows(map_id);
+CREATE INDEX IF NOT EXISTS idx_drops_artifact ON drops(artifact_id);
+CREATE INDEX IF NOT EXISTS idx_trace_rows_trace ON step_trace_rows(trace_id);
 """
 
 

@@ -142,3 +142,16 @@ Per commit: milestone, plan sections served, proposal ids served, checks run.
   traced; tools/check_store_integrity.py -> all_passed true (kill after 100
   rows absent; 5 loud checks exit3 empty stdout); tools/check_coverage_gate.py
   -> all_passed true.
+
+
+- Check 3 external testing commit: added tools/check_tokenization_links.py
+  (100k round-robin 20 chunks, sanitizer skips, Megatron preprocess external
+  subprocesses, wrapper/recovered position/token-matching maps, pair/split,
+  swap, verification-failure unknown checks). Plan sections 5.1, 5.2, 5.5
+  Check 3, 3.3, F1; proposal ids DEEPSEEKV41FLASH-2 (tokenization maps),
+  SONNET55-2 (replica run). Commands/results: plant_list generate 100k (total
+  100000, 200 pairs); check_tokenization_links.py -> all_passed true, 100000
+  docs, 60 maps, 7 same-shard/193 split pairs, 4 sanitizer drops, 7 swaps
+  checked, verification-failure unknown, elapsed 120.4s. Also recorded
+  OWNER-002 authorization and three-label status reconciliation in DECISIONS.md
+  / PROGRESS.md.

@@ -31,6 +31,30 @@ the owner's scope switches and review notes carried by HANDOFF.md.
   Check 10 tools), 5.5 Checks 3 and 10. The owner gave this instruction; the
   deferral is recorded rather than worked around silently.
 
+### OWNER-002: Authorize generating-model rule extension only (Phase B after core)
+- Received via CandC/owner: implement the generating-model rule extension
+  only, per Council plan (1.4, 2.2(h), 3.3, 3.5, 4.1/4.2, Decision 28/30, Check
+  5 model-entry row, Check 7 R3 row, Check 10 applicable rows). The other five
+  extensions (content ban, flagged records, published models, exposure counts,
+  adapters) remain OUT of implemented scope and off; do not build their
+  on-state paths.
+- Sequencing: Phase A finish all outstanding core implementation/verification
+  through Checks 1-9, including pending reviews; once core Checks 1-9 pass
+  (extension rows off/not run per 5.5), create and commit a clearly labelled
+  core-only snapshot/tag before any generating-model extension code lands.
+  Phase B: before on-state implementation, commit independent expected answers
+  and acceptance checks for the extension, authored from plan/fixture/oracle
+  only (W5), never from tool output: R3 records G6/G9/GU/GM; Check 5 model-entry
+  row; Check 7 R3 row; report unresolved rows, successor never clean while
+  unresolved remains (4.1/4.2); L11/2.2(h) behavior. Keep
+  generating_model_rule OFF by default; core answers with it off must stay
+  unchanged. Include applicable rows in Check 10 comparison.
+- Status labels required for each milestone/check: implementation-complete,
+  review-complete, acceptance-verified (recorded in PROGRESS.md).
+- Infrastructure: preserve acceptance requirements; report blockers; obtain
+  owner approval before additional infrastructure costs beyond current local
+  workspace.
+
 ## Builder choices
 
 ### B-001: Language and runtime for the tool and replica

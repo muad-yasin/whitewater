@@ -1,14 +1,57 @@
 # Waterwhite progress
 
-- Milestone: M0 through M6 built (M0-M4 core, M5 baselines/measurement harness and reading rules, M6 docs/close-out). External testing phase deferred by OWNER-001 is next.
-- Last check (own test suite, not external tools): `PYTHONPATH=src:tests python3 -m pytest tests -q` -> 27 passed (recorded in BUILT-LOG.md).
-- Next step: final testing phase per OWNER-001 — install/verify remaining test dependencies, run Megatron-LM core_v0.20.0 licence read/tokenizer/dataset/sampler on fixture (F1/F5/F6, Check 1/3), settle fixture spec seed search/end-of-document convention, run Check 4/5 faults, Check 9 repair on 10k, Check 10 Dolma toolkit/OriginBlame baselines, and Section 5.6 measurement grid; record every command and observed result including failures/blockers.
-- Owner instruction OWNER-001 (recorded in DECISIONS.md): delay testing (Megatron, Dolma etc.) until everything else is fully built; then do the testing parts.
-- Core first-build scope: all six extensions OFF (Section 1.4, Decision 30); only core + off-state built.
+## Status labels (owner/CandC direction: implementation, review, acceptance)
+
+Each milestone/check is reported with three separate labels:
+**implementation-complete** (code/docs/scripts exist), **review-complete**
+(CandC approved the relevant commits), **acceptance-verified** (the exit check
+actually ran and passed against its external source).  No milestone is marked
+acceptance-verified while any exit check is unrun/unverified.
+
+- M0 (fixture, oracle reading, thin end-to-end): implementation-complete yes;
+  review-complete yes for fixture inputs/commits (f4d4b56/a700443, df29ceb,
+  5ee595d, d50db46 approved; 38cdcd2 approved as amended by 17f07af/cbad264);
+  acceptance-verified: C7 fixture spec/table/plant-list committed and checked
+  by hand yes; C3 own tests R1/R2 withdraw A match hand table yes (also external
+  Check 7 basic); C5 citation audit recorded earlier (re-run before final close);
+  Megatron F1/F5/F6 preliminary/fixture runs recorded yes.
+- M1 (capture/recovery/store integrity): implementation-complete yes;
+  review-complete yes for approved commits (38cdcd2 amended); acceptance-verified:
+  Check 3 passed on 100k (20 shards/60 maps/7 same-shard pairs/193 split/4
+  sanitizer drops/verification-failed unknown); Check 6 pending; C9 off-state
+  refusal by tests yes.
+- M2 (checkpoint exposure): implementation-complete yes; review-complete yes
+  for approved commits; acceptance-verified Check 1 (source-partitioned and
+  round-robin oracle diff), Check 2 (i/ii/iii), Check 4 (store integrity/loud
+  checks), Check 8 (checkpoints) all ran and passed; F5/F6/F9 verified.
+- M3 (coverage gate): implementation-complete yes; review-complete yes for
+  approved commits; acceptance-verified Check 5 ran and passed on run E store
+  (all fault rows; extension model-entry row not run, off per 5.5).
+- M4 (rebuild/repair): implementation-complete yes; review-complete yes for
+  approved commits; acceptance-verified Check 7 basic/withdraw A actions passed
+  (full Check 7 core rows pending swapped/off-state verification); Check 9
+  pending (10k repair, run E restart/stale cache/wrong report).
+- M5 (baselines/measurements): implementation-complete NOT complete (baseline
+  combination runner/recorder path still a stub; measure cell layout ignored);
+  review-complete no; acceptance-verified no (Check 10 and 5.6 grid unrun;
+  Dolma/OriginBlame dependencies not yet verified/run).
+- M6 (close-out): implementation-complete yes for docs/core; review-complete
+  only approved commits; acceptance-verified no while core Checks 6/7/9/10 and
+  5.5 pass condition remain unverified. Hand checks C1/C2/C5/C6/C8/C9 recorded
+  earlier apply to core/off-state; C9 pass condition awaits checks 6/7/9/10.
+
 - Working name: Waterwhite (plan proposes Headwater, owner decides, Section 7).
 - Licence: MIT (decided by owner, Section 7).
-- Open external items (not yet run, never reported as passed): F1-F10, Check 1-10 external runs, fixture spec PENDING_ORACLE values (seeds, step-8 cut position, end-of-document convention, oracle log lines), Section 5.6 full grid, baseline Check 10 six subjects.
-- Checks completed by hand/code review: C5 citation audit against deliverable sections 1.1-13, Decisions 1-30, Checks 1-10, L1-L12, F1-F10, RK1-RK4 (no dangling section pointer); C8 README/LICENCE say MIT and owner decides name/scope; C9 no extension on-state path built; C6 each architecture choice is a plan Decision or DECISIONS.md entry (B-001 to B-008) with options/choice/what changes it; M6 re-read Sections 11 and 12 against built tool: plan unchanged, every Part 4 id has its Section 11 row, change list matches built core/off-state.
+- Scope now: core plus off-state of the six extensions implemented (all six
+  off). Owner/CandC authorized generating-model rule extension Phase B only
+  AFTER a clearly labelled core-only snapshot/tag when core Checks 1-9 pass
+  (OWNER-002 in DECISIONS.md); other five extensions remain out of scope/off.
+- Last own test suite: `PYTHONPATH=src:tests python3 -m pytest tests -q` ->
+  33 passed (after Check 5 checkpoint fix).
+- Remaining core work: finish Check 3 commit; Check 6; full Check 7 core rows;
+  Check 9; Check 10 (Dolma/OriginBlame baselines + reference points +
+  combinations; reading rules/recorder); 5.6 measurement grid and measure
+  layout fix; then core-only snapshot/tag before Phase B extension work.
 
 ## Testing phase log (OWNER-001 lifted; C&C not yet connected)
 
@@ -169,3 +212,26 @@
   (hand table expects ck9/D may contain naming 2.2(b)/(g)/(f) fault). Fixed
   checkpoints._history_answer to report consumed_failures before untraced when
   no contains chain exists; added regression test; own pytest 33 passed.
+
+
+### External testing results: Check 3 (100k tokenization links)
+- Plant list generated for 100000 records (200 pairs) with
+  `python3 fixture/plant_list.py generate --n 100000 --out
+  .work/testing/generated/100k`; 10k set also generated for Check 9.
+- `CUDA_VISIBLE_DEVICES="" PYTHONPATH=src:tests:tools:tools/megatron_shim
+  .venv/bin/python tools/check_tokenization_links.py` -> all_passed true
+  (elapsed 120.4s): 100000 documents across 20 round-robin chunks (seeded
+  4242); 4 injected sanitizer drops (blank/empty/unparseable) logged and no
+  ordinal shift; Megatron preprocess 20 chunks exit 0; 7 same-shard pairs and
+  193 split pairs classified from chunk ids (0 missing); 60 maps checked
+  (wrapper position, recovery position, recovery token-making); every ordinal
+  span equals shard index document size/total; every map assignment matches
+  planted record tokens/occurrences, same-shard pairs labelled candidates with
+  exact two-member candidate sets, split pairs recovered; token-matching map
+  equals position recovery for all ordinals; swapped input lines for all 7
+  same-shard pairs leave labels/candidate sets unchanged; verification-failed
+  shard labelled unknown in both modes.
+- Owner authorization received (via CandC): implement generating-model rule
+  extension only, Phase B after core Checks 1-9 pass and a core-only
+  snapshot/tag; other five extensions stay out/off. Recorded as OWNER-002 in
+  DECISIONS.md.

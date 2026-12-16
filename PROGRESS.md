@@ -348,7 +348,7 @@ acceptance-verified while any exit check is unrun/unverified.
   coverage-proof walk 0.00054-0.00081s; repair 0.53-8.17s; repair bytes read/
   rewritten 524,590-101,375,980; shard_count 4-20. No claim beyond workload.
 - C5 citation audit re-run over src/waterwhite/*.py, README, DECISIONS,
-  PROGRESS, fixture_spec and tools/*.py: 34 files, 0 dangling Section/
+  PROGRESS, fixture_spec and tools/*.py: 36 files, 0 dangling Section/
   Decision/Check/L/F/RK references.
 
 
@@ -389,7 +389,7 @@ acceptance-verified while any exit check is unrun/unverified.
   marks where trace used. No pass bar/superiority claim.
 - Added tools/check_check10.py, check10_report.json,
   fixture/check10_tool_versions.txt.
-- C5 citation audit re-run after final Check 10 files: 34 files (src, tools,
+- C5 citation audit re-run after final Check 10 files: 36 files (src, tools,
   README, DECISIONS, PROGRESS, fixture_spec), 0 dangling Section/Decision/
   Check/L/F/RK references (36 files including tools/check_check10.py). Log pytest counts corrected to 37 after the
   schema-index test.
@@ -410,3 +410,33 @@ acceptance-verified while any exit check is unrun/unverified.
   recorded-contains-wins test green now; R3 answers/report, Check5 model-entry
   row and downstream unresolved tests marked xfail pending on-state
   implementation; markers to be removed when extension lands.
+
+### Phase B generating-model rule implementation (on-state, OWNER-002)
+- Implemented condition 2.2(h) in coverage.eval_edge for generation edges when
+  generating_model_rule is on: read model from stored harness log (never job
+  statement); allow model "none" or registered checkpoint whose own answer for
+  the requested source is does not contain; fail as may contain naming the
+  registered checkpoint/model answer (e.g. ck9 / checkpoint 9), unregistered
+  model name, or job + missing model entry (missing/None/model_present false);
+  recorded contains chain still wins (Decision 20). Proof conditions include h
+  and harness_log_entries include model/model_present when present; while off,
+  behavior and "generating-model exposure not assessed" note are unchanged.
+- checkpoints._history_answer: on-state proof includes condition h and does not
+  add the off-state not-assessed note; model-based consumed failures propagate
+  through checkpoint history.
+- rebuild.Planner generation edge now checks upper bound (g) and on-state
+  generating model (h); failing generated records return unresolved with
+  failing_link (condition h) so report lists G9/GU/GM unresolved with names,
+  G6 keep, R3 artifact unresolved, successor holding unresolved never clean.
+- Removed xfail markers; all six independent expected tests pass; full pytest
+  43 passed; off-state core answers/notes unchanged (off-state/contains tests
+  green, Check5/Check7 external scripts still all_passed true).
+- Check10 follow-ups: check_check10.py now fails if Dolma/OriginBlame evidence
+  JSON is missing/incomplete; Check10 report gains 12 Phase B extension-row
+  records (2 extension questions x 6 subjects, all cannot_answer with named
+  missing generating-model fields, no pass bar); check_measure_report.py falls
+  back to committed measure_report.json when .work/report.json absent; C5
+  file-count text corrected to 36; PROGRESS/BUILT-LOG C5 36 correction applied.
+- Status updates: M5/M6 core commits review-complete YES (CandC approved
+  6f3c214, ca98043, 8597d07, 83cbd18, f00b9a8 + tag core-only-snapshot-1,
+  92a0109); Phase B implementation commit pending CandC review.

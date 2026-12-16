@@ -1932,6 +1932,129 @@
   "check10_open": false,
   "no_pass_bar": true,
   "no_superiority_claim": true,
+  "extension_rows": [
+    {
+      "subject": "file_level_manifest",
+      "question": "check5_model_entry_row",
+      "outcome": "cannot_answer",
+      "missing_field": "record-level edges and generating-model entries",
+      "evidence": {
+        "rule": "fixture/check_generating_model_expected.json#check10_applicable_rows",
+        "baseline_records_lack_generating_model_field": true
+      }
+    },
+    {
+      "subject": "file_level_manifest",
+      "question": "check7_R3_row",
+      "outcome": "cannot_answer",
+      "missing_field": "record-level edges and generating-model entries",
+      "evidence": {
+        "rule": "fixture/check_generating_model_expected.json#check10_applicable_rows",
+        "baseline_records_lack_generating_model_field": true
+      }
+    },
+    {
+      "subject": "positions_only_trace",
+      "question": "check5_model_entry_row",
+      "outcome": "cannot_answer",
+      "missing_field": "source ids and generating-model entries",
+      "evidence": {
+        "rule": "fixture/check_generating_model_expected.json#check10_applicable_rows",
+        "baseline_records_lack_generating_model_field": true
+      }
+    },
+    {
+      "subject": "positions_only_trace",
+      "question": "check7_R3_row",
+      "outcome": "cannot_answer",
+      "missing_field": "source ids and generating-model entries",
+      "evidence": {
+        "rule": "fixture/check_generating_model_expected.json#check10_applicable_rows",
+        "baseline_records_lack_generating_model_field": true
+      }
+    },
+    {
+      "subject": "dolma_toolkit",
+      "question": "check5_model_entry_row",
+      "outcome": "cannot_answer",
+      "missing_field": "generating-model field on generation edge and registered checkpoint history",
+      "evidence": {
+        "rule": "fixture/check_generating_model_expected.json#check10_applicable_rows",
+        "baseline_records_lack_generating_model_field": true
+      }
+    },
+    {
+      "subject": "dolma_toolkit",
+      "question": "check7_R3_row",
+      "outcome": "cannot_answer",
+      "missing_field": "generating-model field on generation edge and registered checkpoint history",
+      "evidence": {
+        "rule": "fixture/check_generating_model_expected.json#check10_applicable_rows",
+        "baseline_records_lack_generating_model_field": true
+      }
+    },
+    {
+      "subject": "originblame",
+      "question": "check5_model_entry_row",
+      "outcome": "cannot_answer",
+      "missing_field": "generating-model field on generation edge, registered checkpoint history and multi-hop derivation",
+      "evidence": {
+        "rule": "fixture/check_generating_model_expected.json#check10_applicable_rows",
+        "baseline_records_lack_generating_model_field": true
+      }
+    },
+    {
+      "subject": "originblame",
+      "question": "check7_R3_row",
+      "outcome": "cannot_answer",
+      "missing_field": "generating-model field on generation edge, registered checkpoint history and multi-hop derivation",
+      "evidence": {
+        "rule": "fixture/check_generating_model_expected.json#check10_applicable_rows",
+        "baseline_records_lack_generating_model_field": true
+      }
+    },
+    {
+      "subject": "dolma_plus_positions_trace",
+      "question": "check5_model_entry_row",
+      "outcome": "cannot_answer",
+      "missing_field": "generating-model field on generation edge and registered checkpoint history",
+      "evidence": {
+        "rule": "fixture/check_generating_model_expected.json#check10_applicable_rows",
+        "baseline_records_lack_generating_model_field": true
+      }
+    },
+    {
+      "subject": "dolma_plus_positions_trace",
+      "question": "check7_R3_row",
+      "outcome": "cannot_answer",
+      "missing_field": "generating-model field on generation edge and registered checkpoint history",
+      "evidence": {
+        "rule": "fixture/check_generating_model_expected.json#check10_applicable_rows",
+        "baseline_records_lack_generating_model_field": true
+      }
+    },
+    {
+      "subject": "originblame_plus_positions_trace",
+      "question": "check5_model_entry_row",
+      "outcome": "cannot_answer",
+      "missing_field": "generating-model field on generation edge, registered checkpoint history and token-range tie",
+      "evidence": {
+        "rule": "fixture/check_generating_model_expected.json#check10_applicable_rows",
+        "baseline_records_lack_generating_model_field": true
+      }
+    },
+    {
+      "subject": "originblame_plus_positions_trace",
+      "question": "check7_R3_row",
+      "outcome": "cannot_answer",
+      "missing_field": "generating-model field on generation edge, registered checkpoint history and token-range tie",
+      "evidence": {
+        "rule": "fixture/check_generating_model_expected.json#check10_applicable_rows",
+        "baseline_records_lack_generating_model_field": true
+      }
+    }
+  ],
+  "extension_rows_no_pass_bar": true,
   "tool_versions": {
     "dolma": "1.2.1",
     "dolma_python": "3.12.13 (project-local uv venv)",

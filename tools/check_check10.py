@@ -121,13 +121,25 @@ def reference_points(rec: Check10Recorder):
 
 
 def existing_tools(rec: Check10Recorder):
-    dev = load_json(WORK / "dolma_evidence.json", {})
-    oev = load_json(WORK / "originblame_evidence.json", {})
+    dev_path = WORK / "dolma_evidence.json"
+    oev_path = WORK / "originblame_evidence.json"
+    if not dev_path.exists():
+        raise SystemExit(f"missing Dolma evidence file: {dev_path}")
+    if not oev_path.exists():
+        raise SystemExit(f"missing OriginBlame evidence file: {oev_path}")
+    dev = load_json(dev_path)
+    oev = load_json(oev_path)
     tok = dev.get("tokenizer_100k", {})
     mixr = dev.get("mixer_100k", {})
     mixe = dev.get("mixer_runE", {})
     rune_rows = dev.get("runE_tokens", [])
     c6_rows = dev.get("check6_tokens", [])
+    if not tok or tok.get("rows") != 100000:
+        raise SystemExit("Dolma evidence missing 100k tokenizer rows")
+    if not mixr or mixr.get("documents") != 100000:
+        raise SystemExit("Dolma evidence missing 100k mixer documents")
+    if oev.get("document_index_records", 0) < 1:
+        raise SystemExit("OriginBlame evidence missing document-index records")
     c1 = load_json(ROOT / ".work/testing/run_e/fixture_store/check_results.json", {})
     c1rr = load_json(ROOT / ".work/testing/run_e/round_robin/fixture_store/check_result.json", {})
     dolma_ver = "1.2.1"
@@ -416,6 +428,29 @@ def main():
     reference_points(rec)
     existing_tools(rec)
     report = rec.report()
+    # Phase B generating-model extension applicable rows: baseline subjects have
+    # no generating-model entries/registered checkpoint history; they cannot
+    # answer these extension rows (reading rules in check_generating_model_expected).
+    ext_rows = []
+    ext_questions = ("check5_model_entry_row", "check7_R3_row")
+    ext_missing = {
+        "file_level_manifest": "record-level edges and generating-model entries",
+        "positions_only_trace": "source ids and generating-model entries",
+        "dolma_toolkit": "generating-model field on generation edge and registered checkpoint history",
+        "originblame": "generating-model field on generation edge, registered checkpoint history and multi-hop derivation",
+        "dolma_plus_positions_trace": "generating-model field on generation edge and registered checkpoint history",
+        "originblame_plus_positions_trace": "generating-model field on generation edge, registered checkpoint history and token-range tie",
+    }
+    for subject in rec.SUBJECTS:
+        for q in ext_questions:
+            ext_rows.append({
+                "subject": subject, "question": q, "outcome": "cannot_answer",
+                "missing_field": ext_missing[subject],
+                "evidence": {"rule": "fixture/check_generating_model_expected.json#check10_applicable_rows",
+                             "baseline_records_lack_generating_model_field": True},
+            })
+    report["extension_rows"] = ext_rows
+    report["extension_rows_no_pass_bar"] = True
     report["tool_versions"] = {
         "dolma": "1.2.1", "dolma_python": "3.12.13 (project-local uv venv)",
         "originblame": "0.2.2", "originblame_python": "3.14.10 (project-local venv)",

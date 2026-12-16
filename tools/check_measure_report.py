@@ -8,7 +8,11 @@ sys.path.insert(0, str(ROOT / "src"))
 from waterwhite.measure import default_grid
 
 def main():
-    report = json.loads((ROOT / ".work/measure/report.json").read_text())
+    report_path = ROOT / ".work/measure/report.json"
+    if not report_path.exists():
+        report_path = ROOT / "measure_report.json"
+    assert report_path.exists(), "no measurement report found in .work or repo"
+    report = json.loads(report_path.read_text())
     cells_out = report["cells"]
     expected = default_grid(False)
     assert len(cells_out) == len(expected) == 80, (len(cells_out), len(expected))
@@ -51,7 +55,9 @@ def main():
         "lines_changed_for_capture": report["lines_changed_for_capture"],
         "all_passed": True,
     }
-    (ROOT / ".work/measure/check_result.json").write_text(json.dumps(out, indent=2))
+    out_path = ROOT / ".work/measure/check_result.json"
+    if out_path.parent.exists():
+        out_path.write_text(json.dumps(out, indent=2))
     print(json.dumps(out, indent=2))
 
 if __name__ == "__main__":

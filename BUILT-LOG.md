@@ -235,7 +235,7 @@ Per commit: milestone, plan sections served, proposal ids served, checks run.
   records, complete true/open false; pytest 37 passed.
 
 - Core-only snapshot log/tag commit: corrected pytest count to 37 after
-  schema-index test; C5 citation audit re-run 34 files 0 dangling; recorded
+  schema-index test; C5 citation audit re-run 36 files 0 dangling; recorded
   core-only snapshot before generating-model extension Phase B (Checks 1-10
   pass/recorded, 5.6 grid reported, all six extensions off; OWNER-002/003).
 
@@ -248,3 +248,19 @@ Per commit: milestone, plan sections served, proposal ids served, checks run.
   (rebuild/unresolved), DEEPSEEKV41FLASH-3 (actions). Commands/results:
   extension expected pytest -> off-state/contains tests pass, three xfail
   pending implementation; full pytest xfailed 3, others pass.
+
+- Phase B generating-model extension implementation commit: condition 2.2(h)
+  in coverage (model from stored harness log; none or clean registered
+  checkpoint allowed; unregistered/missing/contains/may checkpoint gives
+  may contain naming model/checkpoint/job+missing entry; recorded contains wins
+  Decision 20), checkpoint proof condition h/notes, rebuild Planner bound g + h
+  unresolved actions/report, all 6 expected acceptance tests green (xfail
+  markers removed); check_check10 evidence-required + extension rows;
+  check_measure_report committed-report fallback; C5 36-file text corrected.
+  Plan sections 1.4, 2.2(h), 3.3, 3.5, 4.1/4.2, 5.1, 5.5 Check5 model-entry &
+  Check7 R3 extension rows, L11, Decision 28/30; proposal ids SONNET55-1
+  (proof/h), SONNET55-3 (report/unresolved), DEEPSEEKV41FLASH-3 (actions).
+  Commands/results: pytest 43 passed; check_coverage_gate.py / check_requests.py
+  core off all_passed true; check_check10.py -> 54 core records + 12 extension
+  rows, check10_complete true/open false; check_measure_report.py all_passed
+  true (80 cells).

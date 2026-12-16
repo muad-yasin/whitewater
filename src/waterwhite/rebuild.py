@@ -135,6 +135,22 @@ class Planner:
                     "param_digest": edge["param_digest"],
                     "parent_actions": pa,
                 }
+            ok_b, msg_b, link_b = self.analyzer._check_generation_bound(
+                edge,
+                [p["parent_key"] for p in active],
+                [p["parent_key"] for p in in_scope],
+                [p["parent_key"] for p in parents],
+            )
+            if not ok_b:
+                return {"action": "unresolved",
+                        "reason": (link_b or {}).get("reason", msg_b or "bound not established"),
+                        "failing_link": link_b}
+            if self.ext.generating_model_rule:
+                ok_h, link_h = self.analyzer.check_generation_h(edge)
+                if not ok_h:
+                    return {"action": "unresolved",
+                            "reason": (link_h or {}).get("reason", "generating-model exposure unresolved"),
+                            "failing_link": link_h}
             return {"action": "keep", "reason": "no ancestor in scope"}
 
         if label == "candidates":

@@ -14,7 +14,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field
 
-from .answers import Answer, CoverageProof, _seal_proof
+from .answers import Answer, AnswerKind, CoverageProof, _seal_proof
 from .errors import LoudCheckError
 from .requests import ExtensionConfig, WithdrawRequest
 from .store import Store
@@ -61,13 +61,83 @@ class Analyzer:
 
     def _log_info(self, log: dict) -> dict:
         entries = log.get("entries_parsed") or {}
-        return {
+        info = {
             "log_id": log.get("log_id"),
             "job_id": entries.get("job_id", log.get("job_id")),
             "log_digest": log.get("log_digest"),
             "reads": entries.get("reads", []),
             "input_scope": entries.get("input_scope", []),
             "used": entries.get("used", []),
+        }
+        if "model" in entries:
+            info["model"] = entries.get("model")
+        if "model_present" in entries:
+            info["model_present"] = entries.get("model_present")
+        return info
+
+    def check_generation_h(self, edge: dict,
+                           used_parent_keys=None, in_scope_parent_keys=None,
+                           all_parent_keys=None) -> tuple[bool, dict | None]:
+        """Condition 2.2(h), applied only while generating_model_rule is on.
+
+        The generating model comes from the stored harness log, never from the
+        job's own statement.  Allowed: model 'none', or a registered checkpoint
+        whose own answer for the requested source is does not contain.
+        Otherwise may contain naming the model, or (entry missing) the job and
+        the missing model entry.
+        """
+        if not self.extensions.generating_model_rule:
+            return True, None
+        log = self.store.get_harness_log(edge.get("harness_log_id"))
+        entries = (log or {}).get("entries_parsed") or {}
+        job_id = entries.get("job_id", (log or {}).get("job_id"))
+        has_model = (
+            log is not None
+            and "model" in entries
+            and entries.get("model_present", True) is not False
+            and entries.get("model") is not None
+        )
+        if not has_model:
+            reason = (
+                f"harness log for job {job_id} has no model entry: may contain "
+                f"naming {job_id} and missing model entry (2.2(h), L11)"
+            )
+            return False, {
+                "condition": "h", "edge": edge["edge_id"], "job": job_id,
+                "model": None, "model_kind": "missing", "reason": reason,
+            }
+        model = entries.get("model")
+        if model == "none":
+            return True, None
+        ck = self.store.get_checkpoint(str(model))
+        if ck is None:
+            reason = (
+                f"generating model {model!r} has no registered checkpoint "
+                f"history: may contain (2.2(h), L11)"
+            )
+            return False, {
+                "condition": "h", "edge": edge["edge_id"], "job": job_id,
+                "model": str(model), "model_kind": "unregistered",
+                "reason": reason,
+            }
+        from .checkpoints import answer_checkpoint
+        ans = answer_checkpoint(self.store, str(model), self.request,
+                                self.extensions)
+        if ans.kind == AnswerKind.DOES_NOT_CONTAIN:
+            return True, None
+        model_s = str(model)
+        if model_s.startswith("ck") and model_s[2:].isdigit():
+            disp = f"checkpoint {model_s[2:]} ({model_s})"
+        else:
+            disp = f"checkpoint {model_s}"
+        reason = (
+            f"generating model {disp} answers {ans.kind.value} for source "
+            f"{self.request.source_name}: may contain (2.2(h), L11)"
+        )
+        return False, {
+            "condition": "h", "edge": edge["edge_id"], "job": job_id,
+            "model": model_s, "model_kind": "registered_checkpoint",
+            "model_answer": ans.kind.value, "reason": reason,
         }
 
     def _candidate_info(self, parent_keys: list[str]) -> list[dict]:
@@ -408,6 +478,22 @@ class Analyzer:
                 return _Result("weak", failing_link=link,
                                generation_edges=meta.generation_edges,
                                harness_log_entries=meta.harness_log_entries)
+            if self.extensions.generating_model_rule:
+                ok_h, link_h = self.check_generation_h(
+                    edge,
+                    [p["parent_key"] for p in active],
+                    [p["parent_key"] for p in in_scope],
+                    [p["parent_key"] for p in parents],
+                )
+                if not ok_h:
+                    res = _Result(
+                        "weak", failing_link=link_h,
+                        generation_edges=list(meta.generation_edges),
+                        harness_log_entries=list(meta.harness_log_entries),
+                    )
+                    for _p, pr in parent_results:
+                        res.merge_meta(pr)
+                    return res
             res = _Result("clean", origins=[],
                           generation_edges=list(meta.generation_edges),
                           harness_log_entries=list(meta.harness_log_entries))
@@ -715,8 +801,10 @@ def _scope(request: WithdrawRequest, artifact_id: str) -> dict:
 def _make_proof(store: Store, analyzer: Analyzer, artifact_id: str,
                 request: WithdrawRequest, proof_meta: dict) -> CoverageProof:
     conds = ["a", "b", "c", "d", "f", "g"]
-    # Condition (h) is the generating-model extension's on-state rule; the
-    # extension is off in this first build and (h) is not applied (1.4, 2.2).
+    if analyzer.extensions.generating_model_rule:
+        conds.append("h")
+    # Condition (h) is applied only when the generating-model extension is on;
+    # while off, negatives past generation edges carry the not-assessed note.
     gen_edges = proof_meta.get("generation_edges", [])
     notes = []
     if gen_edges and not analyzer.extensions.generating_model_rule:

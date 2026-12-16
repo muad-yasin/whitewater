@@ -359,13 +359,16 @@ def _history_answer(store: Store, checkpoint_id: str, request: WithdrawRequest,
 
     # All steps traced, version verified, all consumed records clean: proof.
     notes = []
-    if gen_edges:
+    if gen_edges and not extensions.generating_model_rule:
         notes.append(GEN_NOT_ASSESSED_NOTE)
+    conditions = ["a", "b", "c", "d", "e", "f", "g"]
+    if extensions.generating_model_rule:
+        conditions.append("h")
     proof = _seal_proof(
         artifact_id=checkpoint_id,
         request=request.to_dict(),
         scope=scope,
-        conditions_checked=["a", "b", "c", "d", "e", "f", "g"],
+        conditions_checked=conditions,
         harness_log_entries=log_entries,
         generation_edges=gen_edges,
         notes=notes,

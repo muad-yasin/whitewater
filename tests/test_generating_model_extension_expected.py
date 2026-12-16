@@ -114,7 +114,6 @@ def test_off_state_core_answers_unchanged():
     assert log["entries_parsed"]["model"] == "none"
 
 
-@pytest.mark.xfail(reason="Phase B generating-model implementation pending", strict=False)
 def test_R3_extension_expected_answers_and_report():
     store, reqA, ids, gen, r3 = build_r3_store("gm_expected_r3")
     ext = ExtensionConfig(generating_model_rule=True)
@@ -140,7 +139,6 @@ def test_R3_extension_expected_answers_and_report():
     assert r3_row["action"] == "unresolved", r3_row
 
 
-@pytest.mark.xfail(reason="Phase B generating-model implementation pending", strict=False)
 def test_check5_model_entry_row_extension_on():
     from test_m2_checkpoints import build_synthetic_run
     store, rep, reqA, ids = build_synthetic_run("gm_expected_check5")
@@ -199,7 +197,6 @@ def test_recorded_contains_chain_wins_over_generating_model():
     assert ans.kind == AnswerKind.CONTAINS, ans.to_dict()
 
 
-@pytest.mark.xfail(reason="Phase B generating-model implementation pending", strict=False)
 def test_downstream_unresolved_artifact_never_clean():
     from waterwhite.recovery import recover_copy_records
     store, reqA, ids, gen, r3 = build_r3_store("gm_expected_downstream")

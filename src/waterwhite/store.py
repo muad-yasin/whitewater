@@ -1185,9 +1185,11 @@ class Store:
         if not row:
             return None
         d = dict(row)
+        # rowid preserves the join's packed-sample row order (within a sample);
+        # checkpoints use it to enforce covered-prefix cuts on partial traces.
         d["rows"] = [dict(x) for x in self.conn.execute(
-            "SELECT * FROM step_trace_rows WHERE trace_id=? ORDER BY sample_index, shard_id, "
-            "ordinal, token_start", (d["trace_id"],)
+            "SELECT rowid AS row_order, * FROM step_trace_rows WHERE trace_id=? "
+            "ORDER BY rowid", (d["trace_id"],)
         )]
         if d.get("uncovered_range_json"):
             d["uncovered_range"] = json.loads(d["uncovered_range_json"])

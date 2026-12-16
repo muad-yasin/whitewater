@@ -305,3 +305,13 @@ Per commit: milestone, plan sections served, proposal ids served, checks run.
   DEEPSEEKV41FLASH-3. Commands/results: audit test_flash_regressions.py 4
   passed; own pytest 50 passed; check_run_e/check_coverage_gate/
   check_requests all_passed true. core-only-snapshot-1 untouched.
+
+- Astra audit Commit A fix: enforce covered-prefix cut for partial traces
+  (store row_order insertion order; consistency of coverage_mark and
+  uncovered_range; clip covered tokens/rows; exclude tail rows; conservative
+  downgrade on unordered/incomplete/inconsistent rows); 4 new partial-prefix
+  regression tests. Plan sections 3.4, 3.5, 2.2(e), Check1/5/8, F9/L9.
+  Proposal ids SONNET55-2 (join/traces), SONNET55-1 (checkpoint proof).
+  Commands/results: pytest 54 passed; audit test_flash_regressions.py 4
+  passed; check_run_e/check_coverage_gate/check_requests all_passed true;
+  core-only-snapshot-1 untouched.

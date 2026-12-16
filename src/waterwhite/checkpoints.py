@@ -210,83 +210,147 @@ def _history_answer(store: Store, checkpoint_id: str, request: WithdrawRequest,
             })
             continue
         batch_size = int(trace.get("batch_size") or 0)
-        trace_rows = list(trace.get("rows") or [])
-        # Validate the detail rows and coverage mark.  Missing/incomplete rows
-        # or a partial coverage mark make the step untraced for negatives; any
-        # recorded contains chain among the present (covered-prefix) rows still
-        # wins under Decision 20.
-        issues = []
-        if trace.get("coverage_mark") != "whole" or trace.get("uncovered_range"):
-            ur = trace.get("uncovered_range")
-            detail = ""
-            if ur:
-                detail = (f" (sample {ur.get('sample_index')}, tokens "
-                          f"{ur.get('sample_token_start')}-{ur.get('sample_token_end')}, "
-                          f"cut {ur.get('cut_position')})")
+        rows_all = list(trace.get("rows") or [])
+        issues: list[dict] = []
+        # Validate row spans/sample indices and group rows per sample in the
+        # packed sample order recorded by rowid (row_order).
+        by_sample: dict[int, list[tuple[int, dict]]] = {}
+        invalid_row = False
+        for idx, row in enumerate(rows_all):
+            try:
+                si = int(row["sample_index"])
+                ts = int(row["token_start"])
+                te = int(row["token_end"])
+                order = int(row.get("row_order", idx))
+            except Exception:
+                invalid_row = True
+                continue
+            if si < 0 or (batch_size and si >= batch_size):
+                invalid_row = True
+                continue
+            if ts < 0 or te <= ts:
+                invalid_row = True
+                continue
+            by_sample.setdefault(si, []).append((order, row))
+        for si in by_sample:
+            by_sample[si].sort(key=lambda pair: pair[0])
+        if invalid_row:
             issues.append({
-                "reason": f"uncovered range in step {h['step']}{detail}",
-                "uncovered_range": ur, "condition": "e",
+                "reason": f"invalid token rows in step {h['step']}",
+                "condition": "e",
             })
-        if not trace_rows:
+
+        # Coverage mark and uncovered_range consistency.
+        mark = trace.get("coverage_mark")
+        ur = trace.get("uncovered_range")
+        partial_sample = None
+        cut = None
+        total = None
+        partial_skip_all = False
+        if mark != "whole" or ur:
+            if not isinstance(ur, dict):
+                issues.append({
+                    "reason": f"inconsistent partial coverage in step {h['step']} (missing uncovered_range)",
+                    "condition": "e",
+                })
+                partial_skip_all = True
+            else:
+                try:
+                    ps = int(ur["sample_index"])
+                    cut_v = int(ur["cut_position"])
+                    start_v = int(ur["sample_token_start"])
+                    end_v = int(ur["sample_token_end"])
+                    if (ps < 0 or (batch_size and ps >= batch_size)
+                            or not (0 < cut_v < end_v) or start_v != cut_v):
+                        raise ValueError
+                    if mark == "half":
+                        pass
+                    elif isinstance(mark, str) and mark.startswith("partial:"):
+                        a, b = mark.split(":", 1)[1].split("/")
+                        if int(a) != cut_v or int(b) != end_v:
+                            raise ValueError
+                    else:
+                        raise ValueError
+                    partial_sample = ps
+                    cut = cut_v
+                    total = end_v
+                    detail = (f" (sample {ps}, tokens {start_v}-{end_v}, "
+                              f"cut {cut_v})")
+                    issues.append({
+                        "reason": f"uncovered range in step {h['step']}{detail}",
+                        "uncovered_range": ur, "condition": "e",
+                    })
+                except Exception:
+                    issues.append({
+                        "reason": f"inconsistent partial coverage in step {h['step']}",
+                        "condition": "e",
+                    })
+                    partial_skip_all = True
+
+        # Detail rows must cover every batch sample with positive tokens.
+        missing_samples = [s for s in range(batch_size)
+                           if s not in by_sample] if batch_size else []
+        if not rows_all:
             issues.append({
                 "reason": (f"missing token rows in step {h['step']} "
                            f"(batch_size {batch_size})"),
                 "condition": "e",
             })
-        else:
-            positive_samples = set()
-            invalid = False
-            for row in trace_rows:
-                try:
-                    si = int(row["sample_index"])
-                    ts = int(row["token_start"])
-                    te = int(row["token_end"])
-                    if si < 0 or (batch_size and si >= batch_size):
-                        invalid = True
-                        continue
-                    if ts < 0 or te <= ts:
-                        invalid = True
-                        continue
-                    positive_samples.add(si)
-                except Exception:
-                    invalid = True
+        elif missing_samples:
+            issues.append({
+                "reason": (f"missing token rows in step {h['step']} for "
+                           f"samples {missing_samples}"),
+                "missing_samples": missing_samples,
+                "condition": "e",
+            })
+
+        # Build the rows that may count as positive evidence.  For a partial
+        # sample, only tokens in the sample's first cut_position tokens
+        # (packed row order) are covered; rows/tokens past the cut are dropped.
+        eval_rows: list[dict] = []
+        if not partial_skip_all:
+            for si, rowlist in by_sample.items():
+                if si != partial_sample:
+                    for _order, row in rowlist:
+                        eval_rows.append(row)
                     continue
-            missing_samples = [s for s in range(batch_size)
-                               if s not in positive_samples] if batch_size else []
-            if invalid:
-                issues.append({
-                    "reason": f"invalid token rows in step {h['step']}",
-                    "condition": "e",
-                })
-            if missing_samples:
-                issues.append({
-                    "reason": (f"missing token rows in step {h['step']} for "
-                               f"samples {missing_samples}"),
-                    "missing_samples": missing_samples,
-                    "condition": "e",
-                })
+                lengths = [int(r["token_end"]) - int(r["token_start"])
+                           for _o, r in rowlist]
+                if sum(lengths) < cut:
+                    issues.append({
+                        "reason": (f"incomplete covered-prefix token rows in "
+                                   f"step {h['step']}"),
+                        "condition": "e",
+                    })
+                    continue
+                pos = 0
+                for (order, row), length in zip(rowlist, lengths):
+                    row_end = pos + length
+                    if row_end > total:
+                        issues.append({
+                            "reason": (f"rows exceed uncovered range in step "
+                                       f"{h['step']}"),
+                            "condition": "e",
+                        })
+                        pos = row_end
+                        continue
+                    take = max(0, min(length, cut - pos))
+                    if take > 0:
+                        clipped = dict(row)
+                        clipped["token_end"] = int(row["token_start"]) + take
+                        eval_rows.append(clipped)
+                    pos = row_end
         if issues:
+            combined_reason = "; ".join(i["reason"] for i in issues)
+            first_issue = dict(issues[0])
+            first_issue["reason"] = combined_reason
             untraced.append({
                 "run": h["run_id"], "step": h["step"],
-                **issues[0],
+                **first_issue,
             })
-        # Traced or partial step: evaluate the present rows for contains
-        # evidence; for partial coverage only rows inside the covered prefix
-        # are present, so the uncovered tail is never read as exposure.
-        for row in trace_rows:
-            try:
-                if int(row["token_end"]) <= int(row["token_start"]):
-                    continue
-                if trace.get("uncovered_range"):
-                    # A stored partial trace's rows are already clipped to the
-                    # covered prefix; protect against any row wholly past the cut.
-                    ur = trace["uncovered_range"]
-                    if (int(row["sample_index"]) == int(ur.get("sample_index", -1))
-                            and int(row["token_start"]) >= int(ur.get("cut_position", 0))
-                            and False):
-                        continue
-            except Exception:
-                continue
+
+        # Evaluate the covered rows for positive contains evidence.
+        for row in eval_rows:
             if row["token_end"] <= row["token_start"]:
                 continue
             shard_id = row["shard_id"]

@@ -481,3 +481,22 @@ acceptance-verified while any exit check is unrun/unverified.
   .work/astra_audit/audit/test_flash_regressions.py now 4 passed; own pytest
   50 passed; external check_run_e/check_coverage_gate/check_requests still
   all_passed true (core off fixture unaffected).
+
+### Astra audit Commit A fix (blocking partial-prefix defect)
+- Removed dead `and False` partial-row filter. store.get_trace now orders
+  step_trace_rows by insertion rowid and records row_order, preserving packed
+  sample order within a sample.
+- checkpoints partial coverage validation: coverage_mark (half or partial:a/b)
+  must agree with uncovered_range (sample_index, sample_token_start ==
+  cut_position, sample_token_end, 0 < cut < end); inconsistent metadata
+  downgrades the sample (no rows counted) and marks the step untraced.
+- For a valid partial sample, rows are walked in sample order; rows extending
+  past sample_token_end are not used and mark an inconsistency; only the first
+  cut_position tokens across rows are clipped into positive-evidence rows;
+  rows wholly past the cut are excluded; if covered-prefix rows sum to less
+  than cut, no partial-sample rows count (conservative).
+- Tests added: tail-only affected T never contains; crossing row clips to
+  covered 3 tokens and contains with chain span 3; rows exceeding uncovered
+  range not used; inconsistent coverage metadata downgrades all rows. Audit
+  test_flash_regressions.py 4 passed; own pytest 54 passed; check_run_e /
+  check_coverage_gate / check_requests all_passed true.

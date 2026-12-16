@@ -161,3 +161,88 @@ def test_consumed_samples_mismatch_remains_loud_stop():
     with pytest.raises(LoudCheckError) as e:
         answer_checkpoint(store, "T1", reqA, ExtensionConfig())
     assert e.value.code == "loud_trace_count"
+
+
+def _write_partial_rows(store, ids, rows, mark="partial:3/5",
+                        ur=None):
+    store.write_run_segment(
+        segment_id="P1", run_id="PR", mixture_id="mix2",
+        megatron_version="core_v0.20.0", seed=9,
+        settings={"sequence_length": 4}, batch_size=1,
+        step_start=1, step_end=1,
+    )
+    if ur is None:
+        ur = dict(sample_index=0, sample_token_start=3,
+                  sample_token_end=5, cut_position=3)
+    store.write_step_trace(
+        segment_id="P1", run_id="PR", step=1, batch_size=1,
+        samples=rows, coverage_mark=mark, uncovered_range=ur)
+    store.register_checkpoint(
+        checkpoint_id="P1", run_id="PR", segment_id="P1",
+        step=1, mixture_id="mix2")
+
+
+def test_partial_tail_only_affected_record_is_never_contains():
+    from test_m2_checkpoints import build_synthetic_run
+    store, rep, reqA, ids = build_synthetic_run("partial_tail_only")
+    rows = [
+        # covered prefix: clean U in shard1 ordinal1 (3 tokens)
+        dict(sample_index=0, shard_id=ids["shard1"], ordinal=1,
+             token_start=0, token_end=3),
+        # uncovered tail: T in shard3 ordinal0 (2 tokens after the cut)
+        dict(sample_index=0, shard_id=ids["shard3"], ordinal=0,
+             token_start=0, token_end=2),
+    ]
+    _write_partial_rows(store, ids, rows)
+    ans = answer_checkpoint(store, "P1", reqA, ExtensionConfig())
+    assert ans.kind == AnswerKind.MAY_CONTAIN, ans.to_dict()
+    assert "uncovered range in step 1" in _blob(ans)
+    assert ans.kind != AnswerKind.CONTAINS
+
+
+def test_partial_row_crossing_cut_counts_only_covered_prefix():
+    from test_m2_checkpoints import build_synthetic_run
+    store, rep, reqA, ids = build_synthetic_run("partial_row_crosses_cut")
+    rows = [
+        dict(sample_index=0, shard_id=ids["shard3"], ordinal=0,
+             token_start=0, token_end=5),  # T starts at token 0, cut at 3
+    ]
+    _write_partial_rows(store, ids, rows)
+    ans = answer_checkpoint(store, "P1", reqA, ExtensionConfig())
+    assert ans.kind == AnswerKind.CONTAINS, ans.to_dict()
+    assert any("uncovered range in step 1" in n for n in ans.notes), ans.notes
+    # The chain records the clipped covered span, not the uncovered tail.
+    assert ans.chain[-1]["token_end"] - ans.chain[-1]["token_start"] == 3
+
+
+def test_partial_rows_beyond_uncovered_range_are_not_used():
+    from test_m2_checkpoints import build_synthetic_run
+    store, rep, reqA, ids = build_synthetic_run("partial_rows_beyond_range")
+    rows = [
+        dict(sample_index=0, shard_id=ids["shard1"], ordinal=1,
+             token_start=0, token_end=3),
+        # This row extends past the recorded sample end (5) into the tail.
+        dict(sample_index=0, shard_id=ids["shard3"], ordinal=0,
+             token_start=0, token_end=4),
+    ]
+    _write_partial_rows(store, ids, rows)
+    ans = answer_checkpoint(store, "P1", reqA, ExtensionConfig())
+    assert ans.kind == AnswerKind.MAY_CONTAIN, ans.to_dict()
+    assert "rows exceed uncovered range" in _blob(ans)
+
+
+def test_partial_inconsistent_coverage_metadata_downgrades_rows():
+    from test_m2_checkpoints import build_synthetic_run
+    store, rep, reqA, ids = build_synthetic_run("partial_inconsistent_meta")
+    rows = [
+        dict(sample_index=0, shard_id=ids["shard3"], ordinal=0,
+             token_start=0, token_end=5),
+    ]
+    # mark says cut 3, uncovered_range says cut 4: inconsistent -> no counting.
+    _write_partial_rows(
+        store, ids, rows, mark="partial:3/5",
+        ur=dict(sample_index=0, sample_token_start=4,
+                sample_token_end=5, cut_position=4))
+    ans = answer_checkpoint(store, "P1", reqA, ExtensionConfig())
+    assert ans.kind == AnswerKind.MAY_CONTAIN, ans.to_dict()
+    assert "inconsistent partial coverage" in _blob(ans)

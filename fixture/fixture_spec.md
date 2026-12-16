@@ -96,7 +96,10 @@ instance id and different occurrence keys for X (Decision 29).
   sample coverage mark from whole to half, so the join reports an uncovered
   range starting at the cut position `STEP8_CUT_POSITION`; the sample is still
   counted in step 8's consumed-sample count; (f) none of branch Y's six steps
-  reads T; (g) the run has a skipped sanitizer line.
+  reads T; (g) the run has a skipped sanitizer line; (h) segment 1 reads at
+  least one shard 1 record, and branch Y's history reads at least one shard 1
+  record and at least one non-T shard 3 record. The seed search must prove
+  positions (a) to (h) from the oracle log before the seeds are recorded.
 - Descendant D: three steps from the step-9 checkpoint on shards 1 and 2 only,
   seeded, cache files kept.
 - Branch Y: six steps from the step-6 checkpoint on shards 1, 2 and 3, seeded,
@@ -116,7 +119,7 @@ instance id and different occurrence keys for X (Decision 29).
   document's span (A: lengths 83,71 spans 0-83,83-154; B: 83; C: 71; Z: 75,61).
   Tokens match the Megatron TikTokenizer tokenization plus EOD, one document
   per input line in input order.
-- Oracle log lines proving positions (a) to (g): PENDING_ORACLE_SEARCH
+- Oracle log lines proving positions (a) to (h): PENDING_ORACLE_SEARCH
 - Seed search script: `fixture/seed_search.py`. It is currently a PLACEHOLDER
   entry point (not a finished search; marked in PROGRESS.md); it must be
   implemented at the testing phase before Check 1/3 positions are claimed

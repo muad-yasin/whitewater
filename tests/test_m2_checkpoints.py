@@ -342,3 +342,29 @@ def test_index_builder_replay_shapes_and_blending():
     assert sample_idx[0, 0] == 0 and sample_idx[0, 1] == 0
     di, dsi = build_blending_indices([0.5, 0.5], 4)
     assert len(di) == 4 and len(dsi) == 4
+
+
+def test_join_token_coordinates_are_global_shard_offsets():
+    """Regression: Oracle Check 1 caught join returning document-local token
+    coordinates instead of global shard token coordinates for ordinal > 0."""
+    work = fresh_dir("m2_global_coords")
+    binp, idxp = work / "multi.bin", work / "multi.idx"
+    write_megatron_indexed(binp, idxp, [[1] * 10, [2] * 10])
+    settings = {
+        "sequence_length": 4, "add_extra_token_to_sequence": 1,
+        "random_seed": 3,
+        "shards": [{"shard_id": "s", "idx_path": str(idxp), "num_samples": 8}],
+        "blend": None,
+    }
+    arrays = replay_segment_settings(settings, {"s": str(idxp)})
+    paths = save_arrays(arrays, work / "cache")
+    cs = CacheSet(paths)
+    saw_doc1 = False
+    for sample in range(4):
+        rows = cs.resolve_sample(settings, ["s"], sample)
+        for r in rows:
+            if r["ordinal"] == 1:
+                saw_doc1 = True
+                assert r["token_start"] >= 10, r
+                assert r["token_end"] <= 20, r
+    assert saw_doc1

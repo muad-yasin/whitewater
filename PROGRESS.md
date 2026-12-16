@@ -54,3 +54,20 @@
   expectations: shard 3 chunk input has the skipped sanitizer line; segment 1
   reads at least one shard 1 record; branch Y reads at least one shard 1 record
   and one non-T shard 3 record.
+
+### Testing phase update before compaction pause
+- Committed fixture_spec position (h) fix (C&C re-check).
+- Added tools/megatron_shim/helpers_shim.py (pure-Python test shim for
+  build_sample_idx_int32/int64, build_blending_indices,
+  build_exhaustive_blending_indices because helpers_cpp could not compile: no
+  Python.h) and tools/megatron_oracle.py (Megatron core_v0.20.0 tokenizer,
+  GPTDataset, BlendedDataset, MegatronPretrainingSampler oracle; logs spans and
+  cache roles/digests; CPU-only).
+- Verified our index replay matches Megatron's cache arrays byte for byte on a
+  two-shard fixture config (document/sample/shuffle/blend arrays, dtypes and
+  shapes all equal) and found+fixed a join bug: token_start/token_end were
+  document-local for ordinal > 0; now global shard token coordinates, matching
+  tokenization map spans and the oracle. Added regression test.
+- Prepared run E tokenized shards (shard1/2: X,U,V lengths 83,75,61; shard3:
+  T,U,V lengths 91,75,61) via Megatron preprocess_data.py; seed search and
+  run E store assembly are next (not yet run).

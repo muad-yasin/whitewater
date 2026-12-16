@@ -63,3 +63,15 @@ Per commit: milestone, plan sections served, proposal ids served, checks run.
   10000/100000, pairs 20/200; `counts` -> source_A_records_retired 2511,
   derived_records_retired 3, release_action_counts {re-source:1, promote:1,
   retire:3, keep:4}; own pytest 27 passed.
+
+- Testing-phase oracle/shim/join-fix commit: added
+  tools/megatron_shim/helpers_shim.py and tools/megatron_oracle.py; fixed
+  join.py token_start/token_end to global shard coordinates for ordinal > 0
+  (caught by oracle diff), added regression test; added fixture_spec position
+  (h) and Megatron EOD/F1 verification. Plan sections: 3.5, 2.2(e), F1, F3,
+  F5, F6, Check 1/2/3/5, Decision 19. Proposal ids: SONNET55-2 (join/oracle),
+  DEEPSEEKV41FLASH-2 (tokenization spans). Commands/results: Megatron
+  preprocess on fixture A/B/C/Z exit 0; F1 tokens match TikTokenizer+EOD, one
+  doc per line in order, EOD token 2 inside span; dataset/sampler import/run
+  with helpers shim CPU-only; replay arrays byte-identical to Megatron cache on
+  two-shard fixture; oracle vs join spans equal after fix; pytest 28 passed.

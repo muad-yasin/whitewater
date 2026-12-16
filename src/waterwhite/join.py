@@ -339,8 +339,11 @@ class CacheSet:
             d = int(numpy.searchsorted(doc_indices, seq_idx, side="right") - 1)
             if d >= len(doc_indices) - 1:
                 d = len(doc_indices) - 2
-            intra = seq_idx - int(doc_indices[d])
-            doc_tok_off = int(numpy.sum(seq_lengths[doc_indices[d]:seq_idx]))
+            first_seq = int(doc_indices[d])
+            # token_start/token_end are global shard token coordinates, matching
+            # the tokenization map's spans: add the document's global base.
+            doc_base = int(numpy.sum(seq_lengths[:first_seq]))
+            doc_tok_off = doc_base + int(numpy.sum(seq_lengths[first_seq:seq_idx]))
             return d, doc_tok_off
 
         if doc_index_beg == doc_index_end:

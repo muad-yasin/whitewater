@@ -1,8 +1,11 @@
 # Waterwhite progress
 
-- Milestone: M0 (in progress)
-- Last check: none yet
-- Next step: verify Megatron-LM core_v0.20.0 licence files and whether its tokenizer, dataset and sampler run CPU-only on the fixture (F1, F5, F6)
-- Mode: core only; all six extensions off (Decision 30, 1.4)
-- Working name: Waterwhite (plan proposes "Headwater"; owner decision later, Section 7)
-- Licence: MIT (Section 7)
+- Milestone: M0 through M6 built (M0-M4 core, M5 baselines/measurement harness and reading rules, M6 docs/close-out). External testing phase deferred by OWNER-001 is next.
+- Last check (own test suite, not external tools): `PYTHONPATH=src:tests python3 -m pytest tests -q` -> 27 passed (recorded in BUILT-LOG.md).
+- Next step: final testing phase per OWNER-001 — install/verify remaining test dependencies, run Megatron-LM core_v0.20.0 licence read/tokenizer/dataset/sampler on fixture (F1/F5/F6, Check 1/3), settle fixture spec seed search/end-of-document convention, run Check 4/5 faults, Check 9 repair on 10k, Check 10 Dolma toolkit/OriginBlame baselines, and Section 5.6 measurement grid; record every command and observed result including failures/blockers.
+- Owner instruction OWNER-001 (recorded in DECISIONS.md): delay testing (Megatron, Dolma etc.) until everything else is fully built; then do the testing parts.
+- Core first-build scope: all six extensions OFF (Section 1.4, Decision 30); only core + off-state built.
+- Working name: Waterwhite (plan proposes Headwater, owner decides, Section 7).
+- Licence: MIT (decided by owner, Section 7).
+- Open external items (not yet run, never reported as passed): F1-F10, Check 1-10 external runs, fixture spec PENDING_ORACLE values (seeds, step-8 cut position, end-of-document convention, oracle log lines), Section 5.6 full grid, baseline Check 10 six subjects.
+- Checks completed by hand/code review: C5 citation audit against deliverable sections 1.1-13, Decisions 1-30, Checks 1-10, L1-L12, F1-F10, RK1-RK4 (no dangling section pointer); C8 README/LICENCE say MIT and owner decides name/scope; C9 no extension on-state path built; C6 each architecture choice is a plan Decision or DECISIONS.md entry (B-001 to B-008) with options/choice/what changes it; M6 re-read Sections 11 and 12 against built tool: plan unchanged, every Part 4 id has its Section 11 row, change list matches built core/off-state.

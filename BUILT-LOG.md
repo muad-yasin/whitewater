@@ -2,5 +2,38 @@
 
 Per commit: milestone, plan sections served, proposal ids served, checks run.
 
-- Initialization: repository created; inputs HANDOFF.md, deliverable.md and
-  AGENTS.md left unchanged.
+- `f4d4b56` M0 inputs/logs/fixture: fixture spec (`fixture/fixture_spec.md`),
+  hand-written table (`fixture/hand_table.json`), independent plant-list script
+  (`fixture/plant_list.py`), seed-search entry point and fixture sources committed
+  before the Waterwhite tool code exists. Plan sections 5.1, W5, 5.3, 1.4,
+  Decision 30, Section 7. Proposal ids: SONNET55-1 provenance for coverage
+  proof rules, DEEPSEEKV41FLASH-2 for tokenization map shape, SONNET55-2 for run
+  E fixture. Checks: none (build-start artifacts). Owner instruction OWNER-001
+  recorded: external testing deferred.
+- `df29ceb` M5 reading rules fixed before baseline runs: added
+  `fixture/check10_reading_rules.json` (six subjects, tie/reading rules,
+  right/wrong/cannot answer, failed run not an answer), linked from hand table;
+  corrected plant-list expected release action counts to match the hand table
+  (counts/answers derived from fixture structure and plant list, no tool output).
+  Plan sections 5.1, 5.5, Check 10, W5, W7, 1.2. Proposal ids: SONNET55-3 /
+  DEEPSEEKV41FLASH-3 provenance for rebuild/verification references. Checks:
+  none yet (external baselines deferred by OWNER-001).
+- Current working commit (M0-M6 code + docs): implemented core package
+  `src/waterwhite/` (store, answers, coverage, requests, tokenization,
+  recovery, wraps, join, checkpoints, rebuild, listing, verification, replica,
+  baseline, measure, cli), tests 27 passing, MIT LICENSE, README, DECISIONS
+  updated with owner switches/review notes/B-001..B-008. Plan sections served:
+  1.4, 2.1-2.4, 3.1-3.5, 4.1-4.6, 5.1-5.7, 6 (L1-L12, F1-F10, RK1-RK4),
+  7, 8 (Decisions 1-30), 9, 11, 12, 13. Proposal ids served: SONNET55-1
+  (typed proof/coverage), SONNET55-2 (exposure join/oracle/step traces),
+  SONNET55-3 (rebuild actions/restarts/verification), DEEPSEEKV41FLASH-1
+  (SQLite store/loud checks), DEEPSEEKV41FLASH-2 (tokenization companion
+  maps/recovery), DEEPSEEKV41FLASH-3 (per-artifact rebuild/verification).
+  Commands/results:
+  - `PYTHONPATH=src:tests python3 -m pytest tests -q` -> 27 passed (own test
+    suite; external Megatron/Dolma/OriginBlame runs still pending by OWNER-001).
+  - citation audit script over `src/waterwhite/*.py`, README, DECISIONS,
+    PROGRESS, fixture spec -> every cited section 1.1-13, Decision 1-30,
+    Check 1-10, L1-L12, F1-F10, RK1-RK4 exists in deliverable.md.
+  - `python3 -m py_compile src/waterwhite/*.py fixture/plant_list.py` -> ok.
+  - No Megatron/Dolma/OriginBlame external test executed yet (OWNER-001).

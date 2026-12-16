@@ -64,13 +64,130 @@ the owner's scope switches and review notes carried by HANDOFF.md.
   (3.5), or the owner switching to a package-only test dependency.
 - Status: accepted.
 
-## Review notes carried by HANDOFF.md (for M6 close-out)
+### B-003: Python standard library + sqlite3 package shape
+- Plan sections served: Decision 2 (one SQLite file), Decision 9 (local
+  store), B2.4 (language, package layout, CLI and JSON formats are builder
+  discretion).
+- Options: (a) `src/waterwhite` package with stdlib sqlite3 and argparse CLI;
+  (b) a server-backed store; (c) a columnar store plus SQLite metadata.
+- Choice: (a). WAL plus full synchronous writes give the cross-table atomicity
+  Check 4 tests with no server. Metadata volumes at scale are measured by the
+  Section 5.6 harness; no claim beyond measurements is made (RK3, W7).
+- Why others lost: (b) needs infrastructure the request targets on a laptop
+  without GPU (W2); (c) fails the one-transaction map binding rule (3.4).
+- What would change it: measured store size/query time beyond the laptop
+  budget (Decision 2, RK3).
+- Status: accepted.
 
-- O-0dae83cf, O-3fe96fa0, O-63f03189, O-913fb513 (six extension designs lie
-  beyond the statement: core and off-state only; keep or delete is the owner's,
-  Decision 30)
-- O-8b5fa0c0 (basis on every checkpoint "contains", Check 8)
-- O-d8088952#3 (the generating-model default changes core answers, Section 12
-  change 2; say so in the docs)
-- Notes as tasks: N-1d7afddd, N-256b9d47, N-48a8cf15, N-5cfcaad8, N-9276955e,
-  N-9397163c, N-a815308a
+### B-004: Typed answer and proof sealing
+- Plan sections served: Decision 1, Decision 8, Section 2.1, 2.2.
+- Options: (a) `Answer.does_not_contain()` accepts only a `CoverageProof`
+  created by `coverage.prove()` / internal analysis, and a direct
+  `CoverageProof(...)` raises TypeError; (b) an answer dictionary with a
+  boolean `proved`; (c) no type gate, rule enforced by tests only.
+- Choice: (a), as required by 2.2 ("The answer type has no way to build 'does
+  not contain' except from a proof").
+- Why others lost: (b) and (c) leave a caller able to assert absence without a
+  proof walk.
+- What would change it: a typed answer contract revision (Decision 8).
+- Status: accepted.
+
+### B-005: Artifact instance identity canonicalisation
+- Plan sections served: 3.1, Decision 29, Check 7.
+- Options: (a) SHA-256 over canonical JSON of content digest, producing step
+  fields, ordered input instance ids and an edge digest over child locators
+  and parents' instance ids/locators (no occurrence keys, no own instance id);
+  (b) content digest alone; (c) store-assigned sequence ids.
+- Choice: (a). Byte-identical R1 and R1_swapped get two instance ids and
+  different occurrence keys for X; re-registering the same history is
+  idempotent. Source revisions use content digest plus registered member name.
+- Why others lost: (b) merges two histories; (c) changes on re-registration
+  across machines.
+- What would change it: a need for ids that survive a corrected history
+  (Decision 29).
+- Status: accepted.
+
+### B-006: Replica kept in the package as clearly marked test infrastructure
+- Plan sections served: 5.2, Decision 17, Check 9, Check 10.
+- Options: (a) `waterwhite/replica.py` and `fixture/` scripts, with the tool
+  modules importing only their own core dependencies; (b) a separate repository
+  for the replica; (c) no replica (use soofi's code, barred by W4/1.2).
+- Choice: (a). The replica is labelled test infrastructure and never imported
+  by the answer path; soofi's code is not copied (W4).
+- Why others lost: (b) splits the fixture/checks from the tool the first build
+  must verify; (c) is barred by 1.2/W4.
+- What would change it: the owner choosing an external pipeline as the target
+  (Decision 17).
+- Status: accepted.
+
+### B-007: External dependency runs deferred to the final testing phase
+- Plan sections served: M0 work item 1, 5.3, Verify first (F1, F5, F6, Check
+  10), OWNER-001.
+- Options: (a) defer Megatron/Dolma/OriginBlame runs until the core, fixture,
+  tests and docs are built, then run them and record results; (b) run each
+  external tool as its milestone entry is reached.
+- Choice: (a) by the owner's instruction OWNER-001. Unverified items stay
+  pending and are never reported as passed.
+- Why (b) lost: the owner explicitly asked to delay testing until the build is
+  done.
+- What would change it: the owner asking to bring external testing forward.
+- Status: accepted (owner instruction).
+
+### B-008: Reading rules and expected answers kept outside tool code
+- Plan sections served: W5, 5.1, 5.5, Check 10, Decision 11.
+- Options: (a) commit the fixture spec, hand-written table, independent
+  plant-list script and Check 10 reading rules before the tool and never
+  generate expected answers from tool output; (b) derive expected answers from
+  tests inside the tool.
+- Choice: (a). `fixture/fixture_spec.md`, `fixture/hand_table.json`,
+  `fixture/plant_list.py` and `fixture/check10_reading_rules.json` were
+  committed before the tool code (or before any baseline run for the reading
+  rules).
+- Why (b) lost: a check graded by the code it tests cannot come out the other
+  way (W5).
+- What would change it: never for a pass/fail check; a check without an
+  outside source is reported unchecked (W5).
+- Status: accepted.
+
+## Owner objections, notes and open items (M6)
+
+### Open objections (recorded as carried by HANDOFF.md; closed below 4 there)
+- O-0dae83cf, O-3fe96fa0, O-63f03189, O-913fb513: six extension designs lie
+  beyond the statement. Resolution for this build: build the core and the
+  off-state of each extension only (Section 1.4, Decision 30); keeping or
+  deleting the designs is the owner's decision (Section 7). No extension
+  on-state path is built or run.
+- O-8b5fa0c0: every checkpoint "contains" states its basis "whole-sample read
+  assumed (F9, L9)" (2.4, Check 8). Implemented in `checkpoints.py` and tested.
+- O-d8088952#3: the generating-model default changes some core answers
+  (Section 12 change 2). Stated in README, DECISIONS.md, answer notes and
+  implemented: while off, a negative past a generation edge says
+  "generating-model exposure not assessed" (2.2(h), 3.3).
+
+### Review notes carried as tasks (none changes the plan; each read here)
+- N-1d7afddd: Check 5 in-scope-only clause is core; the build treats the
+  in-scope-only question as core (not an extension row) and tests it.
+- N-256b9d47: A6.5d row points at its own decline; plan remains unchanged
+  (no edit to deliverable.md); the row was read and no code depends on it.
+- N-48a8cf15: 4.5's checkpoint clause cites 2.2(a), (g) and, when on, (h);
+  read; the build's off-state negatives cite (g)/Decision 25 as applicable.
+- N-5cfcaad8: L9 and 2.4 use the same wording for exposure-count conditions;
+  the exposure-count extension is off and no count is reported (2.4); summary
+  gives steps/first exposure only.
+- N-9276955e: Section 12 changes 17–21 move no answer/pass condition; read
+  against the built core; no code claims otherwise.
+- N-9397163c: F6 per-version verification; implemented via
+  `verified_versions` and "data-order trace unverified for this version" (2.4).
+- N-a815308a: 3.3 generating-model scoping; extension off, model logged as
+  attribute and not an ancestor; negatives carry the not-assessed words.
+
+### Owner's scope switches (recorded)
+- First-build scope: core only; all six extensions OFF (Decision 30, Section
+  1.4, Section 7). Any switch-on is the owner's; on-state code is deliberately
+  not built, so a switched-on extension would need its rule/check built first.
+- Name: Waterwhite is the working name here; the plan proposes Headwater; the
+  owner decides.
+- Licence: MIT, decided by the owner (Section 7).
+- Baseline tools: Dolma toolkit and OriginBlame are hard Check 10 dependencies;
+  owner may name a substitute if one cannot run (Section 7, Check 10). Not yet
+  exercised (OWNER-001).

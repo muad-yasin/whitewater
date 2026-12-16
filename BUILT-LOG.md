@@ -95,3 +95,9 @@ Per commit: milestone, plan sections served, proposal ids served, checks run.
   fixture/seed_search.py --start-seed 1 --end-seed 300` -> runE_seed 27,
   D_seed 1, Y_seed 138, step8_cut_position 16; oracle logs exit 0; cache roles
   written for runE_seg1/runE_seg2/runD/runY.
+
+- Review-fix follow-up commit: repaired file-level clean branch in
+  coverage.eval_edge (UnboundLocalError on clean file-level edges; L1/Check6,
+  Check10 legacy import cases) and added regression test. Plan sections 2.2,
+  3.2, L1, Check 6. Proposal ids SONNET55-1 (proof walk). Commands/results:
+  PYTHONPATH=src:tests python3 -m pytest tests -q -> 32 passed.

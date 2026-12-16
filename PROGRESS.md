@@ -99,3 +99,9 @@
   tools/megatron_oracle.py now also logs shard_documents (per-shard ordinal
   lengths) used by the search. Final fixture_spec.md updates and run E store
   assembly are next.
+- Fixed C&C-reported regression from 17f07af: coverage.py file-level
+  clean branch referenced parent_results before definition. It now collects
+  clean parent results in the file-level loop and merges their proof metadata;
+  added regression test (legacy import of A answered under withdraw B ->
+  does not contain; under withdraw A -> may contain naming fam-A). Own pytest:
+  32 passed.

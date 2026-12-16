@@ -232,6 +232,7 @@ class Analyzer:
         if label == "file-level":
             touched = False
             clean_other = True
+            clean_prs = []
             for p in active + in_scope:
                 pr = self.eval_occurrence(p["parent_key"])
                 if pr.kind in ("contains", "weak"):
@@ -239,6 +240,8 @@ class Analyzer:
                     clean_other = False
                 elif pr.kind == "failure":
                     return pr
+                else:
+                    clean_prs.append(pr)
             emeta = {}
             try:
                 emeta = json.loads(edge.get("metadata") or "{}")
@@ -267,7 +270,7 @@ class Analyzer:
             res = _Result("clean", origins=[],
                           generation_edges=list(meta.generation_edges),
                           harness_log_entries=list(meta.harness_log_entries))
-            for _p, pr in parent_results:
+            for pr in clean_prs:
                 res.merge_meta(pr)
             return res
 

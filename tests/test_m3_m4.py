@@ -51,6 +51,30 @@ def test_does_not_contain_only_from_proof():
     assert isinstance(res, CoverageProof)
 
 
+def test_file_level_clean_of_other_source_answers_does_not_contain():
+    """Regression: file-level clean branch referenced an undefined variable;
+    a legacy import of A under withdraw B must answer does not contain."""
+    from waterwhite.recovery import import_legacy_text
+    work = fresh_dir("m3_file_level_clean")
+    store = Store(work / "store.sqlite")
+    rep = FixtureReplica(store, work, ROOT / "fixture" / "sources")
+    rep.ingest_sources()
+    legacy_path = work / "legacy_A.jsonl"
+    write_jsonl(legacy_path, [{"id": "leg1", "text": "legacy text"}])
+    legacy_id = import_legacy_text(
+        store, path=legacy_path, member_name="legacyA@v1",
+        source_name="A", file_family="fam-A",
+    )
+    ext = ExtensionConfig()
+    reqB = make_withdraw_request(store, "B")
+    ans_b = answer(store, legacy_id, reqB, ext)
+    assert ans_b.kind == AnswerKind.DOES_NOT_CONTAIN, ans_b.to_dict()
+    reqA = make_withdraw_request(store, "A")
+    ans_a = answer(store, legacy_id, reqA, ext)
+    assert ans_a.kind == AnswerKind.MAY_CONTAIN, ans_a.to_dict()
+    assert ans_a.failing_link.get("scope_needing_review") == "fam-A"
+
+
 def test_check5_fault_delete_edge_and_unaffected_keep_answer():
     store, rep, ids, work = fixture_store("m3_delete_edge")
     req = make_withdraw_request(store, "A")

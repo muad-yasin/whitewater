@@ -9,3 +9,6 @@ dist/
 *.egg-info/
 # generated local working data
 .work/
+
+# pi-messenger project state
+.pi/messenger/

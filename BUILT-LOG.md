@@ -209,3 +209,12 @@ Per commit: milestone, plan sections served, proposal ids served, checks run.
   Commands/results: cProfile/faulthandler showed build_report stuck at
   get_edges_for_child; 100k probe report >60s before, 7.6s after; pytest 36
   passed.
+
+
+- 5.6 measurement report commit: measure.run_cell carries
+  workload_beside_every_figure; added tools/check_measure_report.py and
+  committed measure_report.json (80 cells x 3 paired runs, 4 round-robin
+  cells, workload beside every figure). Plan sections 5.6, W7, RK3; proposal
+  ids DEEPSEEKV41FLASH-1, SONNET55-2/3. Commands/results:
+  waterwhite.measure --paired-runs 3 -> 80 cells; check_measure_report.py ->
+  all_passed true; C5 citation audit 34 files 0 dangling; pytest 36 passed.

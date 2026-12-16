@@ -30,10 +30,15 @@ acceptance-verified while any exit check is unrun/unverified.
   approved commits; acceptance-verified: YES (full Check 7 core rows passed
   incl. swapped-winner attribution/identity and off-state; Check 9 passed on
   10k both layouts + run E restart/exact-rerun/stale-cache/wrong-report).
-- M5 (baselines/measurements): implementation-complete NOT complete (baseline
-  combination runner/recorder path still a stub; measure cell layout ignored);
-  review-complete no; acceptance-verified no (Check 10 and 5.6 grid unrun;
-  Dolma/OriginBlame dependencies not yet verified/run).
+- M5 (baselines/measurements): implementation-complete partial (reading rules,
+  file-level manifest + positions-only trace reference points, combination
+  checkpoint method, measure layout/workers/index performance and full 5.6
+  grid implemented and run; existing-tool Dolma/OriginBlame runs pending owner
+  approval for downloads/install); review-complete only approved commits
+  (newer measurement/Check10-prep commits pending CandC review);
+  acceptance-verified: NO (5.6 grid 80 cells passes workload validation, C5
+  citation audit re-run 0 dangling; Check 10 is open pending the two existing
+  tools and their combinations).
 - M6 (close-out): implementation-complete yes for docs/core; review-complete
   only approved commits; acceptance-verified no while core Checks 6/7/9/10 and
   5.5 pass condition remain unverified. Hand checks C1/C2/C5/C6/C8/C9 recorded
@@ -325,3 +330,23 @@ acceptance-verified while any exit check is unrun/unverified.
   get_edges_for_child); after adding indexes (schema v3) the same report runs
   in 7.6s. Added schema-index regression test; pytest 36 passed. First grid
   run was killed and restarted with schema v3; result pending.
+
+
+### Section 5.6 measurement grid (completed)
+- Full grid: `PYTHONPATH=src python3 -u -m waterwhite.measure --paired-runs 3
+  --out .work/measure/report.json` -> 80 cells for default_grid(false), 3
+  paired runs each, elapsed ~14.5 min after schema v3 index fix; report copied
+  to `measure_report.json` (82K). Validation:
+  `PYTHONPATH=src python3 tools/check_measure_report.py` -> all_passed true
+  (80/80 cells, 3 paired runs each, 4 round-robin cells with 20 shards,
+  partitioned shards = sources, all required figures present, workload beside
+  every figure, lines_changed_for_capture 1).
+- Figure ranges across cells (all with workload in report): median throughput
+  2245-24336 records/s; peak RSS 67,368-606,572 KB; disk 13.4MB-356.2MB;
+  metadata bytes/record 356-1039; bytes/parent link 2,072-3,825,664;
+  bytes/stored step trace 889,856-18,831,360; query 0.00055-0.00097s;
+  coverage-proof walk 0.00054-0.00081s; repair 0.53-8.17s; repair bytes read/
+  rewritten 524,590-101,375,980; shard_count 4-20. No claim beyond workload.
+- C5 citation audit re-run over src/waterwhite/*.py, README, DECISIONS,
+  PROGRESS, fixture_spec and tools/*.py: 34 files, 0 dangling Section/
+  Decision/Check/L/F/RK references.

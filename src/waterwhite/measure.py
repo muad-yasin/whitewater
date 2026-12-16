@@ -344,7 +344,8 @@ def run_cell(cell: Cell, paired_runs: int = 3, workroot: Path | None = None) -> 
             metrics[k] = statistics.median(vals)
         else:
             metrics[k] = runs[0]["metrics"][k]
-    return {"workload": asdict(cell), "metrics": metrics, "paired_runs": paired_runs}
+    return {"workload": asdict(cell), "metrics": metrics,
+            "paired_runs": paired_runs, "workload_beside_every_figure": True}
 
 
 def run_grid(cells: list[Cell], paired_runs: int = 3, workroot: Path | None = None) -> dict:

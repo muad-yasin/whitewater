@@ -33,17 +33,17 @@ acceptance-verified while any exit check is unrun/unverified.
 - M5 (baselines/measurements): implementation-complete yes (reading rules,
   reference points, combination method, Dolma 1.2.1 and OriginBlame 0.2.2 run
   in project-local venvs, 54 Check 10 core records + 12 Phase B extension
-  rows, full 5.6 grid); review-complete: YES for core commits (CandC approved
-  6f3c214, ca98043, 8597d07, 83cbd18, f00b9a8, 92a0109); Phase B implementation
-  commit 8df7dcc pending review; acceptance-verified: YES (Check 10 recorded
+  rows, full 5.6 grid); review-complete: YES for core and Phase B commits
+  (CandC approved 6f3c214, ca98043, 8597d07, 83cbd18, f00b9a8, 92a0109,
+  8df7dcc, 4e9dc20, a218acf); acceptance-verified: YES (Check 10 recorded
   answer for every question x six subjects, check10_complete true; 5.6 80-cell
   grid validates workload beside every figure; C5 audit 0 dangling).
 - M6 (close-out): implementation-complete yes for docs/core and Phase B
   generating-model extension off-by-default; review-complete: YES for core
-  commits through 92a0109 (8df7dcc pending CandC review); acceptance-verified:
-  YES for core first-build pass condition (Checks 1-9 passed; Check 10
-  complete; 5.6 reported) and hand checks C1/C2/C5/C6/C8/C9 recorded; Phase B
-  independent expected tests all six green (43 pytest).
+  and Phase B commits through a218acf; acceptance-verified: YES for core
+  first-build pass condition (Checks 1-9 passed; Check 10 complete; 5.6
+  reported) and hand checks C1/C2/C5/C6/C8/C9 recorded; Phase B independent
+  expected tests all six green (43 pytest).
 
 - Working name: Waterwhite (plan proposes Headwater, owner decides, Section 7).
 - Licence: MIT (decided by owner, Section 7).
@@ -445,3 +445,13 @@ acceptance-verified while any exit check is unrun/unverified.
 - Status updates: M5/M6 core commits review-complete YES (CandC approved
   6f3c214, ca98043, 8597d07, 83cbd18, f00b9a8 + tag core-only-snapshot-1,
   92a0109); Phase B implementation commit pending CandC review.
+
+
+### Final Phase B review confirmation
+- CandC approved 92a0109, 8df7dcc, 4e9dc20 and a218acf; Phase B
+  generating-model rule extension is implementation-complete, review-complete
+  and acceptance-verified (all six independent expected tests green; core
+  off-state scripts still pass; Check10 has 12 extension rows; extension off by
+  default; other five extensions out/off; core-only snapshot tag
+  `core-only-snapshot-1` remains on f00b9a8). CLI flag for generating_model_rule
+  remains a documented future option only if the owner requests it.

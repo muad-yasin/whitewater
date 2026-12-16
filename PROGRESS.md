@@ -306,3 +306,16 @@ acceptance-verified while any exit check is unrun/unverified.
   path with identical semantics (tested equivalence) and _make_text uses
   precomputed repeating patterns. 5.6 full grid (3 paired runs) launched in
   background; result pending.
+- Check 6 non-blocking note applied: tools/check_missing_evidence.py raw chunk rows
+  now use a literal permuted/unseeded order (T, X2, skip, U, X1); rerun
+  all_passed true, candidate ordinals 1 and 3, drop line 3, no shift.
+- Added tests: reading rules cover all 9 questions for both project reference
+  points; measure round_robin cell reports shard_count 20; baseline combination
+  checkpoint exposure uses trace rows + tie lookup (ck6/ck9 right, missing tie
+  cannot_answer). Own pytest 36 passed.
+- Added tools/check_check10.py: records file_level_manifest and
+  positions_only_trace outcomes for all 9 questions (18 records,
+  check10_complete false / open true, pending existing tools Dolma/OriginBlame
+  and their combinations); report at
+  .work/testing/check10/reference_points_report.json. No existing-tool result
+  assumed before a run; approval request pending.

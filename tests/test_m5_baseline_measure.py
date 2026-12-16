@@ -2,8 +2,8 @@
 from __future__ import annotations
 
 from conftest import ROOT, fresh_dir
-from waterwhite.baseline import (CORE_QUESTIONS, Check10Recorder,
-                                 FileLevelManifestSubject,
+from waterwhite.baseline import (CORE_QUESTIONS, BaselineCombinationSubject,
+                                 Check10Recorder, FileLevelManifestSubject,
                                  PositionsOnlyTraceSubject,
                                  load_reading_rules)
 from waterwhite.measure import Cell, lines_changed_for_capture, run_cell
@@ -61,3 +61,47 @@ def test_measure_harness_smoke_reports_workload():
     assert res["metrics"]["coverage_proof_walk_time_sec"] >= 0
     assert res["metrics"]["query_time_sec"] >= 0
     assert lines_changed_for_capture() > 0
+
+
+def test_reading_rules_cover_all_questions_for_reference_points():
+    rules = load_reading_rules()
+    for subj in ("file_level_manifest", "positions_only_trace"):
+        for q, _ in CORE_QUESTIONS:
+            assert q in rules["subjects"][subj]["reading_rules"], (subj, q)
+
+
+def test_measure_round_robin_layout_has_20_shards():
+    cell = Cell(n=40, record_length_chars=120,
+                derivations_per_source_record=0, sources=4, workers=4,
+                layout="round_robin", capture=True)
+    res = run_cell(cell, paired_runs=1, workroot=fresh_dir("m5_measure_rr"))
+    assert res["workload"]["layout"] == "round_robin"
+    assert res["metrics"]["shard_count"] == 20
+
+
+def test_baseline_combination_checkpoint_uses_trace_and_tie_rule():
+    from test_m2_checkpoints import build_synthetic_run
+    store, rep, reqA, ids = build_synthetic_run("m5_combination")
+    trace = PositionsOnlyTraceSubject(store)
+    combo = BaselineCombinationSubject(
+        "dolma_plus_positions_trace", trace, "dolma_toolkit", store=store)
+
+    def lookup(shard_id, ordinal, span):
+        # synthetic run: shard3 ordinal0 is T derived from A; shard1 ord1 is U (Z)
+        if shard_id == ids["shard3"] and ordinal == 0:
+            return {"sources": ["A"]}
+        if shard_id == ids["shard1"] and ordinal == 1:
+            return {"sources": ["Z"]}
+        return {"missing_field": "derived-from link for generated record"}
+
+    o6 = combo.answer_checkpoint_exposure("ck6", reqA, lookup,
+                                          expected="does not contain")
+    assert o6.outcome == "right", o6.to_dict()
+    assert "own output" in o6.own_output_mark
+    o9 = combo.answer_checkpoint_exposure("ck9", reqA, lookup,
+                                          expected="contains")
+    assert o9.outcome == "right", o9.to_dict()
+    o_missing = combo.answer_checkpoint_exposure(
+        "Y", reqA, lambda s, o, sp: None, expected="does not contain")
+    assert o_missing.outcome == "cannot_answer"
+    assert "tie" in o_missing.missing_field

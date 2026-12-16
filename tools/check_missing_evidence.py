@@ -54,23 +54,25 @@ def main():
     # Raw chunk (before sanitize) with a skipped empty line and two identical
     # X copies from A/B (unobserved copy step => candidates), T translation
     # with no matching parent (unrecorded translation => unknown), U from Z.
+    # Unseeded/permuted order: T first, then an X copy, the skipped empty
+    # line, U, and the second X copy (literal unobserved shuffle ordering).
     raw_rows = [
-        {"id": "skip-me", "text": ""},
-        {"id": "x1", "text": X},
-        {"id": "x2", "text": X},
         {"id": "t", "text": T},
+        {"id": "x2", "text": X},
+        {"id": "skip-me", "text": ""},
         {"id": "u", "text": U},
+        {"id": "x1", "text": X},
     ]
     raw_path = WORK / "raw_chunk.jsonl"
     raw_id = recover_copy_records(
         store, input_artifact_ids=[A, B, gen_p, Z],
         output_path=raw_path, records=raw_rows, step_name="unobserved_shuffle",
     )
-    # Sanitize: drop line 1 (empty text), keep surviving lines in order.
+    # Sanitize: drop line 3 (empty text), keep surviving lines in order.
     san_path = WORK / "clean_chunk.jsonl"
-    write_jsonl(san_path, raw_rows[1:])
+    write_jsonl(san_path, [r for r in raw_rows if r["id"] != "skip-me"])
     san_log = WORK / "sanitizer.log"
-    write_jsonl(san_log, [{"line": 1, "reason": "empty", "record_id": "skip-me"}])
+    write_jsonl(san_log, [{"line": 3, "reason": "empty", "record_id": "skip-me"}])
     san_id = recover_sanitize_step(
         store, input_artifact_id=raw_id, output_path=san_path,
         sanitizer_log_path=san_log, step_name="sanitize_recovered",
@@ -118,18 +120,18 @@ def main():
     assert len(drops) == 1 and drops[0]["reason"] == "empty", drops
     assert [r["ordinal"] for r in rows] == [0, 1, 2, 3]
     assert all(r["label"] in ("recovered", "candidates") for r in rows)
-    # Ordinals 0,1 are identical X copies from two origins: map labels are
+    # Ordinals 1 and 3 are identical X copies from two origins: map labels are
     # candidates with exactly the two input occurrences as the candidate set.
-    assert rows[0]["label"] == "candidates" and rows[1]["label"] == "candidates"
-    cands = set(json.loads(rows[0]["candidate_keys"]))
-    assert cands == {san_occs[0]["occurrence_key"], san_occs[1]["occurrence_key"]}
+    assert rows[1]["label"] == "candidates" and rows[3]["label"] == "candidates"
+    cands = set(json.loads(rows[1]["candidate_keys"]))
+    assert cands == {san_occs[1]["occurrence_key"], san_occs[3]["occurrence_key"]}
     assert [r["token_end"] - r["token_start"] for r in rows] == [
         len(docs.tokens[i]) for i in range(4)
     ]
     assert sum(r["token_end"] - r["token_start"] for r in rows) == docs.total_tokens
-    # T (ordinal 2) is recovered to the sanitized occurrence whose edge is
+    # T (ordinal 0) is recovered to the sanitized occurrence whose edge is
     # unknown (unrecorded translation): shard must be may contain, never does not.
-    assert rows[2]["label"] == "recovered" and rows[3]["label"] == "recovered"
+    assert rows[0]["label"] == "recovered" and rows[2]["label"] == "recovered"
     ans_shard = answer(store, shard_id, reqA, ext)
     assert ans_shard.kind == AnswerKind.MAY_CONTAIN, ans_shard.to_dict()
     assert ans_shard.kind != AnswerKind.DOES_NOT_CONTAIN

@@ -192,3 +192,11 @@ Per commit: milestone, plan sections served, proposal ids served, checks run.
   (reference-point records). Commands/results: pytest 33 passed; measure cell
   probe n=100000 L=2000 partitioned ~19.7s, n=10000 L=8000 d=2 s=10 ~7.4s;
   full grid running in background.
+
+- Check10 prep/test commit: explicit reference-point tests, measure
+  round-robin test, combination checkpoint test; tools/check_check10.py
+  records 18 reference-point outcomes and keeps Check 10 open pending the two
+  existing tools. Plan sections 5.5 Check 10, 5.6, W5/W7; proposal ids
+  SONNET55-1/2/3 and DEEPSEEKV41FLASH-1. Commands/results:
+  check_missing_evidence.py rerun all_passed true; check_check10.py -> 18
+  reference records, check10_open true; own pytest 36 passed.

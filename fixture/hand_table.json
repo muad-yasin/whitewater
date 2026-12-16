@@ -1,0 +1,174 @@
+{
+  "about": "Hand-written expected answers, authored before the Waterwhite tool exists (W5, 5.1). They come from fixture_spec.md and the plan's rules, never from tool output.",
+  "artifact_names": {
+    "A@v1": "ingested source revision member A@v1 (fixture/sources/A.jsonl)",
+    "B@v1": "ingested source revision member B@v1 (fixture/sources/B.jsonl)",
+    "C@v1": "ingested source revision member C@v1 (fixture/sources/C.jsonl)",
+    "Z@v1": "ingested source revision member Z@v1 (fixture/sources/Z.jsonl)",
+    "gen:P": "fixed-output paraphrase job-P result (record p)",
+    "gen:T": "fixed-output translation job-T result (record t)",
+    "gen:S": "fixed-output summary job-S result (record s)",
+    "dedup:A": "selection keeping a-x, dropping b-x",
+    "dedup:B": "selection keeping b-x, dropping a-x",
+    "R1": "release holding X from dedup:A, P, T, S, U",
+    "R1_swapped": "release holding X from dedup:B, P, T, S, U; identical bytes to R1",
+    "R2": "release holding b-x, z-u, z-v"
+  },
+  "check7_withdraw_A": {
+    "R1": {
+      "answer": "contains",
+      "affected_records": ["x", "p", "t", "s"],
+      "unaffected_records": ["u"],
+      "actions": {
+        "x": "re-source to B's copy",
+        "p": "retire",
+        "t": "retire",
+        "s": "retire",
+        "u": "keep"
+      },
+      "promote": "b-x (B's copy of X)",
+      "historical_attribution": "x attributed to A's copy a-x; R1 itself still contains",
+      "contains_note": "P and T answers pass a generation edge and carry the process-evidence note of 2.1; T is a derived record"
+    },
+    "R2": {
+      "answer": "does not contain",
+      "proof_scope": "source A, all occurrences of R2",
+      "affected_records": [],
+      "unaffected_records": ["x", "u", "v"],
+      "actions": {
+        "x": "keep",
+        "u": "keep",
+        "v": "keep"
+      }
+    },
+    "R1_swapped": {
+      "answer": "contains",
+      "affected_records": ["p", "t", "s"],
+      "unaffected_records": ["x", "u"],
+      "attribution_of_x": "B's copy b-x",
+      "actions": {
+        "x": "keep",
+        "p": "retire",
+        "t": "retire",
+        "s": "retire",
+        "u": "keep"
+      },
+      "identity": "byte-identical to R1 but a different artifact instance id and different occurrence key for x"
+    },
+    "A@v1": {"answer": "contains"},
+    "B@v1": {"answer": "does not contain"},
+    "C@v1": {"answer": "does not contain"},
+    "Z@v1": {"answer": "does not contain"}
+  },
+  "check7_off_state_requests": {
+    "ban X": {"outcome": "refused", "named_error": "extension_off", "extension": "content_ban"},
+    "start from flagged records": {"outcome": "refused", "named_error": "extension_off", "extension": "flagged_records"},
+    "query published model": {"answer": "not covered", "reason": "not registered"},
+    "exposure counts": {"outcome": "not reported", "note": "report gives each checkpoint's steps and first exposure and no count"},
+    "read baseline tool output as evidence": {"outcome": "not read", "note": "adapters extension off"}
+  },
+  "check5_fault_targets": {
+    "note": "Targets for single faults on a copy of the store under 'withdraw A'; expected answers follow the rules of 5.5 Check 5 and the hand table. M2/M3 rows for shards/checkpoints are completed here before the tool answers them.",
+    "delete_trace_step3_segment1": {
+      "target": "run E, segment 1, step 3 trace",
+      "checkpoint 6": "may contain naming missing trace of step 3",
+      "checkpoint 9": "contains (T consumed at step 7, basis whole-sample read assumed (F9, L9); untraced step 3 listed beside chain)",
+      "D": "contains (inherits checkpoint 9)",
+      "Y": "may contain (ancestor checkpoint 6 has untraced step 3)"
+    },
+    "half_coverage_step4_segment1": {
+      "target": "run E, segment 1, step 4 trace coverage mark of a packed sample",
+      "checkpoint 6": "may contain naming uncovered range of step 4",
+      "checkpoint 9": "contains (fault in segment 1 does not undo step 7 exposure)",
+      "D": "contains",
+      "Y": "may contain"
+    },
+    "delete_one_edge": {
+      "target": "edge in R1 (P or T or S as named in test setup)",
+      "rule": "the artifact whose ancestor closure holds the fault answers may contain naming the faulted link; an artifact that contains on consumed evidence the fault does not touch keeps contains"
+    },
+    "delete_one_tokenization_map": {
+      "target": "shard whose own map is deleted",
+      "shard": "not covered (record missing)",
+      "downstream": "may contain naming the missing record"
+    },
+    "downgrade_one_edge_file_level": {
+      "target": "an observed edge to A downgraded to file-level under withdraw A",
+      "rule": "may contain for every artifact whose ancestor closure holds the fault, naming the faulted link"
+    },
+    "corrupt_one_digest": {
+      "target": "artifact digest no longer matches its file",
+      "outcome": "loud stop: nonzero exit, mismatch named, no answer printed"
+    },
+    "label_only_position_map_observed": {
+      "target": "position-derived shard map with a skipped line, label changed to observed leaving derivation mode and verification intact",
+      "outcome": "may contain naming the faulted map/link for every artifact whose closure holds it; condition 2.2(f) fails"
+    },
+    "record_level_B_with_A_observed_and_B_file_level": {
+      "answer": "may contain"
+    },
+    "withdraw_C_shard3_unmutated": {
+      "answer": "does not contain",
+      "must_carry": "generating-model exposure not assessed"
+    },
+    "withdraw_C_R1_unmutated": {
+      "answer": "contains",
+      "must_carry": "process-evidence note of 2.1 for S using C's passage"
+    },
+    "withdraw_C_P_bound_unestablished": {
+      "shard3": "may contain naming P's job"
+    },
+    "withdraw_C_P_log_read_outside_handoff": {
+      "shard3": "may contain naming P's job"
+    },
+    "withdraw_C_P_bound_established_field_without_log": {
+      "shard3": "may contain naming P's job"
+    },
+    "withdraw_C_S_passage_in_scope_only": {
+      "R1": "may contain for C and not contains"
+    },
+    "unregistered_checkpoint_query": {
+      "answer": "not covered",
+      "reason": "not registered"
+    }
+  },
+  "check8_checkpoints_withdraw_A": {
+    "checkpoint 6": {
+      "answer": "does not contain",
+      "reason": "segment-1 history completely traced and reads no affected record"
+    },
+    "checkpoint 9": {
+      "answer": "contains",
+      "basis": "whole-sample read assumed (F9, L9)",
+      "reason": "T consumed at step 7, fully traced; half-covered sample at step 8 changes neither answer"
+    },
+    "D": {
+      "answer": "contains",
+      "basis": "whole-sample read assumed (F9, L9)",
+      "reason": "descends from checkpoint 9; basis passes down"
+    },
+    "Y": {
+      "answer": "does not contain",
+      "reason": "mixture holds T but its six steps never read it"
+    }
+  },
+  "check2_cache_states_withdraw_A": {
+    "(i) withhold caches only, keep settings/seed": {
+      "replay": "byte-identical to withheld files",
+      "checkpoints 6, 9, D, Y": "as check8_checkpoints_withdraw_A"
+    },
+    "(ii) withhold caches and change seed": {
+      "replay": "rejected: replayed digests differ from recorded training-time digests",
+      "checkpoints 6, 9, D, Y": "all may contain naming data-order trace missing (each its own missing trace)",
+      "mixture answer": "stands"
+    },
+    "(iii) withhold caches, settings and recorded digests": {
+      "replay": "not attempted",
+      "checkpoints 6, 9, D, Y": "as (ii)"
+    }
+  },
+  "check1_step8": {
+    "step8": "reported untraced (uncovered range starting at fixture spec cut position)",
+    "checkpoint 9": "keeps contains"
+  }
+}

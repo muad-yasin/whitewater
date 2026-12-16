@@ -10,8 +10,9 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .errors import (ExtensionOffError, SourceNotRegisteredError,
-                     UnsupportedFormatError, UnsupportedSelectorError)
+from .errors import (ExtensionOffError, RecordNotInSourceError,
+                     SourceNotRegisteredError, UnsupportedFormatError,
+                     UnsupportedSelectorError)
 from .store import Store
 
 
@@ -114,8 +115,17 @@ def make_withdraw_request(store: Store, source_name: str,
             f"source not registered: {source_name!r} has no registered member",
             code="source_not_registered",
         )
+    def member_locators(m: dict) -> set[str]:
+        locs = set(m.get("locators") or [])
+        aid = m.get("artifact_id")
+        if aid and store.get_artifact(aid):
+            locs.update(o["locator"] for o in store.get_occurrences(aid))
+        return locs
+
     # Narrow members by selector (member/file/folder/list).  A selector naming
-    # a file/folder narrows locators; a list names specific records.
+    # a file/folder narrows locators; a list names specific records.  Selectors
+    # are validated against the source's registered records; a nonexistent
+    # locator is refused before any answer rather than yielding absence.
     selected = members
     if "member" in sel:
         selected = [m for m in members if m["name"] == sel["member"]]
@@ -128,20 +138,41 @@ def make_withdraw_request(store: Store, source_name: str,
         key = sel.get("file") or sel.get("folder")
         narrowed = []
         for m in members:
-            if (m.get("locator_prefix") or "").startswith(key):
-                narrowed.append(m)
-        if narrowed:
-            selected = narrowed
-        else:
-            # Keep member records whose locator prefix matches; otherwise no
-            # member records fall under this selector -> refuse rather than
-            # answer "does not contain" for a non-existent file selector.
-            selected = [
-                {**m, "locator_prefix": key} for m in members
-            ]
+            occ_locs = member_locators(m)
+            prefix = m.get("locator_prefix") or ""
+            if (prefix and prefix.startswith(key)) or any(
+                loc.startswith(key) for loc in occ_locs
+            ):
+                narrowed.append({**m, "locator_prefix": key})
+        if not narrowed:
+            raise RecordNotInSourceError(
+                f"record not in source: {key}: the store holds no such file or folder record",
+                code="record_not_in_source",
+                details={"source": source_name, "selector": key},
+            )
+        selected = narrowed
     if "list" in sel:
         locs = sel["list"]
-        selected = [{**m, "locators": locs} for m in members]
+        if not isinstance(locs, list):
+            raise UnsupportedSelectorError(
+                f"unsupported selector: {selector!r}", code="unsupported_selector"
+            )
+        allowed = set()
+        for m in members:
+            allowed.update(member_locators(m))
+        for loc in locs:
+            if loc not in allowed:
+                raise RecordNotInSourceError(
+                    f"record not in source: {loc}: the store holds no such record",
+                    code="record_not_in_source",
+                    details={"source": source_name, "locator": loc},
+                )
+        selected = []
+        for m in members:
+            m_locs = member_locators(m)
+            mine = [loc for loc in locs if loc in m_locs]
+            if mine:
+                selected.append({**m, "locators": mine})
     req = WithdrawRequest(
         source_name=source_name,
         members=[dict(m) for m in selected],

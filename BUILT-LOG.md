@@ -315,3 +315,15 @@ Per commit: milestone, plan sections served, proposal ids served, checks run.
   Commands/results: pytest 54 passed; audit test_flash_regressions.py 4
   passed; check_run_e/check_coverage_gate/check_requests all_passed true;
   core-only-snapshot-1 untouched.
+
+- Astra audit Commit B: generation handoff input_scope completeness + log
+  used/reads consistency in coverage condition g and rebuild Planner; empty
+  active parent set weak condition a/unresolved for non-file-level edges
+  (file-level metadata preserved); selector validation against registered
+  records with RecordNotInSourceError; tests/test_commit_b_provenance.py.
+  Plan sections 2.2(a)/(g), 2.3, 3.3, 4.1, L7/L8, F10, Check5/7; proposal ids
+  SONNET55-1 (proof), SONNET55-3 (report), DEEPSEEKV41FLASH-3 (actions).
+  Commands/results: audit probe.py gen_omit_A/empty_parents may contain and
+  bad_locator RecordNotInSourceError; pytest 63 passed; check_run_e/
+  check_coverage_gate/check_requests all_passed true. core-only-snapshot-1
+  untouched.

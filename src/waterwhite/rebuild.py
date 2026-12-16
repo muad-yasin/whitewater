@@ -114,6 +114,15 @@ class Planner:
                         "failing_link": r.failing_link}
             return {"action": "keep", "reason": "file-level link outside requested source"}
 
+        if not active and label != "file-level":
+            return {"action": "unresolved",
+                    "reason": "edge has no active parent chain (condition 2.2(a)); missing parent chain",
+                    "failing_link": {
+                        "condition": "a", "edge": edge["edge_id"],
+                        "child": child_key, "label": label,
+                        "reason": "edge has no active parent chain (condition 2.2(a)); missing parent chain",
+                    }}
+
         if edge.get("generation"):
             scope_actions = [self.action(p["parent_key"]) for p in in_scope]
             for sa in scope_actions:

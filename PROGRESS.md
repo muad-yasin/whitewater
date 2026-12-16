@@ -500,3 +500,29 @@ acceptance-verified while any exit check is unrun/unverified.
   range not used; inconsistent coverage metadata downgrades all rows. Audit
   test_flash_regressions.py 4 passed; own pytest 54 passed; check_run_e /
   check_coverage_gate / check_requests all_passed true.
+
+### Astra audit fixes — Commit B (edge provenance, empty parents, selectors)
+- Coverage _check_generation_bound now enforces handoff completeness and log
+  consistency: every key in stored harness log input_scope must be accounted
+  for in edge parents (used/chosen/in_scope_only); log used must equal edge
+  used parents; used keys must be listed as reads; existing outside-scope read
+  and named-parent-in-scope checks remain. gen_omit_A yields may contain
+  condition g naming job and unaccounted handed record(s); Planner uses the
+  same check and lists the artifact unresolved with failing_link. gen_both
+  Decision 25 weak result preserved.
+- Non-file-level edges (observed/mapped/recovered/candidates) with no active
+  parents now return may contain condition a naming missing parent chain in
+  coverage and unresolved in rebuild Planner; legacy file-level metadata edge
+  semantics with no parents preserved.
+- Selectors validated against registered source/member records: list locators
+  must exist in source member occurrences/locators; file/folder prefix must
+  match registered records; nonexistent targets raise
+  RecordNotInSourceError (code record_not_in_source) before any answer/rebuild.
+  Valid list/file selectors and existing member/unparseable selector behavior
+  preserved; CLI emits named error/nonzero/no stdout.
+- Added tests/test_commit_b_provenance.py (omit/log consistency/Decision25,
+  empty parents all four labels + report, file-level preservation, selector
+  request/direct/rebuild/CLI). Audit probe.py now outputs gen_omit_A may
+  contain, empty_parents may contain, bad_locator RecordNotInSourceError; own
+  pytest 63 passed; check_run_e/check_coverage_gate/check_requests all_passed
+  true.

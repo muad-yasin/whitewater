@@ -190,6 +190,7 @@ class Analyzer:
         entries = log["entries_parsed"]
         scope = set(entries.get("input_scope", []))
         reads = list(entries.get("reads", []))
+        used_log = list(entries.get("used", []))
         job_id = entries.get("job_id", job_id)
         if not scope:
             return False, "harness log has empty input scope", {
@@ -211,6 +212,40 @@ class Analyzer:
                     "parent": pk,
                     "reason": "named parent lies outside the job's input scope (3.3)",
                 }
+        # Every handed input in the stored log's input_scope must be accounted
+        # for in the edge's parent list (used/chosen or in_scope_only).  A job
+        # handed a record that the edge omits cannot prove absence of it.
+        accounted = set(used_parent_keys) | set(in_scope_parent_keys)
+        unaccounted = sorted(scope - accounted)
+        if unaccounted:
+            return False, "harness log hands records not accounted for by edge parents", {
+                "condition": "g", "edge": edge["edge_id"], "job": job_id,
+                "unaccounted_handed_records": unaccounted,
+                "reason": (f"harness log for job {job_id} lists handed input "
+                           f"{unaccounted} as unaccounted handed record not in "
+                           f"edge parents (2.2(g), L8)"),
+            }
+        # Log used/reads consistency: the log's used records must equal the
+        # edge's used/chosen parents and must have been recorded as read.
+        used_set = set(used_log)
+        parent_used = set(used_parent_keys)
+        if used_set != parent_used:
+            return False, "harness log used records disagree with edge used parents", {
+                "condition": "g", "edge": edge["edge_id"], "job": job_id,
+                "log_used": sorted(used_set),
+                "edge_used": sorted(parent_used),
+                "reason": (f"harness log for job {job_id} lists used records "
+                           f"{sorted(used_set)} that disagree with edge used "
+                           f"parents {sorted(parent_used)} (2.2(g), L8)"),
+            }
+        used_not_read = sorted(used_set - set(reads))
+        if used_not_read:
+            return False, "harness log used records not listed as read", {
+                "condition": "g", "edge": edge["edge_id"], "job": job_id,
+                "used_not_read": used_not_read,
+                "reason": (f"harness log for job {job_id} lists used record "
+                           f"{used_not_read} not recorded as read (2.2(g), L8)"),
+            }
         return True, "", None
 
     # ------------------------------------------------------------------
@@ -370,6 +405,18 @@ class Analyzer:
             for pr in clean_prs:
                 res.merge_meta(pr)
             return res
+
+        # A non-file-level edge with no active parents has no recorded parent
+        # chain back to an ingested source revision (condition 2.2(a)); it
+        # cannot prove absence.  File-level metadata semantics are preserved
+        # above.
+        if not active and label != "file-level":
+            return _Result("weak", failing_link={
+                "condition": "a", "edge": edge["edge_id"],
+                "child": child_key, "label": label,
+                "reason": "edge has no active parent chain (condition 2.2(a)); missing parent chain",
+            }, generation_edges=meta.generation_edges,
+                harness_log_entries=meta.harness_log_entries)
 
         if label == "candidates":
             # Candidates: may contain for each candidate's source; for

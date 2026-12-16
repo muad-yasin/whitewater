@@ -42,6 +42,10 @@ class UnsupportedFormatError(NamedRequestError):
     code = "unsupported_format"
 
 
+class RecordNotInSourceError(NamedRequestError):
+    code = "record_not_in_source"
+
+
 class LoudCheckError(WaterwhiteError):
     """One of the four loud checks of Section 3.4 fired."""
     code = "loud_check_failed"

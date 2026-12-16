@@ -131,3 +131,14 @@ Per commit: milestone, plan sections served, proposal ids served, checks run.
   PYTHONPATH=src python3 tools/check_coverage_gate.py before fix failed
   ck9 expected file-level got uncovered range step 8; after fix all Check 5
   rows pass; own pytest 33 passed.
+
+- Testing-phase round-robin/Check4/Check5 commit: added
+  tools/check_run_e_round_robin.py, tools/check_store_integrity.py,
+  tools/check_coverage_gate.py and recorded external results in PROGRESS.md.
+  Plan sections 5.5 Checks 1/4/5, 3.4, 5.2. Proposal ids SONNET55-2
+  (round-robin join), DEEPSEEKV41FLASH-1 (store integrity/loud checks),
+  SONNET55-1 (coverage gate faults). Commands/results:
+  tools/check_run_e_round_robin.py -> 12 steps/65 rows equal oracle, all
+  traced; tools/check_store_integrity.py -> all_passed true (kill after 100
+  rows absent; 5 loud checks exit3 empty stdout); tools/check_coverage_gate.py
+  -> all_passed true.

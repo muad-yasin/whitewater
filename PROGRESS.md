@@ -526,3 +526,15 @@ acceptance-verified while any exit check is unrun/unverified.
   contain, empty_parents may contain, bad_locator RecordNotInSourceError; own
   pytest 63 passed; check_run_e/check_coverage_gate/check_requests all_passed
   true.
+
+### Astra audit fixes — Commit C (packaging numpy dependency)
+- pyproject.toml now declares dependencies = ["numpy>=1.24"] (join and
+  tokenization import numpy).
+- Added tools/check_wheel.py: builds waterwhite wheel, verifies wheel METADATA
+  contains Requires-Dist numpy, creates fresh project-local venv without
+  system-site-packages, installs wheel with declared deps (numpy 2.5.5),
+  imports waterwhite.tokenization/join and exercises real indexed data
+  (write/read Megatron indexed docs, replay segment settings/blend, save and
+  read CacheSet arrays, resolve sample rows, digests) -> all_passed true.
+- Added tests/test_commit_c_packaging.py (pyproject dependency and wheel
+  METADATA/package contents checks). Own pytest 65 passed.

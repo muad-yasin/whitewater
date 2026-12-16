@@ -327,3 +327,12 @@ Per commit: milestone, plan sections served, proposal ids served, checks run.
   bad_locator RecordNotInSourceError; pytest 63 passed; check_run_e/
   check_coverage_gate/check_requests all_passed true. core-only-snapshot-1
   untouched.
+
+- Astra audit Commit C: declared numpy>=1.24 dependency in pyproject.toml;
+  added tools/check_wheel.py clean-wheel test and
+  tests/test_commit_c_packaging.py. Plan sections 3.5/5.2 packaging builder
+  discretion, W2/RK3; proposal ids DEEPSEEKV41FLASH-2 (join/tokenization).
+  Commands/results: tools/check_wheel.py -> all_passed true (wheel
+  waterwhite-0.1.0-py3-none-any.whl, metadata Requires-Dist numpy, fresh venv
+  numpy 2.5.5, real indexed join exercise ok); pytest 65 passed;
+  core-only-snapshot-1 untouched.
